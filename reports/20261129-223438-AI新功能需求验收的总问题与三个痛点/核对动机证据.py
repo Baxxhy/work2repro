@@ -63,6 +63,38 @@ def case_results(submissions):
     return counts, rows
 
 
+def fixed_requirement_evidence(repo):
+    results = repo / "results/test-generation-20261114/reports"
+    excluded = json.loads((results / "req2test-official-summary.json").read_text())["population"]["excluded"]
+    raw = records(results / "req2test-per-task.jsonl")
+    eligible = [row for row in raw if row["instance_id"] not in excluded and row["exclusion"] is None]
+    passed = {row["instance_id"]: row for row in eligible if row["passed"]}
+    complete = {task for task, row in passed.items() if row["kill_complete"] is True}
+    remaining = passed.keys() - complete
+
+    opinions = repo / "reports/20261116-100400-全量复核与三项痛点/八条业务缺口与主机制-11-16.csv"
+    with opinions.open(encoding="utf-8") as stream:
+        gaps = {row["instance_id"]: row for row in csv.DictReader(stream)}
+    assert gaps.keys() <= passed.keys()
+    for task, row in gaps.items():
+        assert int(row["n_killed"]) == passed[task]["n_killed"]
+        assert int(row["n_scored"]) == passed[task]["n_scored"]
+        assert (row["group"] == "KillComplete") == (task in complete)
+
+    reasons_file = repo / "reports/pass-nonkill-20261116/FAILURE_MECHANISM_DATABASE.csv"
+    with reasons_file.open(encoding="utf-8") as stream:
+        reasons = {row["instance_id"]: row for row in csv.DictReader(stream)}
+    assert reasons.keys() == remaining
+    for task, row in reasons.items():
+        assert (int(row["n_killed"]), int(row["n_scored"])) == (passed[task]["n_killed"], passed[task]["n_scored"])
+    return dict(raw_tasks=len(raw), eligible_tasks=len(eligible), passed=len(passed),
+                graded_complete=len(complete), graded_incomplete=len(remaining),
+                reviewed_gap_among_complete=sorted(complete & gaps.keys()),
+                reviewed_gap_among_incomplete=sorted(remaining & gaps.keys()),
+                recorded_gap_projects=dict(sorted(Counter(row["project"] for row in gaps.values()).items())),
+                incomplete_primary_cause=dict(Counter(row["cause_group"] for row in reasons.values())))
+
+
 def reproduce(repo):
     full = repo / "reports/20261120-161942-Req2Test最终结算"
     exclude = json.loads((full / "summary.json").read_text())["population"]["excluded"]
@@ -104,6 +136,7 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     counts, rows = case_results(args.submissions)
     summary = reproduce(args.repository)
+    summary["fixed_req2test_requirement_evidence"] = fixed_requirement_evidence(args.repository)
     summary["public_feature_cases"] = counts
     (out / "动机统计核对-11-29.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2)+"\n")
     with (out / "两个真实功能的逐补丁对照-11-29.tsv").open("w", encoding="utf-8", newline="") as f:
