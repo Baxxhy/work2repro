@@ -1,0 +1,85 @@
+[
+  {
+    "instance_id": "sylius/features/admin/promotion/managing_coupons/preventing_deletion_of_coupons_in_use.feature:19",
+    "repo_url": "https://github.com/Sylius/Sylius",
+    "base_commit": "70cf6ca686ec3efa4635a451bdd2b1358ab71d42",
+    "feature": {
+      "file_path": "features/admin/promotion/managing_coupons/preventing_deletion_of_coupons_in_use.feature",
+      "title": "Not being able to delete a coupon which is in use",
+      "narrative": "    In order to maintain proper payment history\n    As an Administrator\n    I want to be prevented from deleting a used coupon",
+      "background": "    Background:\n        Given the store operates on a single channel in \"United States\"\n        And the store ships everywhere for Free\n        And the store has a product \"Jacket\"\n        And the store allows paying with \"Cash on Delivery\"\n        And the store has promotion \"Christmas sale\" with coupon \"SANTA2016\"\n        And there is a customer \"john.doe@gmail.com\" that placed an order \"#00000022\"\n        And the customer bought a single \"Jacket\" using \"SANTA2016\" coupon\n        And the customer chose \"Free\" shipping method to \"United States\" with \"Cash on Delivery\" payment\n        And I am logged in as an administrator"
+    },
+    "scenario": {
+      "title": "Being unable to delete a used coupon",
+      "line": 19,
+      "kind": "scenario",
+      "tags": [
+        "@managing_promotion_coupons",
+        "@api",
+        "@ui"
+      ],
+      "gherkin": "    Scenario: Being unable to delete a used coupon\n        When I try to delete \"SANTA2016\" coupon related to this promotion\n        Then I should be notified that it is in use and cannot be deleted\n        And this coupon should still exist in the registry"
+    },
+    "target_interfaces": [
+      {
+        "declaration": "public function getCode(): ?string",
+        "key": [
+          "Sylius\\Component\\Promotion\\Model\\Promotion",
+          "getCode"
+        ]
+      },
+      {
+        "declaration": "public function getCode(): ?string",
+        "key": [
+          "Sylius\\Component\\Promotion\\Model\\PromotionCoupon",
+          "getCode"
+        ]
+      },
+      {
+        "declaration": "public function getPromotion(): ?PromotionInterface",
+        "key": [
+          "Sylius\\Component\\Promotion\\Model\\PromotionCoupon",
+          "getPromotion"
+        ]
+      }
+    ]
+  },
+  {
+    "instance_id": "sylius/features/admin/promotion/tracking_usage/increasing_promotion_coupon_usage_after_placing_order.feature:16",
+    "repo_url": "https://github.com/Sylius/Sylius",
+    "base_commit": "70cf6ca686ec3efa4635a451bdd2b1358ab71d42",
+    "feature": {
+      "file_path": "features/admin/promotion/tracking_usage/increasing_promotion_coupon_usage_after_placing_order.feature",
+      "title": "Increasing a promotion coupon usage after placing an order",
+      "narrative": "    In order to track usage of promotion coupon\n    As an Administrator\n    I want to have a promotion coupon usage increased after order placement",
+      "background": "    Background:\n        Given the store operates on a single channel in \"United States\"\n        And the store has a product \"PHP T-Shirt\"\n        And the store ships everywhere for Free\n        And the store allows paying with \"Cash on Delivery\"\n        And the store has promotion \"Christmas sale\" with coupon \"SANTA2016\"\n        And I am logged in as an administrator"
+    },
+    "scenario": {
+      "title": "Seeing promotion coupon usage increased after order placement",
+      "line": 16,
+      "kind": "scenario",
+      "tags": [
+        "@managing_promotion_coupons",
+        "@api",
+        "@ui"
+      ],
+      "gherkin": "    Scenario: Seeing promotion coupon usage increased after order placement\n        Given there is a customer \"john.doe@gmail.com\" that placed an order \"#00000022\"\n        And the customer bought a single \"PHP T-Shirt\" using \"SANTA2016\" coupon\n        And the customer chose \"Free\" shipping method to \"United States\" with \"Cash on Delivery\" payment\n        When I browse all coupons of \"Christmas sale\" promotion\n        Then \"SANTA2016\" coupon should be used 1 time"
+    },
+    "target_interfaces": [
+      {
+        "declaration": "public function getCode(): ?string",
+        "key": [
+          "Sylius\\Component\\Promotion\\Model\\Promotion",
+          "getCode"
+        ]
+      },
+      {
+        "declaration": "public function getCode(): ?string",
+        "key": [
+          "Sylius\\Component\\Promotion\\Model\\PromotionCoupon",
+          "getCode"
+        ]
+      }
+    ]
+  }
+]

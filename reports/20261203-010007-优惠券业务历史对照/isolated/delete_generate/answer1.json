@@ -1,0 +1,12 @@
+{
+  "files": [
+    {
+      "path": "src/Sylius/Behat/Context/Api/Setup/CouponPurchaseSetupContext.php",
+      "content": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Sylius\\Behat\\Context\\Api\\Setup;\n\nuse Behat\\Behat\\Context\\Context;\nuse Behat\\Step\\Given;\nuse Sylius\\Behat\\Context\\Setup\\OrderContext;\nuse Sylius\\Component\\Core\\Model\\ProductInterface;\nuse Sylius\\Component\\Promotion\\Model\\PromotionCouponInterface;\n\nfinal readonly class CouponPurchaseSetupContext implements Context\n{\n    public function __construct(private OrderContext $orderContext)\n    {\n    }\n\n    #[Given('the customer bought a single :product using :coupon coupon')]\n    public function theCustomerBoughtASingleProductUsingCoupon(\n        ProductInterface $product,\n        PromotionCouponInterface $coupon,\n    ): void {\n        $this->orderContext->theCustomerBoughtSingleProduct($product);\n        $this->orderContext->iUsedCoupon($coupon);\n    }\n}\n"
+    },
+    {
+      "path": "behat_services.yml",
+      "content": "services:\n    Sylius\\Behat\\Context\\Api\\Setup\\CouponPurchaseSetupContext:\n        arguments:\n            $orderContext: '@sylius.behat.context.setup.order'\n"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "files": [
+    {
+      "path": "src/Sylius/Behat/Context/Api/Admin/ManagingPromotionCouponUsageContext.php",
+      "content": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Sylius\\Behat\\Context\\Api\\Admin;\n\nuse Behat\\Behat\\Context\\Context;\nuse Behat\\Step\\Then;\nuse Behat\\Step\\When;\nuse Sylius\\Behat\\Client\\ApiClientInterface;\nuse Sylius\\Behat\\Client\\ResponseCheckerInterface;\nuse Sylius\\Behat\\Service\\SharedStorageInterface;\nuse Sylius\\Component\\Promotion\\Model\\PromotionInterface;\nuse Symfony\\Component\\HttpFoundation\\Response;\nuse Webmozart\\Assert\\Assert;\n\nfinal class ManagingPromotionCouponUsageContext implements Context\n{\n    private ?Response $couponsResponse = null;\n\n    public function __construct(\n        private readonly ApiClientInterface $adminApiClient,\n        private readonly ResponseCheckerInterface $responseChecker,\n        private readonly SharedStorageInterface $sharedStorage,\n    ) {\n    }\n\n    #[When('I browse all coupons of :promotion promotion')]\n    public function iBrowseAllCouponsOfPromotion(PromotionInterface $promotion): void\n    {\n        $code = $promotion->getCode();\n        Assert::notNull($code);\n\n        $this->couponsResponse = $this->adminApiClient->requestGet('/api/v2/admin/promotions/' . rawurlencode($code) . '/coupons');\n        $this->sharedStorage->set('response', $this->couponsResponse);\n    }\n\n    #[Then(':coupon coupon should be used :usage time')]\n    #[Then(':coupon coupon should be used :usage times')]\n    public function couponShouldBeUsedTimes(string $coupon, int $usage): void\n    {\n        Assert::notNull($this->couponsResponse, 'Coupons have not been browsed');\n        Assert::same(Response::HTTP_OK, $this->couponsResponse->getStatusCode());\n\n        $coupons = $this->responseChecker->getCollectionItemsWithValue($this->couponsResponse, 'code', $coupon);\n        Assert::count($coupons, 1, sprintf('Coupon \"%s\" should appear exactly once', $coupon));\n        Assert::same($usage, $coupons[0]['used']);\n    }\n}\n"
+    },
+    {
+      "path": "behat_services.yml",
+      "content": "services:\n  Sylius\\Behat\\Context\\Api\\Admin\\ManagingPromotionCouponUsageContext:\n    arguments:\n      $adminApiClient: '@sylius.behat.api_platform_client.admin'\n      $responseChecker: '@Sylius\\Behat\\Client\\ResponseCheckerInterface'\n      $sharedStorage: '@sylius.behat.shared_storage'\n"
+    }
+  ]
+}

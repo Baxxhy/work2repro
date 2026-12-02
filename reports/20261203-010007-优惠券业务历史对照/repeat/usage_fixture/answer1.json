@@ -1,0 +1,12 @@
+{
+  "files": [
+    {
+      "path": "src/Sylius/Behat/Context/Api/Admin/PromotionCouponUsageContext.php",
+      "content": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Sylius\\Behat\\Context\\Api\\Admin;\n\nuse Behat\\Behat\\Context\\Context;\nuse Behat\\Step\\When;\nuse Behat\\Step\\Then;\nuse Sylius\\Behat\\Client\\ApiClientInterface;\nuse Sylius\\Behat\\Client\\ResponseCheckerInterface;\nuse Sylius\\Component\\Promotion\\Model\\PromotionInterface;\nuse Symfony\\Component\\HttpFoundation\\Response;\nuse Webmozart\\Assert\\Assert;\n\nfinal class PromotionCouponUsageContext implements Context\n{\n    private ?Response $couponsResponse = null;\n\n    public function __construct(\n        private readonly ApiClientInterface $adminClient,\n        private readonly ResponseCheckerInterface $responseChecker,\n    ) {\n    }\n\n    #[When('I browse all coupons of :promotion promotion')]\n    public function iBrowseAllCouponsOfPromotion(PromotionInterface $promotion): void\n    {\n        $promotionCode = $promotion->getCode();\n        Assert::notNull($promotionCode);\n\n        $this->couponsResponse = $this->adminClient->subResourceIndex(\n            'promotions',\n            'coupons',\n            $promotionCode,\n        );\n    }\n\n    #[Then('/^\"([^\"]+)\" coupon should be used (\\d+) times?$/')]\n    public function couponShouldBeUsedTimes(string $couponCode, int $times): void\n    {\n        Assert::notNull($this->couponsResponse, 'Browse the promotion coupons before checking their usage.');\n\n        $coupons = $this->responseChecker->getCollection($this->couponsResponse);\n        $matchingCoupons = array_values(array_filter(\n            $coupons,\n            static fn (array $coupon): bool => ($coupon['code'] ?? null) === $couponCode,\n        ));\n\n        Assert::count($matchingCoupons, 1, sprintf('Expected exactly one coupon with code \"%s\".', $couponCode));\n        Assert::same($matchingCoupons[0]['used'] ?? null, $times);\n    }\n}\n"
+    },
+    {
+      "path": "behat_services.yml",
+      "content": "services:\n  Sylius\\Behat\\Context\\Api\\Admin\\PromotionCouponUsageContext:\n    arguments:\n      $adminClient: '@sylius.behat.api_platform_client.admin'\n      $responseChecker: '@Sylius\\Behat\\Client\\ResponseCheckerInterface'\n"
+    }
+  ]
+}
