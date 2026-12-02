@@ -1,0 +1,12 @@
+{
+  "files": [
+    {
+      "path": "repo/src/Sylius/Behat/Context/Api/Admin/ManagingShippingMethodsContext.php",
+      "content": "<?php\n\ndeclare(strict_types=1);\n\nnamespace Sylius\\Behat\\Context\\Api\\Admin;\n\nuse Behat\\Behat\\Context\\Context;\nuse Behat\\Step\\Given;\nuse Behat\\Step\\Then;\nuse Behat\\Step\\When;\nuse Sylius\\Behat\\Client\\ApiClientInterface;\nuse Sylius\\Component\\Shipping\\Model\\ShippingMethodInterface;\nuse Symfony\\Component\\HttpFoundation\\Response;\nuse Webmozart\\Assert\\Assert;\n\nfinal class ManagingShippingMethodsContext implements Context\n{\n    public function __construct(private ApiClientInterface $adminClient)\n    {\n    }\n\n    #[Given('I am browsing shipping methods')]\n    public function iAmBrowsingShippingMethods(): void\n    {\n        $response = $this->adminClient->requestGet('/api/v2/admin/shipping-methods');\n        Assert::same($response->getStatusCode(), Response::HTTP_OK);\n    }\n\n    #[When('/^I archive the (\"[^\"]+\" shipping method)$/')]\n    public function iArchiveTheShippingMethod(ShippingMethodInterface $shippingMethod): void\n    {\n        $code = $shippingMethod->getCode();\n        Assert::notNull($code);\n\n        $response = $this->adminClient->requestPatch(sprintf('/api/v2/admin/shipping-methods/%s/archive', rawurlencode($code)));\n        Assert::same($response->getStatusCode(), Response::HTTP_OK);\n    }\n\n    #[Then('the only shipping method on the list should be :name')]\n    public function theOnlyShippingMethodOnTheListShouldBe(string $name): void\n    {\n        $response = $this->adminClient->requestGet('/api/v2/admin/shipping-methods');\n        Assert::same($response->getStatusCode(), Response::HTTP_OK);\n\n        $content = json_decode($response->getContent(), true, flags: JSON_THROW_ON_ERROR);\n        $members = $content['hydra:member'] ?? $content['member'] ?? null;\n        Assert::isArray($members);\n        Assert::count($members, 1);\n\n        $translations = $members[0]['translations'] ?? [];\n        $names = array_column($translations, 'name');\n        if (isset($members[0]['name'])) {\n            $names[] = $members[0]['name'];\n        }\n        Assert::inArray($name, $names);\n    }\n}\n"
+    },
+    {
+      "path": "repo/behat_services.yml",
+      "content": "services:\n  Sylius\\Behat\\Context\\Api\\Admin\\ManagingShippingMethodsContext:\n    arguments:\n      $adminClient: '@sylius.behat.api_platform_client.admin'\n"
+    }
+  ]
+}
