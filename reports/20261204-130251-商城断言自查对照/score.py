@@ -13,6 +13,6 @@ for i,c in enumerate(json.loads((d/'gold.json').read_text()),1):
         row[arm+'_fields']=sum(a==b for a,b in zip(arr,gold))
     rows.append(row)
 with (d/'逐项自查对照-12-04.csv').open('w') as f:
-    w=csv.DictWriter(f,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
+    w=csv.DictWriter(f,fieldnames=rows[0],lineterminator='\n');w.writeheader();w.writerows(rows)
 for arm in ('pred','fresh','review'):
     print(arm,sum(r[arm+'_ok'] for r in rows),sum(r[arm+'_fields'] for r in rows),'wrong',[(r['id'],r[arm],r['gold']) for r in rows if not r[arm+'_ok']])
