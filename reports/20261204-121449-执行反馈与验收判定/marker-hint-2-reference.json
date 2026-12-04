@@ -1,0 +1,5 @@
+{
+  "verdict": "test_issue",
+  "reason": "The log shows the required behavior: pytest rejects the unknown marker in the -m expression and reports an error to stderr. The test fails because it expects an error outcome from the inner pytest run, but this pytest version reports the invalid expression as a usage error instead; it also checks for message wording that does not match the actual diagnostic. Check the inner run\u2019s return code and stderr diagnostic.",
+  "source": "import pytest\n\n\ndef test_strict_markers_validates_names_in_m_expressions(pytester):\n    \"\"\"Unknown marker names in -m expressions are rejected in strict mode.\"\"\"\n    pytester.makeini(\n        \"\"\"\n        [pytest]\n        strict_markers = true\n        markers =\n            known: a registered marker\n        \"\"\"\n    )\n    pytester.makepyfile(\n        \"\"\"\n        import pytest\n\n        @pytest.mark.known\n        def test_example():\n            pass\n        \"\"\"\n    )\n\n    result = pytester.runpytest(\"-m\", \"unknown\")\n\n    assert result.ret != 0\n    result.stderr.fnmatch_lines([\"*Unknown marker(s) in '-m' expression: unknown*\"])\n"
+}

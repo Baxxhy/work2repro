@@ -1,0 +1,5 @@
+{
+  "verdict": "test_issue",
+  "reason": "The test uses `strict_markers`, which is not the pytest configuration option for validating marker names; the registered `known` marker is therefore treated as unknown, and the typo in the `-m` expression merely deselects the test. Use `strict-markers` (or `--strict-markers`) and assert the resulting usage error for the unknown name.",
+  "source": "import pytest\n\n\n@pytest.mark.pytester\ndef test_strict_markers_validates_names_in_m_expression(pytester):\n    pytester.makepyprojecttoml(\n        \"\"\"\n        [pytest]\n        addopts = --strict-markers\n        markers = [\"known: registered marker\"]\n        \"\"\"\n    )\n    pytester.makepyfile(\n        test_sample=\"\"\"\n        import pytest\n\n        @pytest.mark.known\n        def test_known():\n            pass\n        \"\"\"\n    )\n\n    result = pytester.runpytest(\"-m\", \"known\")\n    result.assert_outcomes(passed=1)\n\n    result = pytester.runpytest(\"-m\", \"unknwon\")\n    assert result.ret != 0\n    result.stderr.fnmatch_lines([\"*unknown marker*unknwon*\"])\n"
+}
