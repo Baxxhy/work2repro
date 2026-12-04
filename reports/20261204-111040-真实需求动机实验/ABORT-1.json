@@ -1,0 +1,52 @@
+[
+  [
+    {"sql":"CREATE TABLE t (x INTEGER UNIQUE)"},
+    {"sql":"INSERT INTO t VALUES (1)"},
+    {"sql":"BEGIN"},
+    {"sql":"INSERT INTO t VALUES (2)"},
+    {"sql":"INSERT OR ABORT INTO t VALUES (1)","error":true},
+    {"sql":"SELECT x FROM t ORDER BY x","rows":[[1],[2]]},
+    {"sql":"INSERT INTO t VALUES (3)"},
+    {"sql":"COMMIT"},
+    {"sql":"SELECT x FROM t ORDER BY x","rows":[[1],[2],[3]]}
+  ],
+  [
+    {"sql":"CREATE TABLE t (x INTEGER UNIQUE)"},
+    {"sql":"INSERT INTO t VALUES (1)"},
+    {"sql":"BEGIN"},
+    {"sql":"INSERT OR ABORT INTO t VALUES (2),(1),(3)","error":true},
+    {"sql":"SELECT x FROM t ORDER BY x","rows":[[1]]},
+    {"sql":"INSERT INTO t VALUES (4)"},
+    {"sql":"COMMIT"},
+    {"sql":"SELECT x FROM t ORDER BY x","rows":[[1],[4]]}
+  ],
+  [
+    {"sql":"CREATE TABLE t (x INTEGER UNIQUE)"},
+    {"sql":"INSERT INTO t VALUES (1)"},
+    {"sql":"BEGIN"},
+    {"sql":"INSERT INTO t VALUES (2)"},
+    {"sql":"INSERT OR ABORT INTO t VALUES (1)","error":true},
+    {"sql":"INSERT INTO t VALUES (3)"},
+    {"sql":"ROLLBACK"},
+    {"sql":"SELECT x FROM t ORDER BY x","rows":[[1]]}
+  ],
+  [
+    {"sql":"CREATE TABLE t (x INTEGER UNIQUE)"},
+    {"sql":"INSERT INTO t VALUES (1)"},
+    {"sql":"BEGIN"},
+    {"sql":"INSERT OR ABORT INTO t VALUES (2),(1)","error":true},
+    {"sql":"INSERT INTO t VALUES (3)"},
+    {"sql":"COMMIT"},
+    {"sql":"SELECT x FROM t ORDER BY x","rows":[[1],[3]]}
+  ],
+  [
+    {"sql":"CREATE TABLE t (x INTEGER UNIQUE)"},
+    {"sql":"INSERT INTO t VALUES (1)"},
+    {"sql":"BEGIN"},
+    {"sql":"INSERT INTO t VALUES (2)"},
+    {"sql":"INSERT OR ABORT INTO t VALUES (1),(3)","error":true},
+    {"sql":"SELECT x FROM t ORDER BY x","rows":[[1],[2]]},
+    {"sql":"COMMIT"},
+    {"sql":"SELECT x FROM t ORDER BY x","rows":[[1],[2]]}
+  ]
+]

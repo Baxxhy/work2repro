@@ -1,0 +1,23 @@
+[
+  [
+    {"sql":"CREATE TABLE t (id INTEGER PRIMARY KEY, value TEXT UNIQUE)"},
+    {"sql":"INSERT INTO t VALUES (1, 'a')"},
+    {"sql":"BEGIN"},
+    {"sql":"INSERT INTO t VALUES (2, 'b')"},
+    {"sql":"INSERT OR ABORT INTO t VALUES (3, 'c'), (4, 'a')","error":true},
+    {"sql":"SELECT id, value FROM t ORDER BY id","rows":[[1,"a"],[2,"b"]]},
+    {"sql":"INSERT INTO t VALUES (5, 'd')"},
+    {"sql":"COMMIT"},
+    {"sql":"SELECT id, value FROM t ORDER BY id","rows":[[1,"a"],[2,"b"],[5,"d"]]}
+  ],
+  [
+    {"sql":"CREATE TABLE t (id INTEGER PRIMARY KEY, value TEXT UNIQUE)"},
+    {"sql":"INSERT INTO t VALUES (1, 'a')"},
+    {"sql":"BEGIN"},
+    {"sql":"INSERT INTO t VALUES (2, 'b'), (3, 'a')","error":true},
+    {"sql":"SELECT id, value FROM t ORDER BY id","rows":[[1,"a"]]},
+    {"sql":"INSERT INTO t VALUES (4, 'c')"},
+    {"sql":"COMMIT"},
+    {"sql":"SELECT id, value FROM t ORDER BY id","rows":[[1,"a"],[4,"c"]]}
+  ]
+]

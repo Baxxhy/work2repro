@@ -1,0 +1,28 @@
+[
+  [
+    {"sql":"CREATE TABLE t (id INTEGER PRIMARY KEY, value TEXT UNIQUE)"},
+    {"sql":"INSERT INTO t VALUES (1, 'a')"},
+    {"sql":"INSERT OR FAIL INTO t VALUES (2, 'b'), (3, 'a'), (4, 'd')","error":true},
+    {"sql":"SELECT * FROM t ORDER BY id","rows":[[1,"a"],[2,"b"]]},
+    {"sql":"INSERT INTO t VALUES (5, 'e')"},
+    {"sql":"SELECT * FROM t ORDER BY id","rows":[[1,"a"],[2,"b"],[5,"e"]]}
+  ],
+  [
+    {"sql":"CREATE TABLE t (id INTEGER PRIMARY KEY, value TEXT UNIQUE)"},
+    {"sql":"INSERT INTO t VALUES (1, 'a')"},
+    {"sql":"BEGIN"},
+    {"sql":"INSERT OR FAIL INTO t VALUES (2, 'b'), (3, 'a'), (4, 'd')","error":true},
+    {"sql":"SELECT * FROM t ORDER BY id","rows":[[1,"a"],[2,"b"]]},
+    {"sql":"INSERT INTO t VALUES (5, 'e')"},
+    {"sql":"COMMIT"},
+    {"sql":"SELECT * FROM t ORDER BY id","rows":[[1,"a"],[2,"b"],[5,"e"]]}
+  ],
+  [
+    {"sql":"CREATE TABLE t (id INTEGER PRIMARY KEY, value TEXT UNIQUE)"},
+    {"sql":"INSERT INTO t VALUES (1, 'a')"},
+    {"sql":"BEGIN"},
+    {"sql":"INSERT OR FAIL INTO t VALUES (2, 'b'), (3, 'a'), (4, 'd')","error":true},
+    {"sql":"ROLLBACK"},
+    {"sql":"SELECT * FROM t ORDER BY id","rows":[[1,"a"]]}
+  ]
+]
