@@ -1,0 +1,43 @@
+{
+  "factors": [
+    {
+      "name": "iterable",
+      "meaning": "Sequence of elements to compare for uniqueness; may contain hashable and unhashable items.",
+      "levels": [
+        {"label": "empty", "value": []},
+        {"label": "single_element", "value": ["A"]},
+        {"label": "all_distinct_hashable", "value": ["A", "B", "C"]},
+        {"label": "duplicate_hashable", "value": ["A", "B", "A"]},
+        {"label": "distinct_by_case", "value": ["A", "a"]},
+        {"label": "all_distinct_unhashable", "value": [[1], [2]]},
+        {"label": "duplicate_unhashable", "value": [[1], [1]]},
+        {"label": "mixed_hashability", "value": ["A", [1], "B"]}
+      ]
+    },
+    {
+      "name": "key",
+      "meaning": "Optional function applied to elements before comparison.",
+      "levels": [
+        {"label": "omitted", "value": null},
+        {"label": "identity", "value": "identity"},
+        {"label": "case_insensitive", "value": "str.lower"}
+      ]
+    },
+    {
+      "name": "duplicate_position",
+      "meaning": "Position of the first repeated comparison value, relevant to early return behavior.",
+      "levels": [
+        {"label": "no_duplicate", "value": null},
+        {"label": "early", "value": "near_start"},
+        {"label": "late", "value": "near_end"}
+      ]
+    }
+  ],
+  "constraints": [
+    "The case_insensitive key level applies to string elements; use string-only iterable levels with it.",
+    "The identity key level can be represented by omitting key or by a function that returns each element unchanged.",
+    "duplicate_position is no_duplicate for iterable levels with no duplicate under the selected key.",
+    "duplicate_position is early or late only when at least one duplicate exists under the selected key.",
+    "Unhashable and mixed_hashability iterable levels are valid; unhashable items may affect performance."
+  ]
+}

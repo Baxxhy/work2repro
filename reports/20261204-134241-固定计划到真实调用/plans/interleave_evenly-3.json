@@ -1,0 +1,50 @@
+{
+  "factors": [
+    {
+      "name": "iterable_count",
+      "meaning": "Number of input iterables to interleave.",
+      "levels": [1, 2, 3]
+    },
+    {
+      "name": "iterable_lengths",
+      "meaning": "Relative lengths of the input iterables, including equal, moderately uneven, and highly uneven distributions.",
+      "levels": [
+        [2],
+        [2, 2],
+        [5, 2],
+        [3, 2, 3],
+        [1, 5, 2]
+      ]
+    },
+    {
+      "name": "iterable_kind",
+      "meaning": "Whether inputs are ordinary sized iterables or iterables without a known length.",
+      "levels": ["sized lists", "unsized iterators with explicit lengths"]
+    },
+    {
+      "name": "lengths_argument",
+      "meaning": "Whether the optional lengths parameter is omitted or supplied.",
+      "levels": ["omitted", "supplied"]
+    },
+    {
+      "name": "lengths_accuracy",
+      "meaning": "Relationship between supplied lengths and the actual number of elements yielded.",
+      "levels": ["exact", "too small", "too large"]
+    },
+    {
+      "name": "element_values",
+      "meaning": "Kinds of yielded values, including whether values overlap across iterables.",
+      "levels": ["distinct integers", "distinct mixed types", "overlapping values"]
+    }
+  ],
+  "constraints": [
+    "iterable_count must equal the number of entries in iterable_lengths.",
+    "iterable_lengths entries must be nonnegative integers.",
+    "For sized lists with lengths_argument omitted, each declared length must match the list's actual length.",
+    "For unsized iterators, lengths_argument must be supplied.",
+    "When lengths_accuracy is exact, each supplied length must match the corresponding iterable's yielded element count.",
+    "When lengths_accuracy is too small or too large, lengths_argument must be supplied and at least one supplied length must differ from the corresponding yielded element count.",
+    "lengths_accuracy applies only when lengths_argument is supplied.",
+    "iterable_kind and lengths_argument are independent for sized inputs; sized inputs may also be given explicit lengths."
+  ]
+}

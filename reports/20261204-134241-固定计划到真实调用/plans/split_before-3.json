@@ -1,0 +1,44 @@
+{
+  "factors": [
+    {
+      "name": "iterable",
+      "meaning": "Source of items to split before matching items.",
+      "levels": [
+        {"label": "empty", "value": []},
+        {"label": "no matching items", "value": [1, 2, 4]},
+        {"label": "match at first item", "value": [0, 1, 2]},
+        {"label": "match in middle", "value": [1, 0, 2]},
+        {"label": "match at final item", "value": [1, 2, 0]},
+        {"label": "consecutive matches", "value": [0, 0, 1]},
+        {"label": "multiple separated matches", "value": [0, 1, 0, 2, 0]}
+      ]
+    },
+    {
+      "name": "pred",
+      "meaning": "Callable that determines whether an item begins a new list (subject to maxsplit).",
+      "levels": [
+        {"label": "matches zero", "definition": "item == 0"},
+        {"label": "matches even integers", "definition": "item % 2 == 0"},
+        {"label": "matches uppercase characters", "definition": "item.isupper()"}
+      ]
+    },
+    {
+      "name": "maxsplit",
+      "meaning": "Maximum number of splits; omitted or -1 means unlimited.",
+      "levels": [
+        {"label": "omitted", "value": null},
+        {"label": "unlimited", "value": -1},
+        {"label": "zero splits", "value": 0},
+        {"label": "one split", "value": 1},
+        {"label": "two splits", "value": 2},
+        {"label": "limit above available matches", "value": 10}
+      ]
+    }
+  ],
+  "constraints": [
+    "The selected pred must accept the item types in iterable.",
+    "To exercise match-position and consecutive-match levels, iterable must contain items matched by pred.",
+    "To exercise no-match behavior, iterable must contain no items matched by pred.",
+    "A finite maxsplit only limits splits; matching items after the limit remain in the current list."
+  ]
+}
