@@ -1,0 +1,16 @@
+{
+  "setup": [
+    "Create a concrete service type, such as `ReportService`, with no parameterless constructor and a constructor that requires an interface dependency, such as `IReportStore`.",
+    "Register `ReportService` with `IServiceBuilder.AddService`.",
+    "Do not register `ReportService` or `IReportStore` with `IServiceCollection.AddSingleton` or another DI registration method.",
+    "Start the application and trigger the code path that activates `ReportService`."
+  ],
+  "actions": [
+    "Capture the activation error or diagnostic produced when the application tries to create `ReportService`."
+  ],
+  "expected_observations": [
+    "The diagnostic identifies the concrete service type `ReportService` as the service that could not be activated.",
+    "The error explains that the required dependency-injection registration is missing, making it clear that the `IServiceBuilder.AddService` registration alone is insufficient.",
+    "The diagnostic does not report only a generic missing parameterless-constructor error without naming `ReportService`."
+  ]
+}

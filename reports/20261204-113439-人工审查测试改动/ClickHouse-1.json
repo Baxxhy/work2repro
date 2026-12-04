@@ -1,0 +1,16 @@
+{
+  "setup": [
+    "Start a ClickHouse server with a configuration file that defines a resource named `disk_budget` and a workload named `batch`, with the workload referencing `disk_budget`.",
+    "Connect to the server as an administrator and confirm it starts without configuration errors."
+  ],
+  "actions": [
+    "Query the system tables or other supported metadata interface for configured resources and workloads.",
+    "Submit a query using the `batch` workload.",
+    "Restart the server with the workload configuration referring to a resource name that is not defined."
+  ],
+  "expected_observations": [
+    "The configured `disk_budget` resource and `batch` workload are visible through the supported metadata interface, with their configured properties and relationship.",
+    "A query using `batch` is accepted and runs under that workload.",
+    "On restart with the missing resource reference, the server reports a clear configuration error identifying the unresolved resource or workload reference."
+  ]
+}
