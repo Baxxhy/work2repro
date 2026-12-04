@@ -1,0 +1,18 @@
+Scenario: Coupon threshold uses the already discounted items total
+
+Setup:
+- Cart contains one item priced at $100.
+- An existing promotion reduces that item’s price by 20%, so the discounted items total is $80.
+- A coupon is available with an items total rule requiring at least $75 and gives $10 off.
+- No taxes, shipping fees, or other charges are included in the items total.
+
+Actions:
+1. Add the item to the cart and apply the existing promotion.
+2. Apply the coupon.
+
+Expected outcomes:
+- The coupon’s items total rule is evaluated against $80.
+- The coupon is accepted because $80 meets the $75 minimum.
+- The cart’s items total after both discounts is $70.
+
+Assumption: The coupon’s $10 discount applies after the existing promotion and does not change how the minimum threshold is calculated.
