@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "steps": [
+        [
+          "checkout",
+          "checkoutId"
+        ],
+        [
+          "create",
+          "$checkoutId",
+          "orderId"
+        ],
+        [
+          "read",
+          "$orderId",
+          "beforeStatus"
+        ],
+        [
+          "eq",
+          "$beforeStatus",
+          "UNCONFIRMED"
+        ],
+        [
+          "confirm",
+          "$orderId",
+          "responseStatus",
+          "errors"
+        ],
+        [
+          "eq",
+          "$errors",
+          []
+        ],
+        [
+          "eq",
+          "$responseStatus",
+          "UNFULFILLED"
+        ],
+        [
+          "read",
+          "$orderId",
+          "afterStatus"
+        ],
+        [
+          "eq",
+          "$afterStatus",
+          "UNFULFILLED"
+        ]
+      ]
+    }
+  ]
+}
