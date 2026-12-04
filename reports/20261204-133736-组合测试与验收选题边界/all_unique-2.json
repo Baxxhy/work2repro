@@ -1,0 +1,69 @@
+{
+  "factors": [
+    {
+      "name": "iterable_contents",
+      "meaning": "Elements supplied for uniqueness comparison, including whether a duplicate exists and whether it occurs early or late.",
+      "levels": [
+        "empty iterable",
+        "all distinct elements",
+        "duplicate at the beginning",
+        "duplicate near the end",
+        "mix of hashable and unhashable distinct elements",
+        "mix of hashable and unhashable elements with a duplicate"
+      ]
+    },
+    {
+      "name": "element_hashability",
+      "meaning": "Whether elements can be hashed; mixed hashability is explicitly supported.",
+      "levels": [
+        "all hashable",
+        "all unhashable",
+        "mixed hashable and unhashable"
+      ]
+    },
+    {
+      "name": "key_function",
+      "meaning": "Optional function that transforms elements for comparison.",
+      "levels": [
+        "omitted",
+        "identity key",
+        "case-folding key such as str.lower"
+      ]
+    },
+    {
+      "name": "key_collision",
+      "meaning": "Whether distinct original elements become equal after applying the key function.",
+      "levels": [
+        "no key-induced collisions",
+        "key-induced collision"
+      ]
+    },
+    {
+      "name": "iterable_kind",
+      "meaning": "Concrete kind of iterable provided to the function.",
+      "levels": [
+        "string",
+        "list",
+        "generator"
+      ]
+    },
+    {
+      "name": "duplicate_position",
+      "meaning": "Position of the first repeated comparison value, relevant because the function returns as soon as it is found.",
+      "levels": [
+        "no duplicate",
+        "early duplicate",
+        "late duplicate"
+      ]
+    }
+  ],
+  "constraints": [
+    "If iterable_contents is empty iterable or all distinct elements, duplicate_position must be no duplicate.",
+    "If duplicate_position is early duplicate or late duplicate, iterable_contents must contain a duplicate, either directly or after applying key_function.",
+    "If key_function is omitted or identity key, key_collision must be no key-induced collisions.",
+    "If key_collision is key-induced collision, key_function must be a non-identity transformation such as str.lower, and iterable_contents must include distinct original elements that map to the same key value.",
+    "If iterable_kind is string, elements are characters and are hashable.",
+    "If element_hashability is all unhashable or mixed hashable and unhashable, iterable_kind must be list or generator.",
+    "A mix of hashable and unhashable elements is valid; unhashable elements may increase runtime."
+  ]
+}

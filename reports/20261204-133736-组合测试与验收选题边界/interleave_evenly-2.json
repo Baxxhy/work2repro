@@ -1,0 +1,48 @@
+{
+  "factors": [
+    {
+      "name": "iterable_count",
+      "meaning": "Number of input iterables.",
+      "levels": [0, 1, 2, 3]
+    },
+    {
+      "name": "length_profile",
+      "meaning": "Relative lengths of the input iterables.",
+      "levels": ["all empty", "all equal positive", "unequal positive", "one empty and one positive", "mixed empty and positive"]
+    },
+    {
+      "name": "length_skew",
+      "meaning": "How different the longest and shortest iterable lengths are.",
+      "levels": ["balanced", "moderately skewed", "highly skewed"]
+    },
+    {
+      "name": "lengths_argument",
+      "meaning": "Whether iterable lengths are inferred or explicitly supplied.",
+      "levels": ["omitted", "supplied"]
+    },
+    {
+      "name": "iterable_length_availability",
+      "meaning": "Whether each input iterable supports obtaining its length with __len__().",
+      "levels": ["all have __len__", "at least one lacks __len__"]
+    },
+    {
+      "name": "explicit_lengths_match",
+      "meaning": "Whether supplied lengths accurately describe the corresponding iterables.",
+      "levels": ["exact match", "mismatch", "wrong number of lengths"]
+    },
+    {
+      "name": "element_type_pattern",
+      "meaning": "Types and identity patterns of elements across the input iterables.",
+      "levels": ["distinct integers", "distinct strings", "mixed types", "repeated equal values"]
+    }
+  ],
+  "constraints": [
+    "iterable_count=0 permits only length_profile=all empty and length_skew=balanced.",
+    "iterable_count=1 permits length_skew=balanced.",
+    "length_profile=all empty implies length_skew=balanced.",
+    "lengths_argument=omitted requires iterable_length_availability=all have __len__.",
+    "lengths_argument=supplied with iterable_length_availability=at least one lacks __len__ is a documented supported use case when explicit_lengths_match=exact match.",
+    "explicit_lengths_match applies only when lengths_argument=supplied.",
+    "For a supported input, explicit_lengths_match=exact match and the number of supplied lengths equals iterable_count."
+  ]
+}
