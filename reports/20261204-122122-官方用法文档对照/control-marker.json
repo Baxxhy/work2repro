@@ -1,0 +1,3 @@
+{
+  "source": "import pytest\ndef test_marker(pytester):\n    pytester.makeini(\"[pytest]\\nmarkers = billing: example\")\n    pytester.makepyfile(\"import pytest\\n@pytest.mark.billing\\ndef test_checkout(): pass\")\n    for marker,expected in [(\"billing\",0),(\"typo\",4)]:\n        r=pytester.runpytest(\"--strict-markers\",\"-m\",marker)\n        assert r.ret==expected\n"
+}

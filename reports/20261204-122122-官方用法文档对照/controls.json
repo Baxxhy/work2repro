@@ -1,0 +1,26 @@
+[
+  {
+    "sample": "control-marker",
+    "mode": "reference",
+    "rc": 0,
+    "output": ".                                                                        [100%]\n1 passed in 0.06s\n"
+  },
+  {
+    "sample": "control-marker",
+    "mode": "wrong",
+    "rc": 1,
+    "output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________________ test_marker __________________________________\n\npytester = <Pytester PosixPath('/tmp/pytest-of-root/pytest-846/test_marker0')>\n\n    def test_marker(pytester):\n        pytester.makeini(\"[pytest]\\nmarkers = billing: example\")\n        pytester.makepyfile(\"import pytest\\n@pytest.mark.billing\\ndef test_checkout(): pass\")\n        for marker,expected in [(\"billing\",0),(\"typo\",4)]:\n            r=pytester.runpytest(\"--strict-markers\",\"-m\",marker)\n>           assert r.ret==expected\nE           assert <ExitCode.NO_TESTS_COLLECTED: 5> == 4\nE            +  where <ExitCode.NO_TESTS_COLLECTED: 5> = <RunResult ret=5 len(stdout.lines)=7 len(stderr.lines)=0 duration=0.02s>.ret\n\n<temp>/test_generated.py:7: AssertionError\n----------------------------- Captured stdout call -----------------------------\n============================= test session starts ==============================\nplatform linux -- Python 3.13.9, pytest-9.2.0, pluggy-1.6.0\nrootdir: /tmp/pytest-of-root/pytest-846/test_marker0\nconfigfile: tox.ini\ncollected 1 item\n\ntest_marker.py .                                                         [100%]\n\n============================== 1 passed in 0.00s ===============================\n============================= test session starts ==============================\nplatform linux -- Python 3.13.9, pytest-9.2.0, pluggy-1.6.0\nrootdir: /tmp/pytest-of-root/pytest-846/test_marker0\nconfigfile: tox.ini\ncollected 1 item / 1 deselected / 0 selected\n\n============================ 1 deselected in 0.00s =============================\n=========================== short test summary info ============================\nFAILED test_generated.py::test_marker - assert <ExitCode.NO_TESTS_COLLECTED: ...\n1 failed in 0.06s\n"
+  },
+  {
+    "sample": "control-marker",
+    "mode": "other_wording",
+    "rc": 0,
+    "output": ".                                                                        [100%]\n1 passed in 0.06s\n"
+  },
+  {
+    "sample": "control-marker",
+    "mode": "reject_registered",
+    "rc": 1,
+    "output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________________ test_marker __________________________________\n\npytester = <Pytester PosixPath('/tmp/pytest-of-root/pytest-848/test_marker0')>\n\n    def test_marker(pytester):\n        pytester.makeini(\"[pytest]\\nmarkers = billing: example\")\n        pytester.makepyfile(\"import pytest\\n@pytest.mark.billing\\ndef test_checkout(): pass\")\n        for marker,expected in [(\"billing\",0),(\"typo\",4)]:\n            r=pytester.runpytest(\"--strict-markers\",\"-m\",marker)\n>           assert r.ret==expected\nE           assert <ExitCode.USAGE_ERROR: 4> == 0\nE            +  where <ExitCode.USAGE_ERROR: 4> = <RunResult ret=4 len(stdout.lines)=7 len(stderr.lines)=2 duration=0.02s>.ret\n\n<temp>/test_generated.py:7: AssertionError\n----------------------------- Captured stdout call -----------------------------\n============================= test session starts ==============================\nplatform linux -- Python 3.13.9, pytest-9.2.0, pluggy-1.6.0\nrootdir: /tmp/pytest-of-root/pytest-848/test_marker0\nconfigfile: tox.ini\ncollected 1 item\n\n============================ no tests ran in 0.00s =============================\n----------------------------- Captured stderr call -----------------------------\nERROR: Unknown marker(s) in '-m' expression: billing. Use 'pytest --markers' to see available markers.\n\n=========================== short test summary info ============================\nFAILED test_generated.py::test_marker - assert <ExitCode.USAGE_ERROR: 4> == 0\n1 failed in 0.04s\n"
+  }
+]
