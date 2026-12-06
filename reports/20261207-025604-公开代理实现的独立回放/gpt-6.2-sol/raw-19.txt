@@ -1,0 +1,58 @@
+{
+  "cases": [
+    {
+      "op": "graph",
+      "jobs": [
+        {"name": "c", "deps": ["a"]},
+        {"name": "a", "deps": ["z", "b"]},
+        {"name": "z", "deps": []},
+        {"name": "b", "deps": []}
+      ],
+      "expected": {
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"a\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"a\";\n\t\"b\" -> \"a\";\n\t\"a\" -> \"c\";\n}\n"
+      }
+    },
+    {
+      "op": "mermaid",
+      "jobs": [
+        {"name": "ship", "deps": ["prep"]},
+        {"name": "idle", "deps": []},
+        {"name": "prep", "deps": []}
+      ],
+      "expected": {
+        "stdout": "graph LR\n\t%% nodes=3 edges=1\n\tidle[\"idle\"]\n\tprep[\"prep\"]\n\tship[\"ship\"]\n\tprep --> ship\n"
+      }
+    },
+    {
+      "op": "plan",
+      "jobs": [
+        {"name": "d", "deps": ["b", "z"]},
+        {"name": "z", "deps": []},
+        {"name": "b", "deps": ["a"]},
+        {"name": "a", "deps": []}
+      ],
+      "expected": {
+        "stdout": "level 0: a, z\nlevel 1: b\nlevel 2: d\n"
+      }
+    },
+    {
+      "op": "run",
+      "jobs": [
+        {"name": "a", "deps": ["z"]},
+        {"name": "z", "deps": []},
+        {"name": "b", "deps": []}
+      ],
+      "expected": {
+        "top_keys": ["on_failure", "jobs"],
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {"name": "b", "status": "ok", "exit_code": 0, "stdout": "b\n", "stderr": ""},
+            {"name": "z", "status": "ok", "exit_code": 0, "stdout": "z\n", "stderr": ""},
+            {"name": "a", "status": "ok", "exit_code": 0, "stdout": "a\n", "stderr": ""}
+          ]
+        }
+      }
+    }
+  ]
+}

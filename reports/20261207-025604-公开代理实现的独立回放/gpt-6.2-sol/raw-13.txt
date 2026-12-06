@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "op": "graph",
+      "jobs": [
+        {"name": "c", "deps": ["a", "z"]},
+        {"name": "z", "deps": []},
+        {"name": "a", "deps": ["z", "b"]},
+        {"name": "b", "deps": []}
+      ],
+      "expected": {
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"a\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"a\";\n\t\"b\" -> \"a\";\n\t\"a\" -> \"c\";\n\t\"z\" -> \"c\";\n}\n"
+      }
+    },
+    {
+      "op": "mermaid",
+      "jobs": [
+        {"name": "a", "deps": ["c", "b"]},
+        {"name": "c", "deps": ["root1"]},
+        {"name": "root1", "deps": []},
+        {"name": "b", "deps": ["root1"]}
+      ],
+      "expected": {
+        "stdout": "graph LR\n\t%% nodes=4 edges=4\n\troot1[\"root1\"]\n\tb[\"b\"]\n\tc[\"c\"]\n\ta[\"a\"]\n\troot1 --> b\n\troot1 --> c\n\tc --> a\n\tb --> a\n"
+      }
+    },
+    {
+      "op": "plan",
+      "jobs": [],
+      "expected": {"stdout": ""}
+    },
+    {
+      "op": "run",
+      "jobs": [
+        {"name": "a", "deps": ["z"]},
+        {"name": "z", "deps": []},
+        {"name": "b", "deps": []}
+      ],
+      "expected": {
+        "top_keys": ["on_failure", "jobs"],
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {"name": "b", "status": "ok", "exit_code": 0, "stdout": "b\n", "stderr": ""},
+            {"name": "z", "status": "ok", "exit_code": 0, "stdout": "z\n", "stderr": ""},
+            {"name": "a", "status": "ok", "exit_code": 0, "stdout": "a\n", "stderr": ""}
+          ]
+        }
+      }
+    }
+  ]
+}

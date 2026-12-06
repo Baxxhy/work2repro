@@ -1,0 +1,59 @@
+{
+  "cases": [
+    {
+      "op": "graph",
+      "jobs": [
+        {"name": "sink", "deps": ["z", "b"]},
+        {"name": "z", "deps": ["a"]},
+        {"name": "b", "deps": []},
+        {"name": "a", "deps": []}
+      ],
+      "expected": {
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"1\",workdir=\"/app\"];\n\t\"sink\" [level=\"2\",workdir=\"/app\"];\n\t\"a\" -> \"z\";\n\t\"z\" -> \"sink\";\n\t\"b\" -> \"sink\";\n}\n"
+      }
+    },
+    {
+      "op": "mermaid",
+      "jobs": [
+        {"name": "end", "deps": ["b2", "b10"]},
+        {"name": "b2", "deps": ["root"]},
+        {"name": "root", "deps": []},
+        {"name": "b10", "deps": ["root"]}
+      ],
+      "expected": {
+        "stdout": "graph LR\n\t%% nodes=4 edges=4\n\troot[\"root\"]\n\tb10[\"b10\"]\n\tb2[\"b2\"]\n\tend[\"end\"]\n\troot --> b10\n\troot --> b2\n\tb2 --> end\n\tb10 --> end\n"
+      }
+    },
+    {
+      "op": "plan",
+      "jobs": [
+        {"name": "a", "deps": ["b"]},
+        {"name": "b", "deps": ["z"]},
+        {"name": "z", "deps": []},
+        {"name": "c", "deps": []}
+      ],
+      "expected": {
+        "stdout": "level 0: c, z\nlevel 1: b\nlevel 2: a\n"
+      }
+    },
+    {
+      "op": "run",
+      "jobs": [
+        {"name": "a", "deps": ["m", "z"]},
+        {"name": "z", "deps": []},
+        {"name": "m", "deps": []}
+      ],
+      "expected": {
+        "top_keys": ["on_failure", "jobs"],
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {"name": "m", "status": "ok", "exit_code": 0, "stdout": "m\n", "stderr": ""},
+            {"name": "z", "status": "ok", "exit_code": 0, "stdout": "z\n", "stderr": ""},
+            {"name": "a", "status": "ok", "exit_code": 0, "stdout": "a\n", "stderr": ""}
+          ]
+        }
+      }
+    }
+  ]
+}

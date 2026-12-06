@@ -1,0 +1,61 @@
+{
+  "cases": [
+    {
+      "op": "graph",
+      "jobs": [
+        {"name": "join", "deps": ["right", "left"]},
+        {"name": "right", "deps": ["root"]},
+        {"name": "root", "deps": []},
+        {"name": "left", "deps": ["root"]}
+      ],
+      "expected": {
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"root\" [level=\"0\",workdir=\"/app\"];\n\t\"left\" [level=\"1\",workdir=\"/app\"];\n\t\"right\" [level=\"1\",workdir=\"/app\"];\n\t\"join\" [level=\"2\",workdir=\"/app\"];\n\t\"root\" -> \"left\";\n\t\"root\" -> \"right\";\n\t\"right\" -> \"join\";\n\t\"left\" -> \"join\";\n}\n"
+      }
+    },
+    {
+      "op": "mermaid",
+      "jobs": [
+        {"name": "c", "deps": ["b"]},
+        {"name": "z", "deps": []},
+        {"name": "a", "deps": ["z", "b"]},
+        {"name": "b", "deps": []}
+      ],
+      "expected": {
+        "stdout": "graph LR\n\t%% nodes=4 edges=3\n\tb[\"b\"]\n\tz[\"z\"]\n\ta[\"a\"]\n\tc[\"c\"]\n\tz --> a\n\tb --> a\n\tb --> c\n"
+      }
+    },
+    {
+      "op": "plan",
+      "jobs": [
+        {"name": "a", "deps": ["z", "b"]},
+        {"name": "z", "deps": []},
+        {"name": "b", "deps": ["z"]},
+        {"name": "x", "deps": []}
+      ],
+      "expected": {
+        "stdout": "level 0: x, z\nlevel 1: b\nlevel 2: a\n"
+      }
+    },
+    {
+      "op": "run",
+      "jobs": [
+        {"name": "b", "deps": ["z"]},
+        {"name": "z", "deps": []},
+        {"name": "a", "deps": ["c"]},
+        {"name": "c", "deps": []}
+      ],
+      "expected": {
+        "top_keys": ["on_failure", "jobs"],
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {"name": "c", "status": "ok", "exit_code": 0, "stdout": "c\n", "stderr": ""},
+            {"name": "z", "status": "ok", "exit_code": 0, "stdout": "z\n", "stderr": ""},
+            {"name": "a", "status": "ok", "exit_code": 0, "stdout": "a\n", "stderr": ""},
+            {"name": "b", "status": "ok", "exit_code": 0, "stdout": "b\n", "stderr": ""}
+          ]
+        }
+      }
+    }
+  ]
+}

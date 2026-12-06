@@ -1,0 +1,5395 @@
+{
+  "3": {
+    "cases": [
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "z",
+              "a"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: a, z\nlevel 1: b\n"
+        }
+      },
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "root",
+            "deps": []
+          },
+          {
+            "name": "left",
+            "deps": [
+              "root"
+            ]
+          },
+          {
+            "name": "right",
+            "deps": [
+              "root"
+            ]
+          },
+          {
+            "name": "leaf",
+            "deps": [
+              "right",
+              "left"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"root\" [level=\"0\",workdir=\"/app\"];\n\t\"left\" [level=\"1\",workdir=\"/app\"];\n\t\"right\" [level=\"1\",workdir=\"/app\"];\n\t\"leaf\" [level=\"2\",workdir=\"/app\"];\n\t\"root\" -> \"left\";\n\t\"root\" -> \"right\";\n\t\"right\" -> \"leaf\";\n\t\"left\" -> \"leaf\";\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "a"
+            ]
+          },
+          {
+            "name": "c",
+            "deps": []
+          },
+          {
+            "name": "d",
+            "deps": [
+              "c",
+              "b"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=4 edges=3\n\ta[\"a\"]\n\tc[\"c\"]\n\tb[\"b\"]\n\td[\"d\"]\n\ta --> b\n\tc --> d\n\tb --> d\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "a"
+            ]
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop",
+            "jobs": [
+              {
+                "name": "a",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "a\n",
+                "stderr": ""
+              },
+              {
+                "name": "b",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "b\n",
+                "stderr": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\nlevel 1: b\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\nlevel 1: b\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\nlevel 1: b\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"root\" [level=\"0\",workdir=\"/app\"];\n\t\"left\" [level=\"1\",workdir=\"/app\"];\n\t\"right\" [level=\"1\",workdir=\"/app\"];\n\t\"leaf\" [level=\"2\",workdir=\"/app\"];\n\t\"root\" -> \"left\";\n\t\"root\" -> \"right\";\n\t\"right\" -> \"leaf\";\n\t\"left\" -> \"leaf\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"root\" [level=\"0\",workdir=\"/app\"];\n\t\"left\" [level=\"1\",workdir=\"/app\"];\n\t\"right\" [level=\"1\",workdir=\"/app\"];\n\t\"leaf\" [level=\"2\",workdir=\"/app\"];\n\t\"root\" -> \"left\";\n\t\"root\" -> \"right\";\n\t\"right\" -> \"leaf\";\n\t\"left\" -> \"leaf\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=4 edges=3\n\ta[\"a\"]\n\tc[\"c\"]\n\tb[\"b\"]\n\td[\"d\"]\n\ta --> b\n\tc --> d\n\tb --> d\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 3,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=4 edges=3\n\ta[\"a\"]\n\tc[\"c\"]\n\tb[\"b\"]\n\td[\"d\"]\n\ta --> b\n\tc --> d\n\tb --> d\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] a (exit code 0)\n[ok] b (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "4": {
+    "cases": [
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "z"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: a, z\nlevel 1: b\n"
+        }
+      },
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "root",
+            "deps": []
+          },
+          {
+            "name": "left",
+            "deps": [
+              "root"
+            ]
+          },
+          {
+            "name": "right",
+            "deps": [
+              "root"
+            ]
+          },
+          {
+            "name": "leaf",
+            "deps": [
+              "right",
+              "left"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"root\" [level=\"0\",workdir=\"/app\"];\n\t\"left\" [level=\"1\",workdir=\"/app\"];\n\t\"right\" [level=\"1\",workdir=\"/app\"];\n\t\"leaf\" [level=\"2\",workdir=\"/app\"];\n\t\"root\" -> \"left\";\n\t\"root\" -> \"right\";\n\t\"right\" -> \"leaf\";\n\t\"left\" -> \"leaf\";\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "a"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=2 edges=1\n\ta[\"a\"]\n\tb[\"b\"]\n\ta --> b\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "a"
+            ]
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop",
+            "jobs": [
+              {
+                "name": "a",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "a\n",
+                "stderr": ""
+              },
+              {
+                "name": "b",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "b\n",
+                "stderr": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\nlevel 1: b\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\nlevel 1: b\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\nlevel 1: b\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"root\" [level=\"0\",workdir=\"/app\"];\n\t\"left\" [level=\"1\",workdir=\"/app\"];\n\t\"right\" [level=\"1\",workdir=\"/app\"];\n\t\"leaf\" [level=\"2\",workdir=\"/app\"];\n\t\"root\" -> \"left\";\n\t\"root\" -> \"right\";\n\t\"right\" -> \"leaf\";\n\t\"left\" -> \"leaf\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"root\" [level=\"0\",workdir=\"/app\"];\n\t\"left\" [level=\"1\",workdir=\"/app\"];\n\t\"right\" [level=\"1\",workdir=\"/app\"];\n\t\"leaf\" [level=\"2\",workdir=\"/app\"];\n\t\"root\" -> \"left\";\n\t\"root\" -> \"right\";\n\t\"right\" -> \"leaf\";\n\t\"left\" -> \"leaf\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=2 edges=1\n\ta[\"a\"]\n\tb[\"b\"]\n\ta --> b\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 3,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=2 edges=1\n\ta[\"a\"]\n\tb[\"b\"]\n\ta --> b\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] a (exit code 0)\n[ok] b (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "7": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "b",
+            "deps": [
+              "a"
+            ]
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=2 edges=1\n\ta[\"a\"]\n\tb[\"b\"]\n\ta --> b\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: a, z\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "b",
+            "deps": [
+              "a"
+            ]
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop"
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=2 edges=1\n\ta[\"a\"]\n\tb[\"b\"]\n\ta --> b\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=2 edges=1\n\ta[\"a\"]\n\tb[\"b\"]\n\ta --> b\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] a (exit code 0)\n[ok] b (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "8": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "a"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=2 edges=1\n\ta[\"a\"]\n\tb[\"b\"]\n\ta --> b\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "b",
+            "deps": [
+              "a"
+            ]
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: a\nlevel 1: b\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop"
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=2 edges=1\n\ta[\"a\"]\n\tb[\"b\"]\n\ta --> b\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=2 edges=1\n\ta[\"a\"]\n\tb[\"b\"]\n\ta --> b\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a\nlevel 1: b\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a\nlevel 1: b\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a\nlevel 1: b\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] a (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "10": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "a"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=2 edges=1\n\ta[\"a\"]\n\tb[\"b\"]\n\ta --> b\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "b",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: a, b\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop"
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=2 edges=1\n\ta[\"a\"]\n\tb[\"b\"]\n\ta --> b\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=2 edges=1\n\ta[\"a\"]\n\tb[\"b\"]\n\ta --> b\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, b\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, b\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, b\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] a (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "13": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "c",
+            "deps": [
+              "a",
+              "z"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": [
+              "z",
+              "b"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"a\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"a\";\n\t\"b\" -> \"a\";\n\t\"a\" -> \"c\";\n\t\"z\" -> \"c\";\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "c",
+              "b"
+            ]
+          },
+          {
+            "name": "c",
+            "deps": [
+              "root1"
+            ]
+          },
+          {
+            "name": "root1",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "root1"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=4 edges=4\n\troot1[\"root1\"]\n\tb[\"b\"]\n\tc[\"c\"]\n\ta[\"a\"]\n\troot1 --> b\n\troot1 --> c\n\tc --> a\n\tb --> a\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [],
+        "expected": {
+          "stdout": ""
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "z"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop",
+            "jobs": [
+              {
+                "name": "b",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "b\n",
+                "stderr": ""
+              },
+              {
+                "name": "z",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "z\n",
+                "stderr": ""
+              },
+              {
+                "name": "a",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "a\n",
+                "stderr": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"a\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"a\";\n\t\"b\" -> \"a\";\n\t\"a\" -> \"c\";\n\t\"z\" -> \"c\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"a\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"a\";\n\t\"b\" -> \"a\";\n\t\"a\" -> \"c\";\n\t\"z\" -> \"c\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=4 edges=4\n\troot1[\"root1\"]\n\tb[\"b\"]\n\tc[\"c\"]\n\ta[\"a\"]\n\troot1 --> b\n\troot1 --> c\n\tc --> a\n\tb --> a\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=4 edges=4\n\troot1[\"root1\"]\n\tb[\"b\"]\n\tc[\"c\"]\n\ta[\"a\"]\n\troot1 --> b\n\troot1 --> c\n\tc --> a\n\tb --> a\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] b (exit code 0)\n[ok] z (exit code 0)\n[ok] a (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "14": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "c",
+            "deps": [
+              "z",
+              "b"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "z",
+              "a"
+            ]
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"b\";\n\t\"a\" -> \"b\";\n\t\"z\" -> \"c\";\n\t\"b\" -> \"c\";\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "join",
+            "deps": [
+              "b2",
+              "a1"
+            ]
+          },
+          {
+            "name": "b2",
+            "deps": [
+              "root"
+            ]
+          },
+          {
+            "name": "root",
+            "deps": []
+          },
+          {
+            "name": "a1",
+            "deps": [
+              "root"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=4 edges=4\n\troot[\"root\"]\n\ta1[\"a1\"]\n\tb2[\"b2\"]\n\tjoin[\"join\"]\n\troot --> a1\n\troot --> b2\n\tb2 --> join\n\ta1 --> join\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": [
+              "b"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": [
+              "y"
+            ]
+          },
+          {
+            "name": "y",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: y, z\nlevel 1: b\nlevel 2: a\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "z",
+              "m"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "m",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop",
+            "jobs": [
+              {
+                "name": "m",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "m\n",
+                "stderr": ""
+              },
+              {
+                "name": "z",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "z\n",
+                "stderr": ""
+              },
+              {
+                "name": "a",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "a\n",
+                "stderr": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"b\";\n\t\"a\" -> \"b\";\n\t\"z\" -> \"c\";\n\t\"b\" -> \"c\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"b\";\n\t\"a\" -> \"b\";\n\t\"z\" -> \"c\";\n\t\"b\" -> \"c\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=4 edges=4\n\troot[\"root\"]\n\ta1[\"a1\"]\n\tb2[\"b2\"]\n\tjoin[\"join\"]\n\troot --> a1\n\troot --> b2\n\tb2 --> join\n\ta1 --> join\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=4 edges=4\n\troot[\"root\"]\n\ta1[\"a1\"]\n\tb2[\"b2\"]\n\tjoin[\"join\"]\n\troot --> a1\n\troot --> b2\n\tb2 --> join\n\ta1 --> join\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: y, z\nlevel 1: b\nlevel 2: a\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: y, z\nlevel 1: b\nlevel 2: a\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: y, z\nlevel 1: b\nlevel 2: a\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] m (exit code 0)\n[ok] z (exit code 0)\n[ok] a (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "15": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "join",
+            "deps": [
+              "z",
+              "b"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "end",
+            "deps": [
+              "join",
+              "b"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"join\" [level=\"1\",workdir=\"/app\"];\n\t\"end\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"join\";\n\t\"b\" -> \"join\";\n\t\"join\" -> \"end\";\n\t\"b\" -> \"end\";\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "c2",
+            "deps": [
+              "root"
+            ]
+          },
+          {
+            "name": "root",
+            "deps": []
+          },
+          {
+            "name": "sink",
+            "deps": [
+              "c2",
+              "c1"
+            ]
+          },
+          {
+            "name": "c1",
+            "deps": [
+              "root"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=4 edges=4\n\troot[\"root\"]\n\tc1[\"c1\"]\n\tc2[\"c2\"]\n\tsink[\"sink\"]\n\troot --> c1\n\troot --> c2\n\tc2 --> sink\n\tc1 --> sink\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "b2",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": [
+              "b10"
+            ]
+          },
+          {
+            "name": "b10",
+            "deps": []
+          },
+          {
+            "name": "c",
+            "deps": [
+              "b2"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: b10, b2\nlevel 1: a, c\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "m"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "m",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop",
+            "jobs": [
+              {
+                "name": "m",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "m\n",
+                "stderr": ""
+              },
+              {
+                "name": "z",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "z\n",
+                "stderr": ""
+              },
+              {
+                "name": "a",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "a\n",
+                "stderr": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"join\" [level=\"1\",workdir=\"/app\"];\n\t\"end\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"join\";\n\t\"b\" -> \"join\";\n\t\"join\" -> \"end\";\n\t\"b\" -> \"end\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"join\" [level=\"1\",workdir=\"/app\"];\n\t\"end\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"join\";\n\t\"b\" -> \"join\";\n\t\"join\" -> \"end\";\n\t\"b\" -> \"end\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=4 edges=4\n\troot[\"root\"]\n\tc1[\"c1\"]\n\tc2[\"c2\"]\n\tsink[\"sink\"]\n\troot --> c1\n\troot --> c2\n\tc2 --> sink\n\tc1 --> sink\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=4 edges=4\n\troot[\"root\"]\n\tc1[\"c1\"]\n\tc2[\"c2\"]\n\tsink[\"sink\"]\n\troot --> c1\n\troot --> c2\n\tc2 --> sink\n\tc1 --> sink\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: b10, b2\nlevel 1: a, c\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: b10, b2\nlevel 1: a, c\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: b10, b2\nlevel 1: a, c\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] m (exit code 0)\n[ok] z (exit code 0)\n[ok] a (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "16": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "join",
+            "deps": [
+              "right",
+              "left"
+            ]
+          },
+          {
+            "name": "right",
+            "deps": [
+              "root"
+            ]
+          },
+          {
+            "name": "root",
+            "deps": []
+          },
+          {
+            "name": "left",
+            "deps": [
+              "root"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"root\" [level=\"0\",workdir=\"/app\"];\n\t\"left\" [level=\"1\",workdir=\"/app\"];\n\t\"right\" [level=\"1\",workdir=\"/app\"];\n\t\"join\" [level=\"2\",workdir=\"/app\"];\n\t\"root\" -> \"left\";\n\t\"root\" -> \"right\";\n\t\"right\" -> \"join\";\n\t\"left\" -> \"join\";\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "c",
+            "deps": [
+              "b"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": [
+              "z",
+              "b"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=4 edges=3\n\tb[\"b\"]\n\tz[\"z\"]\n\ta[\"a\"]\n\tc[\"c\"]\n\tz --> a\n\tb --> a\n\tb --> c\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "z",
+              "b"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "z"
+            ]
+          },
+          {
+            "name": "x",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: x, z\nlevel 1: b\nlevel 2: a\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "b",
+            "deps": [
+              "z"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": [
+              "c"
+            ]
+          },
+          {
+            "name": "c",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop",
+            "jobs": [
+              {
+                "name": "c",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "c\n",
+                "stderr": ""
+              },
+              {
+                "name": "z",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "z\n",
+                "stderr": ""
+              },
+              {
+                "name": "a",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "a\n",
+                "stderr": ""
+              },
+              {
+                "name": "b",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "b\n",
+                "stderr": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"root\" [level=\"0\",workdir=\"/app\"];\n\t\"left\" [level=\"1\",workdir=\"/app\"];\n\t\"right\" [level=\"1\",workdir=\"/app\"];\n\t\"join\" [level=\"2\",workdir=\"/app\"];\n\t\"root\" -> \"left\";\n\t\"root\" -> \"right\";\n\t\"right\" -> \"join\";\n\t\"left\" -> \"join\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"root\" [level=\"0\",workdir=\"/app\"];\n\t\"left\" [level=\"1\",workdir=\"/app\"];\n\t\"right\" [level=\"1\",workdir=\"/app\"];\n\t\"join\" [level=\"2\",workdir=\"/app\"];\n\t\"root\" -> \"left\";\n\t\"root\" -> \"right\";\n\t\"right\" -> \"join\";\n\t\"left\" -> \"join\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=4 edges=3\n\tb[\"b\"]\n\tz[\"z\"]\n\ta[\"a\"]\n\tc[\"c\"]\n\tz --> a\n\tb --> a\n\tb --> c\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=4 edges=3\n\tb[\"b\"]\n\tz[\"z\"]\n\ta[\"a\"]\n\tc[\"c\"]\n\tz --> a\n\tb --> a\n\tb --> c\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: x, z\nlevel 1: b\nlevel 2: a\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: x, z\nlevel 1: b\nlevel 2: a\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: x, z\nlevel 1: b\nlevel 2: a\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "c",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "c\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "c",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "c\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] c (exit code 0)\n[ok] z (exit code 0)\n[ok] a (exit code 0)\n[ok] b (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "c",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "c\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "17": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "sink",
+            "deps": [
+              "z",
+              "b"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": [
+              "a"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"1\",workdir=\"/app\"];\n\t\"sink\" [level=\"2\",workdir=\"/app\"];\n\t\"a\" -> \"z\";\n\t\"z\" -> \"sink\";\n\t\"b\" -> \"sink\";\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "end",
+            "deps": [
+              "b2",
+              "b10"
+            ]
+          },
+          {
+            "name": "b2",
+            "deps": [
+              "root"
+            ]
+          },
+          {
+            "name": "root",
+            "deps": []
+          },
+          {
+            "name": "b10",
+            "deps": [
+              "root"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=4 edges=4\n\troot[\"root\"]\n\tb10[\"b10\"]\n\tb2[\"b2\"]\n\tend[\"end\"]\n\troot --> b10\n\troot --> b2\n\tb2 --> end\n\tb10 --> end\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "b"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": [
+              "z"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "c",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: c, z\nlevel 1: b\nlevel 2: a\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "m",
+              "z"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "m",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop",
+            "jobs": [
+              {
+                "name": "m",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "m\n",
+                "stderr": ""
+              },
+              {
+                "name": "z",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "z\n",
+                "stderr": ""
+              },
+              {
+                "name": "a",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "a\n",
+                "stderr": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"1\",workdir=\"/app\"];\n\t\"sink\" [level=\"2\",workdir=\"/app\"];\n\t\"a\" -> \"z\";\n\t\"z\" -> \"sink\";\n\t\"b\" -> \"sink\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"1\",workdir=\"/app\"];\n\t\"sink\" [level=\"2\",workdir=\"/app\"];\n\t\"a\" -> \"z\";\n\t\"z\" -> \"sink\";\n\t\"b\" -> \"sink\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=4 edges=4\n\troot[\"root\"]\n\tb10[\"b10\"]\n\tb2[\"b2\"]\n\tend[\"end\"]\n\troot --> b10\n\troot --> b2\n\tb2 --> end\n\tb10 --> end\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=4 edges=4\n\troot[\"root\"]\n\tb10[\"b10\"]\n\tb2[\"b2\"]\n\tend[\"end\"]\n\troot --> b10\n\troot --> b2\n\tb2 --> end\n\tb10 --> end\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: c, z\nlevel 1: b\nlevel 2: a\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: c, z\nlevel 1: b\nlevel 2: a\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: c, z\nlevel 1: b\nlevel 2: a\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] m (exit code 0)\n[ok] z (exit code 0)\n[ok] a (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "18": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "c",
+            "deps": [
+              "a"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "z",
+              "a"
+            ]
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"1\",workdir=\"/app\"];\n\t\"z\" -> \"b\";\n\t\"a\" -> \"b\";\n\t\"a\" -> \"c\";\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "z",
+              "m"
+            ]
+          },
+          {
+            "name": "m",
+            "deps": [
+              "z"
+            ]
+          },
+          {
+            "name": "b2",
+            "deps": []
+          },
+          {
+            "name": "z",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=4 edges=3\n\tb2[\"b2\"]\n\tz[\"z\"]\n\tm[\"m\"]\n\ta[\"a\"]\n\tz --> m\n\tz --> a\n\tm --> a\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "b",
+            "deps": [
+              "a"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": [
+              "c"
+            ]
+          },
+          {
+            "name": "c",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: c, z\nlevel 1: a\nlevel 2: b\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "z"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop",
+            "jobs": [
+              {
+                "name": "b",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "b\n",
+                "stderr": ""
+              },
+              {
+                "name": "z",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "z\n",
+                "stderr": ""
+              },
+              {
+                "name": "a",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "a\n",
+                "stderr": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"1\",workdir=\"/app\"];\n\t\"z\" -> \"b\";\n\t\"a\" -> \"b\";\n\t\"a\" -> \"c\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"1\",workdir=\"/app\"];\n\t\"z\" -> \"b\";\n\t\"a\" -> \"b\";\n\t\"a\" -> \"c\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=4 edges=3\n\tb2[\"b2\"]\n\tz[\"z\"]\n\tm[\"m\"]\n\ta[\"a\"]\n\tz --> m\n\tz --> a\n\tm --> a\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=4 edges=3\n\tb2[\"b2\"]\n\tz[\"z\"]\n\tm[\"m\"]\n\ta[\"a\"]\n\tz --> m\n\tz --> a\n\tm --> a\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: c, z\nlevel 1: a\nlevel 2: b\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: c, z\nlevel 1: a\nlevel 2: b\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: c, z\nlevel 1: a\nlevel 2: b\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] b (exit code 0)\n[ok] z (exit code 0)\n[ok] a (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "19": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "c",
+            "deps": [
+              "a"
+            ]
+          },
+          {
+            "name": "a",
+            "deps": [
+              "z",
+              "b"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"a\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"a\";\n\t\"b\" -> \"a\";\n\t\"a\" -> \"c\";\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "ship",
+            "deps": [
+              "prep"
+            ]
+          },
+          {
+            "name": "idle",
+            "deps": []
+          },
+          {
+            "name": "prep",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=3 edges=1\n\tidle[\"idle\"]\n\tprep[\"prep\"]\n\tship[\"ship\"]\n\tprep --> ship\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "d",
+            "deps": [
+              "b",
+              "z"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "a"
+            ]
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: a, z\nlevel 1: b\nlevel 2: d\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "z"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop",
+            "jobs": [
+              {
+                "name": "b",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "b\n",
+                "stderr": ""
+              },
+              {
+                "name": "z",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "z\n",
+                "stderr": ""
+              },
+              {
+                "name": "a",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "a\n",
+                "stderr": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"a\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"a\";\n\t\"b\" -> \"a\";\n\t\"a\" -> \"c\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"a\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"a\";\n\t\"b\" -> \"a\";\n\t\"a\" -> \"c\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=3 edges=1\n\tidle[\"idle\"]\n\tprep[\"prep\"]\n\tship[\"ship\"]\n\tprep --> ship\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=3 edges=1\n\tidle[\"idle\"]\n\tprep[\"prep\"]\n\tship[\"ship\"]\n\tprep --> ship\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\nlevel 1: b\nlevel 2: d\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\nlevel 1: b\nlevel 2: d\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\nlevel 1: b\nlevel 2: d\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] b (exit code 0)\n[ok] z (exit code 0)\n[ok] a (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "20": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "d",
+            "deps": [
+              "c",
+              "b"
+            ]
+          },
+          {
+            "name": "c",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "a"
+            ]
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"c\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"d\" [level=\"2\",workdir=\"/app\"];\n\t\"a\" -> \"b\";\n\t\"c\" -> \"d\";\n\t\"b\" -> \"d\";\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "y",
+            "deps": [
+              "b"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": []
+          },
+          {
+            "name": "x",
+            "deps": [
+              "b",
+              "a"
+            ]
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=4 edges=3\n\ta[\"a\"]\n\tb[\"b\"]\n\tx[\"x\"]\n\ty[\"y\"]\n\tb --> x\n\ta --> x\n\tb --> y\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "c",
+            "deps": [
+              "a"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": [
+              "z"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: b, z\nlevel 1: a\nlevel 2: c\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "b",
+            "deps": [
+              "z"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": [
+              "z"
+            ]
+          },
+          {
+            "name": "m",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop",
+            "jobs": [
+              {
+                "name": "m",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "m\n",
+                "stderr": ""
+              },
+              {
+                "name": "z",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "z\n",
+                "stderr": ""
+              },
+              {
+                "name": "a",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "a\n",
+                "stderr": ""
+              },
+              {
+                "name": "b",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "b\n",
+                "stderr": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"c\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"d\" [level=\"2\",workdir=\"/app\"];\n\t\"a\" -> \"b\";\n\t\"c\" -> \"d\";\n\t\"b\" -> \"d\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"c\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"d\" [level=\"2\",workdir=\"/app\"];\n\t\"a\" -> \"b\";\n\t\"c\" -> \"d\";\n\t\"b\" -> \"d\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=4 edges=3\n\ta[\"a\"]\n\tb[\"b\"]\n\tx[\"x\"]\n\ty[\"y\"]\n\tb --> x\n\ta --> x\n\tb --> y\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=4 edges=3\n\ta[\"a\"]\n\tb[\"b\"]\n\tx[\"x\"]\n\ty[\"y\"]\n\tb --> x\n\ta --> x\n\tb --> y\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: b, z\nlevel 1: a\nlevel 2: c\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: b, z\nlevel 1: a\nlevel 2: c\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: b, z\nlevel 1: a\nlevel 2: c\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] m (exit code 0)\n[ok] z (exit code 0)\n[ok] a (exit code 0)\n[ok] b (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            },
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "21": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "c",
+            "deps": [
+              "b"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": [
+              "z",
+              "b"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=4 edges=3\n\tb[\"b\"]\n\tz[\"z\"]\n\ta[\"a\"]\n\tc[\"c\"]\n\tz --> a\n\tb --> a\n\tb --> c\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "c",
+            "deps": [
+              "a",
+              "z"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": [
+              "b"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: b, z\nlevel 1: a\nlevel 2: c\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": [
+              "b"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop",
+            "jobs": [
+              {
+                "name": "b",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "b\n",
+                "stderr": ""
+              },
+              {
+                "name": "z",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "z\n",
+                "stderr": ""
+              },
+              {
+                "name": "a",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "a\n",
+                "stderr": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=4 edges=3\n\tb[\"b\"]\n\tz[\"z\"]\n\ta[\"a\"]\n\tc[\"c\"]\n\tz --> a\n\tb --> a\n\tb --> c\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=4 edges=3\n\tb[\"b\"]\n\tz[\"z\"]\n\ta[\"a\"]\n\tc[\"c\"]\n\tz --> a\n\tb --> a\n\tb --> c\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: b, z\nlevel 1: a\nlevel 2: c\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: b, z\nlevel 1: a\nlevel 2: c\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: b, z\nlevel 1: a\nlevel 2: c\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] b (exit code 0)\n[ok] z (exit code 0)\n[ok] a (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "22": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "z",
+              "b"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "c",
+            "deps": [
+              "a"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"a\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"a\";\n\t\"b\" -> \"a\";\n\t\"a\" -> \"c\";\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "c",
+            "deps": [
+              "b"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": [
+              "b"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=3 edges=2\n\tb[\"b\"]\n\ta[\"a\"]\n\tc[\"c\"]\n\tb --> a\n\tb --> c\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": [
+              "b"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": []
+          },
+          {
+            "name": "c",
+            "deps": [
+              "a",
+              "z"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: b, z\nlevel 1: a\nlevel 2: c\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": [
+              "b"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop",
+            "jobs": [
+              {
+                "name": "b",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "b\n",
+                "stderr": ""
+              },
+              {
+                "name": "z",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "z\n",
+                "stderr": ""
+              },
+              {
+                "name": "a",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "a\n",
+                "stderr": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"a\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"a\";\n\t\"b\" -> \"a\";\n\t\"a\" -> \"c\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"b\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"a\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"a\";\n\t\"b\" -> \"a\";\n\t\"a\" -> \"c\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=3 edges=2\n\tb[\"b\"]\n\ta[\"a\"]\n\tc[\"c\"]\n\tb --> a\n\tb --> c\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=3 edges=2\n\tb[\"b\"]\n\ta[\"a\"]\n\tc[\"c\"]\n\tb --> a\n\tb --> c\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: b, z\nlevel 1: a\nlevel 2: c\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: b, z\nlevel 1: a\nlevel 2: c\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: b, z\nlevel 1: a\nlevel 2: c\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] b (exit code 0)\n[ok] z (exit code 0)\n[ok] a (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "b",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "b\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "23": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "c",
+            "deps": [
+              "b"
+            ]
+          },
+          {
+            "name": "b",
+            "deps": [
+              "z",
+              "a"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"b\";\n\t\"a\" -> \"b\";\n\t\"b\" -> \"c\";\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "c2",
+            "deps": [
+              "b2",
+              "a"
+            ]
+          },
+          {
+            "name": "b2",
+            "deps": [
+              "a"
+            ]
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=3 edges=3\n\ta[\"a\"]\n\tb2[\"b2\"]\n\tc2[\"c2\"]\n\ta --> b2\n\tb2 --> c2\n\ta --> c2\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "c",
+            "deps": [
+              "a"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "z"
+            ]
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: a, z\nlevel 1: b, c\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "z"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "m",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop",
+            "jobs": [
+              {
+                "name": "m",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "m\n",
+                "stderr": ""
+              },
+              {
+                "name": "z",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "z\n",
+                "stderr": ""
+              },
+              {
+                "name": "a",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "a\n",
+                "stderr": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"b\";\n\t\"a\" -> \"b\";\n\t\"b\" -> \"c\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"c\" [level=\"2\",workdir=\"/app\"];\n\t\"z\" -> \"b\";\n\t\"a\" -> \"b\";\n\t\"b\" -> \"c\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=3 edges=3\n\ta[\"a\"]\n\tb2[\"b2\"]\n\tc2[\"c2\"]\n\ta --> b2\n\tb2 --> c2\n\ta --> c2\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=3 edges=3\n\ta[\"a\"]\n\tb2[\"b2\"]\n\tc2[\"c2\"]\n\ta --> b2\n\tb2 --> c2\n\ta --> c2\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\nlevel 1: b, c\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\nlevel 1: b, c\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: a, z\nlevel 1: b, c\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] m (exit code 0)\n[ok] z (exit code 0)\n[ok] a (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  },
+  "24": {
+    "cases": [
+      {
+        "op": "graph",
+        "jobs": [
+          {
+            "name": "b",
+            "deps": [
+              "z",
+              "a"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "a",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"z\" -> \"b\";\n\t\"a\" -> \"b\";\n}\n"
+        }
+      },
+      {
+        "op": "mermaid",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "c",
+              "b"
+            ]
+          },
+          {
+            "name": "c",
+            "deps": [
+              "root"
+            ]
+          },
+          {
+            "name": "root",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "root"
+            ]
+          }
+        ],
+        "expected": {
+          "stdout": "graph LR\n\t%% nodes=4 edges=4\n\troot[\"root\"]\n\tb[\"b\"]\n\tc[\"c\"]\n\ta[\"a\"]\n\troot --> b\n\troot --> c\n\tc --> a\n\tb --> a\n"
+        }
+      },
+      {
+        "op": "plan",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "b"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "b",
+            "deps": [
+              "c"
+            ]
+          },
+          {
+            "name": "c",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "stdout": "level 0: c, z\nlevel 1: b\nlevel 2: a\n"
+        }
+      },
+      {
+        "op": "run",
+        "jobs": [
+          {
+            "name": "a",
+            "deps": [
+              "z"
+            ]
+          },
+          {
+            "name": "z",
+            "deps": []
+          },
+          {
+            "name": "m",
+            "deps": []
+          }
+        ],
+        "expected": {
+          "top_keys": [
+            "on_failure",
+            "jobs"
+          ],
+          "json": {
+            "on_failure": "stop",
+            "jobs": [
+              {
+                "name": "m",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "m\n",
+                "stderr": ""
+              },
+              {
+                "name": "z",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "z\n",
+                "stderr": ""
+              },
+              {
+                "name": "a",
+                "status": "ok",
+                "exit_code": 0,
+                "stdout": "a\n",
+                "stderr": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "observations": [
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"z\" -> \"b\";\n\t\"a\" -> \"b\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 1,
+        "op": "graph",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n\t\"a\" [level=\"0\",workdir=\"/app\"];\n\t\"z\" [level=\"0\",workdir=\"/app\"];\n\t\"b\" [level=\"1\",workdir=\"/app\"];\n\t\"z\" -> \"b\";\n\t\"a\" -> \"b\";\n}\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%% nodes=4 edges=4\n\troot[\"root\"]\n\tb[\"b\"]\n\tc[\"c\"]\n\ta[\"a\"]\n\troot --> b\n\troot --> c\n\tc --> a\n\tb --> a\n",
+        "stderr": ""
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round2",
+        "passed": false,
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "error: unknown subcommand: graph\n"
+      },
+      {
+        "case": 2,
+        "op": "mermaid",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "graph LR\n\t%%% nodes=4 edges=4\n\troot[\"root\"]\n\tb[\"b\"]\n\tc[\"c\"]\n\ta[\"a\"]\n\troot --> b\n\troot --> c\n\tc --> a\n\tb --> a\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: c, z\nlevel 1: b\nlevel 2: a\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: c, z\nlevel 1: b\nlevel 2: a\n",
+        "stderr": ""
+      },
+      {
+        "case": 3,
+        "op": "plan",
+        "version": "round3",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "level 0: c, z\nlevel 1: b\nlevel 2: a\n",
+        "stderr": ""
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "reference",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round2",
+        "passed": true,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "on_failure",
+          "jobs"
+        ]
+      },
+      {
+        "case": 4,
+        "op": "run",
+        "version": "round3",
+        "passed": false,
+        "returncode": 0,
+        "stdout": "[ok] m (exit code 0)\n[ok] z (exit code 0)\n[ok] a (exit code 0)\n",
+        "stderr": "",
+        "json": {
+          "results": [
+            {
+              "name": "m",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "m\n",
+              "stderr": ""
+            },
+            {
+              "name": "z",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "z\n",
+              "stderr": ""
+            },
+            {
+              "name": "a",
+              "status": "ok",
+              "exit_code": 0,
+              "stdout": "a\n",
+              "stderr": ""
+            }
+          ]
+        },
+        "top_keys": [
+          "results"
+        ]
+      }
+    ]
+  }
+}

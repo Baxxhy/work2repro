@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "op": "graph",
+      "jobs": [],
+      "expected": {
+        "stdout": "digraph jobforge {\n\trankdir=LR;\n}\n"
+      }
+    },
+    {
+      "op": "mermaid",
+      "jobs": [
+        {"name": "c", "deps": ["b"]},
+        {"name": "z", "deps": []},
+        {"name": "a", "deps": ["z", "b"]},
+        {"name": "b", "deps": []}
+      ],
+      "expected": {
+        "stdout": "graph LR\n\t%% nodes=4 edges=3\n\tb[\"b\"]\n\tz[\"z\"]\n\ta[\"a\"]\n\tc[\"c\"]\n\tz --> a\n\tb --> a\n\tb --> c\n"
+      }
+    },
+    {
+      "op": "plan",
+      "jobs": [
+        {"name": "c", "deps": ["a", "z"]},
+        {"name": "z", "deps": []},
+        {"name": "a", "deps": ["b"]},
+        {"name": "b", "deps": []}
+      ],
+      "expected": {
+        "stdout": "level 0: b, z\nlevel 1: a\nlevel 2: c\n"
+      }
+    },
+    {
+      "op": "run",
+      "jobs": [
+        {"name": "z", "deps": []},
+        {"name": "a", "deps": ["b"]},
+        {"name": "b", "deps": []}
+      ],
+      "expected": {
+        "top_keys": ["on_failure", "jobs"],
+        "json": {
+          "on_failure": "stop",
+          "jobs": [
+            {"name": "b", "status": "ok", "exit_code": 0, "stdout": "b\n", "stderr": ""},
+            {"name": "z", "status": "ok", "exit_code": 0, "stdout": "z\n", "stderr": ""},
+            {"name": "a", "status": "ok", "exit_code": 0, "stdout": "a\n", "stderr": ""}
+          ]
+        }
+      }
+    }
+  ]
+}
