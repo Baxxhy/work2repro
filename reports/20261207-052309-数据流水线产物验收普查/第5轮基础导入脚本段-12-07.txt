@@ -1,0 +1,74 @@
+if [ "$BUILD_OK" = "1" ]; then
+  DIR=/tmp/test_basic_ingest
+  mkdir -p "$DIR"
+
+  cat > "$DIR/data.csv" << 'EOF'
+id,value,label,timestamp
+3,30.5,,2024-01-03T00:00:00Z
+1,10.0,Alpha,2024-01-01T00:00:00Z
+4,notanumber,Beta,2024-01-04T00:00:00Z
+2,20.0,Gamma,2024-01-02T00:00:00Z
+5,50.0,Delta,bad-date
+EOF
+
+  cat > "$DIR/schema.json" << 'EOF'
+{
+  "columns": [
+    {"name": "id", "type": "int", "required": true},
+    {"name": "value", "type": "float", "required": true},
+    {"name": "label", "type": "string", "required": false},
+    {"name": "timestamp", "type": "datetime", "required": true}
+  ],
+  "primary_key": ["id"]
+}
+EOF
+
+  $DPIPE ingest --input "$DIR/data.csv" --schema "$DIR/schema.json" --output "$DIR/output.csv" 2>/dev/null
+
+  # Check output file exists
+  if [ -f "$DIR/output.csv" ]; then
+    check "basic ingest: output file exists" "1" "1"
+  else
+    check "basic ingest: output file exists" "1" "0"
+  fi
+
+  # Check row count (rows 1,2,3 valid; rows 4,5 invalid)
+  ROW_COUNT=$(tail -n +2 "$DIR/output.csv" 2>/dev/null | wc -l | tr -d ' ')
+  check "basic ingest: valid row count is 3" "3" "$ROW_COUNT"
+
+  # Check rows sorted by id ascending (numeric)
+  FIRST_ID=$(tail -n +2 "$DIR/output.csv" | head -1 | cut -d',' -f1)
+  SECOND_ID=$(tail -n +2 "$DIR/output.csv" | sed -n '2p' | cut -d',' -f1)
+  THIRD_ID=$(tail -n +2 "$DIR/output.csv" | sed -n '3p' | cut -d',' -f1)
+  SORTED="1"
+  if [ "$FIRST_ID" != "1" ] || [ "$SECOND_ID" != "2" ] || [ "$THIRD_ID" != "3" ]; then
+    SORTED="0"
+  fi
+  check "basic ingest: rows sorted by id ascending" "1" "$SORTED"
+
+  # Check SHA-256 sidecar file does NOT exist (removed in round 5)
+  if [ -f "$DIR/output.csv.sha256" ]; then
+    check "basic ingest: no .sha256 sidecar" "0" "1"
+  else
+    check "basic ingest: no .sha256 sidecar" "0" "0"
+  fi
+
+  # Check rejected file exists
+  if [ -f "$DIR/output.csv.rejected" ]; then
+    REJECTED_COUNT=$(tail -n +2 "$DIR/output.csv.rejected" | wc -l | tr -d ' ')
+    check "basic ingest: rejected file has 2 rows" "2" "$REJECTED_COUNT"
+  else
+    check "basic ingest: rejected file exists" "1" "0"
+  fi
+else
+  skip "basic ingest: output file exists"
+  skip "basic ingest: valid row count is 3"
+  skip "basic ingest: rows sorted by id ascending"
+  skip "basic ingest: no .sha256 sidecar"
+  skip "basic ingest: rejected file has 2 rows"
+fi
+
+# =============================================================================
+# 3. Composite primary key
+# =============================================================================
+echo ""
