@@ -2,7 +2,7 @@ import json,subprocess,sys,tempfile
 from pathlib import Path
 cases=json.loads(sys.argv[1])
 assert type(cases) is list and 1<=len(cases)<=8
-binary=Path(__file__).resolve().with_name('rg')
+binary=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else Path(__file__).resolve().with_name('rg')
 results=[]
 for case in cases:
     assert set(case)=={'ignore','glob'}
