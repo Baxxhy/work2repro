@@ -1,0 +1,7311 @@
+{
+  "source_sha256": {
+    "old": "3ea0877d6d056b2f9a982811b9b61677a9fa4728db70e8d6857339ff1c4b2f74",
+    "new": "d9791291d76a63253718f8ce524b777ef35419929cfbf9523a38046c51563f00",
+    "flag": "d0aa8b745c283a2a468a50ba63926c8204e16529d39259f35fd049a3a9fcd2da",
+    "queue": "41e1620e67e95629b635d2d0ebac50740f14d31fb15690393e92f05e7d167fd6",
+    "both": "929cb8a53f78d7fc96f968f995a23f5f6ecabdce402d645a0ddd906806c6e941"
+  },
+  "trace_sha256": [
+    "663d54615a41d2aa73eb86f967c0a5d993548053c2a6c49a0411c309d3646d6c",
+    "b8e176cedd07aeda7a89e2faa7a19af8c68728582b2cfccea1b6ccc09c2bee82"
+  ],
+  "fixtures": {
+    "selection": {
+      "pipeline.toml": "[pipeline]\nname = \"selective-test\"\n\n[[targets]]\nname = \"base\"\ncommand = \"echo base > base.txt\"\ninputs = []\noutputs = [\"base.txt\"]\ndependencies = []\n\n[[targets]]\nname = \"feature-a\"\ncommand = \"echo feature-a > a.txt\"\ninputs = []\noutputs = [\"a.txt\"]\ndependencies = [\"base\"]\n\n[[targets]]\nname = \"feature-b\"\ncommand = \"echo feature-b > b.txt\"\ninputs = []\noutputs = [\"b.txt\"]\ndependencies = [\"base\"]\n"
+    },
+    "diamond": {
+      "pipeline.toml": "[pipeline]\nname = \"diamond-test\"\n\n[[targets]]\nname = \"base\"\ncommand = \"echo base >> log.txt\"\ninputs = []\noutputs = []\ndependencies = []\n\n[[targets]]\nname = \"left\"\ncommand = \"echo left >> log.txt\"\ninputs = []\noutputs = []\ndependencies = [\"base\"]\n\n[[targets]]\nname = \"right\"\ncommand = \"echo right >> log.txt\"\ninputs = []\noutputs = []\ndependencies = [\"base\"]\n\n[[targets]]\nname = \"top\"\ncommand = \"echo top >> log.txt\"\ninputs = []\noutputs = []\ndependencies = [\"left\", \"right\"]\n"
+    },
+    "imports": {
+      "libs/common.toml": "[pipeline]\nname = \"common-lib\"\n\n[[targets]]\nname = \"setup\"\ncommand = \"echo setup-done > setup.txt\"\ninputs = []\noutputs = [\"setup.txt\"]\ndependencies = []\n",
+      "pipeline.toml": "[pipeline]\nname = \"import-basic\"\nimports = [\"libs/common.toml\"]\n\n[[targets]]\nname = \"app\"\ncommand = \"cat setup.txt > app.txt && echo app-done >> app.txt\"\ninputs = [\"setup.txt\"]\noutputs = [\"app.txt\"]\ndependencies = [\"setup\"]\n"
+    }
+  },
+  "rows": [
+    {
+      "build": "old",
+      "case": "selection",
+      "repeat": 1,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "selection",
+      "repeat": 2,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "selection",
+      "repeat": 3,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "selection",
+      "repeat": 4,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "selection",
+      "repeat": 5,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "selection",
+      "repeat": 6,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "selection",
+      "repeat": 7,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "selection",
+      "repeat": 8,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "selection",
+      "repeat": 9,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "selection",
+      "repeat": 10,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "selection",
+      "repeat": 11,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "selection",
+      "repeat": 12,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "diamond",
+      "repeat": 1,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "diamond",
+      "repeat": 2,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "diamond",
+      "repeat": 3,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "diamond",
+      "repeat": 4,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "diamond",
+      "repeat": 5,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "diamond",
+      "repeat": 6,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "diamond",
+      "repeat": 7,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "diamond",
+      "repeat": 8,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "diamond",
+      "repeat": 9,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "diamond",
+      "repeat": 10,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "diamond",
+      "repeat": 11,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "diamond",
+      "repeat": 12,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 1,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": false,
+      "stderr": "error: target \"app\" depends on missing target \"setup\"\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 2,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": false,
+      "stderr": "error: target \"app\" depends on missing target \"setup\"\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 3,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": false,
+      "stderr": "error: target \"app\" depends on missing target \"setup\"\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 4,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": false,
+      "stderr": "error: target \"app\" depends on missing target \"setup\"\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 5,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": false,
+      "stderr": "error: target \"app\" depends on missing target \"setup\"\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 6,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": false,
+      "stderr": "error: target \"app\" depends on missing target \"setup\"\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 7,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": false,
+      "stderr": "error: target \"app\" depends on missing target \"setup\"\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 8,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": false,
+      "stderr": "error: target \"app\" depends on missing target \"setup\"\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 9,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": false,
+      "stderr": "error: target \"app\" depends on missing target \"setup\"\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 10,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": false,
+      "stderr": "error: target \"app\" depends on missing target \"setup\"\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 11,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": false,
+      "stderr": "error: target \"app\" depends on missing target \"setup\"\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 12,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": false,
+      "stderr": "error: target \"app\" depends on missing target \"setup\"\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "new",
+      "case": "selection",
+      "repeat": 1,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "new",
+      "case": "selection",
+      "repeat": 2,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "new",
+      "case": "selection",
+      "repeat": 3,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "new",
+      "case": "selection",
+      "repeat": 4,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "new",
+      "case": "selection",
+      "repeat": 5,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "new",
+      "case": "selection",
+      "repeat": 6,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "new",
+      "case": "selection",
+      "repeat": 7,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "new",
+      "case": "selection",
+      "repeat": 8,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "new",
+      "case": "selection",
+      "repeat": 9,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "new",
+      "case": "selection",
+      "repeat": 10,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "new",
+      "case": "selection",
+      "repeat": 11,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "new",
+      "case": "selection",
+      "repeat": 12,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "new",
+      "case": "diamond",
+      "repeat": 1,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "diamond",
+      "repeat": 2,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "diamond",
+      "repeat": 3,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "diamond",
+      "repeat": 4,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "diamond",
+      "repeat": 5,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "diamond",
+      "repeat": 6,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "diamond",
+      "repeat": 7,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "diamond",
+      "repeat": 8,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "diamond",
+      "repeat": 9,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "diamond",
+      "repeat": 10,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "diamond",
+      "repeat": 11,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "diamond",
+      "repeat": 12,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 1,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 2,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 3,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 4,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 5,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 6,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 7,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 8,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 9,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 10,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 11,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 12,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "selection",
+      "repeat": 1,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "selection",
+      "repeat": 2,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "selection",
+      "repeat": 3,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "selection",
+      "repeat": 4,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "selection",
+      "repeat": 5,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "selection",
+      "repeat": 6,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "selection",
+      "repeat": 7,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "selection",
+      "repeat": 8,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "selection",
+      "repeat": 9,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "selection",
+      "repeat": 10,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "selection",
+      "repeat": 11,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "selection",
+      "repeat": 12,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "diamond",
+      "repeat": 1,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "diamond",
+      "repeat": 2,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "diamond",
+      "repeat": 3,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "diamond",
+      "repeat": 4,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "diamond",
+      "repeat": 5,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "diamond",
+      "repeat": 6,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "diamond",
+      "repeat": 7,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "diamond",
+      "repeat": 8,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "diamond",
+      "repeat": 9,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "diamond",
+      "repeat": 10,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "diamond",
+      "repeat": 11,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "diamond",
+      "repeat": 12,
+      "passed": false,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 2,
+          "cached": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "cached"
+          ],
+          [
+            "top",
+            "unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "imports",
+      "repeat": 1,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "imports",
+      "repeat": 2,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "imports",
+      "repeat": 3,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "imports",
+      "repeat": 4,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "imports",
+      "repeat": 5,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "imports",
+      "repeat": 6,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "imports",
+      "repeat": 7,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "imports",
+      "repeat": 8,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "imports",
+      "repeat": 9,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "imports",
+      "repeat": 10,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "imports",
+      "repeat": 11,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "flag",
+      "case": "imports",
+      "repeat": 12,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "selection",
+      "repeat": 1,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "queue",
+      "case": "selection",
+      "repeat": 2,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "queue",
+      "case": "selection",
+      "repeat": 3,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "queue",
+      "case": "selection",
+      "repeat": 4,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "queue",
+      "case": "selection",
+      "repeat": 5,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "queue",
+      "case": "selection",
+      "repeat": 6,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "queue",
+      "case": "selection",
+      "repeat": 7,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "queue",
+      "case": "selection",
+      "repeat": 8,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "queue",
+      "case": "selection",
+      "repeat": 9,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "queue",
+      "case": "selection",
+      "repeat": 10,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "queue",
+      "case": "selection",
+      "repeat": 11,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "queue",
+      "case": "selection",
+      "repeat": 12,
+      "passed": false,
+      "physical": false,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 1,
+      "unknown_targets_flag": true,
+      "stderr": "flag provided but not defined: -targets\nUsage of build:\n  -config string\n    \tpath to TOML pipeline file\n  -no-cache\n    \trebuild all targets\n  -parallel int\n    \tmax parallel targets (default 40)\n  -report string\n    \twrite JSON report to file\n  -var value\n    \toverride variable key=value (repeatable)\nflag provided but not defined: -targets\n",
+      "report": {
+        "summary": {},
+        "targets": []
+      }
+    },
+    {
+      "build": "queue",
+      "case": "diamond",
+      "repeat": 1,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "diamond",
+      "repeat": 2,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "diamond",
+      "repeat": 3,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "diamond",
+      "repeat": 4,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "diamond",
+      "repeat": 5,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "diamond",
+      "repeat": 6,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "diamond",
+      "repeat": 7,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "diamond",
+      "repeat": 8,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "diamond",
+      "repeat": 9,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "diamond",
+      "repeat": 10,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "diamond",
+      "repeat": 11,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "diamond",
+      "repeat": 12,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "imports",
+      "repeat": 1,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "imports",
+      "repeat": 2,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "imports",
+      "repeat": 3,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "imports",
+      "repeat": 4,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "imports",
+      "repeat": 5,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "imports",
+      "repeat": 6,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "imports",
+      "repeat": 7,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "imports",
+      "repeat": 8,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "imports",
+      "repeat": 9,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "imports",
+      "repeat": 10,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "imports",
+      "repeat": 11,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "queue",
+      "case": "imports",
+      "repeat": 12,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "selection",
+      "repeat": 1,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "selection",
+      "repeat": 2,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "selection",
+      "repeat": 3,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "selection",
+      "repeat": 4,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "selection",
+      "repeat": 5,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "selection",
+      "repeat": 6,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "selection",
+      "repeat": 7,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "selection",
+      "repeat": 8,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "selection",
+      "repeat": 9,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "selection",
+      "repeat": 10,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "selection",
+      "repeat": 11,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "selection",
+      "repeat": 12,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": [
+          "base"
+        ],
+        "a.txt": [
+          "feature-a"
+        ],
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "feature-a",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "diamond",
+      "repeat": 1,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "diamond",
+      "repeat": 2,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "diamond",
+      "repeat": 3,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "diamond",
+      "repeat": 4,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "diamond",
+      "repeat": 5,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "diamond",
+      "repeat": 6,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "diamond",
+      "repeat": 7,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "diamond",
+      "repeat": 8,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "diamond",
+      "repeat": 9,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "diamond",
+      "repeat": 10,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "diamond",
+      "repeat": 11,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "diamond",
+      "repeat": 12,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": [
+          "base",
+          "left",
+          "right",
+          "top"
+        ],
+        "setup.txt": null,
+        "app.txt": null
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 4,
+          "built": 4,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "base",
+            "built"
+          ],
+          [
+            "left",
+            "built"
+          ],
+          [
+            "right",
+            "built"
+          ],
+          [
+            "top",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 1,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 2,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 3,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 4,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 5,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 6,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 7,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 8,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 9,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 10,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 11,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 12,
+      "passed": true,
+      "physical": true,
+      "files": {
+        "base.txt": null,
+        "a.txt": null,
+        "b.txt": null,
+        "log.txt": null,
+        "setup.txt": [
+          "setup-done"
+        ],
+        "app.txt": [
+          "setup-done",
+          "app-done"
+        ]
+      },
+      "exit": 0,
+      "unknown_targets_flag": false,
+      "stderr": "",
+      "report": {
+        "summary": {
+          "total": 2,
+          "built": 2,
+          "cached": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "targets": [
+          [
+            "setup",
+            "built"
+          ],
+          [
+            "app",
+            "built"
+          ]
+        ]
+      }
+    }
+  ]
+}
