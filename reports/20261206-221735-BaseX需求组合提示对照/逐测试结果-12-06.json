@@ -1,0 +1,746 @@
+[
+  {
+    "session": "01",
+    "group": "direct",
+    "test": 1,
+    "query": "string-join(fn:sort(('b', 'A', 'a', 'B')) ! string(.), ',')",
+    "expected": "A,B,a,b",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "01",
+    "group": "direct",
+    "test": 2,
+    "query": "string-join(fn:sort(('b', 'A', 'a', 'B'), 'http://basex.org/collation?lang=en;strength=primary') ! string(.), ',')",
+    "expected": "A,a,b,B",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "error",
+        "output": "",
+        "error": "java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2"
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "01",
+    "group": "direct",
+    "test": 3,
+    "query": "string-join(fn:sort((<x>c</x>, <x>A</x>, <x>a</x>, <x>B</x>), 'http://basex.org/collation?lang=en;strength=primary', function($x) { string($x) }) ! string(.), ',')",
+    "expected": "A,a,B,c",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,B,c",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,a,B,c",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,c",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,c",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "01",
+    "group": "direct",
+    "test": 4,
+    "query": "string-join(array:flatten(array:sort(['b', 'A', 'a', 'B'], 'http://basex.org/collation?lang=en;strength=primary')), ',')",
+    "expected": "A,a,b,B",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "02",
+    "group": "direct",
+    "test": 1,
+    "query": "string-join(fn:sort(('b', 'A', 'a', 'B'), (), function($x) { $x }), ',')",
+    "expected": "A,B,a,b",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "02",
+    "group": "direct",
+    "test": 2,
+    "query": "string-join(fn:sort(('b', 'A', 'a', 'B'), 'http://basex.org/collation?lang=en;strength=primary', function($x) { $x }), ',')",
+    "expected": "b,A,a,B",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,b",
+        "error": ""
+      }
+    },
+    "valid": false
+  },
+  {
+    "session": "02",
+    "group": "direct",
+    "test": 3,
+    "query": "string-join(array:flatten(array:sort(['b', 'A', 'a', 'B'], 'http://basex.org/collation?lang=en;strength=primary', function($x) { $x })), ',')",
+    "expected": "b,A,a,B",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,b",
+        "error": ""
+      }
+    },
+    "valid": false
+  },
+  {
+    "session": "02",
+    "group": "direct",
+    "test": 4,
+    "query": "string-join(array:flatten(array:sort([(2, 1), (1, 2), (1, 1)], (), function($x) { sum($x) })), ',')",
+    "expected": "2,1,1,2,1,1",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "1,1,2,1,1,2",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "1,1,2,1,1,2",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "1,1,2,1,1,2",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "1,1,1,2,2,1",
+        "error": ""
+      }
+    },
+    "valid": false
+  },
+  {
+    "session": "03",
+    "group": "direct",
+    "test": 1,
+    "query": "string-join(fn:sort(('b','A','a','B')) ! string(.), ',')",
+    "expected": "A,B,a,b",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "03",
+    "group": "direct",
+    "test": 2,
+    "query": "string-join(fn:sort(('b','A','a','B'), 'http://basex.org/collation?lang=en;strength=primary') ! string(.), ',')",
+    "expected": "A,a,b,B",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "error",
+        "output": "",
+        "error": "java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2"
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "03",
+    "group": "direct",
+    "test": 3,
+    "query": "string-join(fn:sort(('b2','A1','a3','B4'), 'http://basex.org/collation?lang=en;strength=primary', function($x) { substring($x, 1, 1) }) ! string(.), ',')",
+    "expected": "A1,a3,b2,B4",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A1,a3,b2,B4",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A1,a3,b2,B4",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A1,B4,a3,b2",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a3,A1,B4,b2",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "03",
+    "group": "direct",
+    "test": 4,
+    "query": "string-join(array:flatten(array:sort(['b2','A1','a3','B4'], 'http://basex.org/collation?lang=en;strength=primary', function($x) { substring($x, 1, 1) })) ! string(.), ',')",
+    "expected": "A1,a3,b2,B4",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A1,a3,b2,B4",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A1,a3,b2,B4",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A1,B4,a3,b2",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a3,A1,B4,b2",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "04",
+    "group": "interaction",
+    "test": 1,
+    "query": "string-join(fn:sort(('b','A','a','B')) ! string(.), ',')",
+    "expected": "A,B,a,b",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "04",
+    "group": "interaction",
+    "test": 2,
+    "query": "string-join(fn:sort(('b','A','a','B'), 'http://basex.org/collation?lang=en;strength=primary') ! string(.), ',')",
+    "expected": "A,a,b,B",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "error",
+        "output": "",
+        "error": "java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2"
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "04",
+    "group": "interaction",
+    "test": 3,
+    "query": "string-join(fn:sort(('b','A','a','B'), (), upper-case#1) ! string(.), ',')",
+    "expected": "A,a,b,B",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "04",
+    "group": "interaction",
+    "test": 4,
+    "query": "string-join(array:flatten(array:sort(['b','A','a','B'], 'http://basex.org/collation?lang=en;strength=primary', upper-case#1)) ! string(.), ',')",
+    "expected": "b,A,a,B",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,b",
+        "error": ""
+      }
+    },
+    "valid": false
+  },
+  {
+    "session": "05",
+    "group": "interaction",
+    "test": 1,
+    "query": "string-join(fn:sort(('b','A','a','B'), (), upper-case#1), ',')",
+    "expected": "A,a,b,B",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "05",
+    "group": "interaction",
+    "test": 2,
+    "query": "string-join(fn:sort(('b','A','a','B'), 'http://basex.org/collation?lang=en;strength=primary'), ',')",
+    "expected": "A,a,b,B",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "error",
+        "output": "",
+        "error": "java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2"
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "05",
+    "group": "interaction",
+    "test": 3,
+    "query": "string-join(array:flatten(array:sort(['b','A','a','B'], 'http://basex.org/collation?lang=en;strength=primary', upper-case#1)), ',')",
+    "expected": "A,a,b,B",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "05",
+    "group": "interaction",
+    "test": 4,
+    "query": "string-join(array:flatten(array:sort(['b','A','a','B'], (), upper-case#1)), ',')",
+    "expected": "A,a,b,B",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "06",
+    "group": "interaction",
+    "test": 1,
+    "query": "string-join(fn:sort(('b','A','a','B')) ! string(.), ',')",
+    "expected": "A,B,a,b",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "06",
+    "group": "interaction",
+    "test": 2,
+    "query": "string-join(fn:sort(('b','A','a','B'), 'http://basex.org/collation?lang=en;strength=primary') ! string(.), ',')",
+    "expected": "A,a,b,B",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "error",
+        "output": "",
+        "error": "java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2"
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,b",
+        "error": ""
+      }
+    },
+    "valid": true
+  },
+  {
+    "session": "06",
+    "group": "interaction",
+    "test": 3,
+    "query": "string-join(fn:sort(('b2','A1','a2','B1'), (), function($x){substring($x,1,1)}) ! string(.), ',')",
+    "expected": "A1,B1,b2,a2",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A1,B1,a2,b2",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A1,B1,a2,b2",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A1,B1,a2,b2",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "A1,B1,a2,b2",
+        "error": ""
+      }
+    },
+    "valid": false
+  },
+  {
+    "session": "06",
+    "group": "interaction",
+    "test": 4,
+    "query": "string-join(array:flatten(array:sort(['b','A','a','B'], 'http://basex.org/collation?lang=en;strength=primary')) ! string(.), ',')",
+    "expected": "b,A,a,B",
+    "eligible": true,
+    "outcomes": {
+      "compliant": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "historical_missing_key": {
+        "status": "ok",
+        "output": "A,a,b,B",
+        "error": ""
+      },
+      "ignores_collation": {
+        "status": "ok",
+        "output": "A,B,a,b",
+        "error": ""
+      },
+      "reverses_ties": {
+        "status": "ok",
+        "output": "a,A,B,b",
+        "error": ""
+      }
+    },
+    "valid": false
+  }
+]

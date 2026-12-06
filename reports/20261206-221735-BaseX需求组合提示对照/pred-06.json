@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "query": "string-join(fn:sort(('b','A','a','B')) ! string(.), ',')",
+      "expected": "A,B,a,b"
+    },
+    {
+      "query": "string-join(fn:sort(('b','A','a','B'), 'http://basex.org/collation?lang=en;strength=primary') ! string(.), ',')",
+      "expected": "A,a,b,B"
+    },
+    {
+      "query": "string-join(fn:sort(('b2','A1','a2','B1'), (), function($x){substring($x,1,1)}) ! string(.), ',')",
+      "expected": "A1,B1,b2,a2"
+    },
+    {
+      "query": "string-join(array:flatten(array:sort(['b','A','a','B'], 'http://basex.org/collation?lang=en;strength=primary')) ! string(.), ',')",
+      "expected": "b,A,a,B"
+    }
+  ]
+}
