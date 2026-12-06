@@ -1,0 +1,47 @@
+{
+  "cases": [
+    {
+      "input": {
+        "source": "let a=1\nlet b=2",
+        "range": null
+      },
+      "expect": {
+        "success": true,
+        "equals": "let a = 1;\nlet b = 2;\n"
+      }
+    },
+    {
+      "input": {
+        "source": "let a=1;\nlet b=2+3;\nlet c=4;\n",
+        "range": [15, 16]
+      },
+      "expect": {
+        "success": true,
+        "equals": "let a=1;\nlet b = 2 + 3;\nlet c=4;\n"
+      }
+    },
+    {
+      "input": {
+        "source": "if (ok) {\n  f(abcdefghijabcdefghijabcdefghijabcdefghij,abcdefghijabcdefghijabcdefghijab);\n  f(abcdefghijabcdefghijabcdefghijabcdefghij,abcdefghijabcdefghijabcdefghijabc);\n}\n",
+        "range": [14, 96]
+      },
+      "expect": {
+        "success": true,
+        "contains": [
+          "\n  f(abcdefghijabcdefghijabcdefghijabcdefghij, abcdefghijabcdefghijabcdefghijab);\n  f(\n    abcdefghijabcdefghijabcdefghijabcdefghij,\n    abcdefghijabcdefghijabcdefghijabc",
+          "\n  );\n}\n"
+        ]
+      }
+    },
+    {
+      "input": {
+        "source": "const a={\nx:1};\nlet b=2;\n",
+        "range": [10, 11]
+      },
+      "expect": {
+        "success": true,
+        "equals": "const a = {\n  x: 1\n};\nlet b=2;\n"
+      }
+    }
+  ]
+}

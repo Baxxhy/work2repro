@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "input": {"source": "let n=1", "range": null},
+      "expect": {"success": true, "equals": "let n = 1;\n"}
+    },
+    {
+      "input": {"source": "let a=1;\nlet b=2;\nlet c=3;\n", "range": [15, 16]},
+      "expect": {"success": true, "equals": "let a=1;\nlet b = 2;\nlet c=3;\n"}
+    },
+    {
+      "input": {
+        "source": "if (ok) {\n  const a=call(\"123456789012345678901234567890123456789012345678901234\",\"x\");\n  const b=call(\"12345678901234567890123456789012345678901234567890123456\",\"x\");\n}\n",
+        "range": [18, 100]
+      },
+      "expect": {
+        "success": true,
+        "contains": [
+          "\n  const a = call(\"123456789012345678901234567890123456789012345678901234\", \"x\");\n  const b = call(\n    \"12345678901234567890123456789012345678901234567890123456\",\n    \"x\"",
+          "\n  );\n}\n"
+        ]
+      }
+    },
+    {
+      "input": {"source": "const outside=0;\nconst obj={\n  x:1\n};\nconst end=2;\n", "range": [23, 26]},
+      "expect": {"success": true, "equals": "const outside=0;\nconst obj = {\n  x: 1\n};\nconst end=2;\n"}
+    }
+  ]
+}
