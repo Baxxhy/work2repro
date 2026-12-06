@@ -1,0 +1,4168 @@
+{
+  "trace_sha256": [
+    "fd960da33e63232e9334abffe73748f3cc97c184e1e68e26af802d7f8dc2c514",
+    "b98100a99829b65c55e07f9b6233696b53a5c6de936d10f696469149e0379830"
+  ],
+  "source_sha256": {
+    "old": "b6040fa349044293a12ce443e33955e00c6c2b57934405240837d1b5296b9599",
+    "new": "03017b68d78447cac7a015c562e54e0a96ba5e52b04f439c70b5c054d00d8ee3",
+    "variables": "413373221effd98af26511b5d461275d3bda0ab0e8139a0b19d7e710bf5dbfcd",
+    "cycle": "6572fcdb08d16a143bb548ccd38f6550002a8114aca125a74fc238412359546f",
+    "both": "7266ed8c17d0daafbfdb31cf0a24c734241147f732ea8aa011b67cd507487d99"
+  },
+  "inputs": {
+    "cycle": {
+      "pipeline.toml": "[pipeline]\nname = \"cycle-test\"\n\n[[targets]]\nname = \"a\"\ncommand = \"echo a\"\ninputs = []\noutputs = []\ndependencies = [\"c\"]\n\n[[targets]]\nname = \"b\"\ncommand = \"echo b\"\ninputs = []\noutputs = []\ndependencies = [\"a\"]\n\n[[targets]]\nname = \"c\"\ncommand = \"echo c\"\ninputs = []\noutputs = []\ndependencies = [\"b\"]\n"
+    },
+    "env": {
+      "pipeline.toml": "[pipeline]\nname = \"env-test\"\n\n[[targets]]\nname = \"env-step\"\ncommand = \"echo $MY_VAR > env_out.txt\"\ninputs = []\noutputs = [\"env_out.txt\"]\ndependencies = []\n\n[targets.env]\nMY_VAR = \"hello-from-env\"\n"
+    },
+    "cache": {
+      "pipeline": "[pipeline]\nname = \"cache-env-test\"\n\n[[targets]]\nname = \"step\"\ncommand = \"echo $MODE > out.txt\"\ninputs = []\noutputs = [\"out.txt\"]\ndependencies = []\n\n[targets.env]\nMODE = \"dev\"\n",
+      "prod": "[pipeline]\nname = \"cache-env-test\"\n\n[[targets]]\nname = \"step\"\ncommand = \"echo $MODE > out.txt\"\ninputs = []\noutputs = [\"out.txt\"]\ndependencies = []\n\n[targets.env]\nMODE = \"prod\"\n"
+    },
+    "imports": {
+      "libs/common.toml": "[pipeline]\nname = \"common-lib\"\n\n[[targets]]\nname = \"setup\"\ncommand = \"echo setup-done > setup.txt\"\ninputs = []\noutputs = [\"setup.txt\"]\ndependencies = []\n",
+      "pipeline.toml": "[pipeline]\nname = \"import-basic\"\nimports = [\"libs/common.toml\"]\n\n[[targets]]\nname = \"app\"\ncommand = \"cat setup.txt > app.txt && echo app-done >> app.txt\"\ninputs = [\"setup.txt\"]\noutputs = [\"app.txt\"]\ndependencies = [\"setup\"]\n"
+    },
+    "missing_var": {
+      "pipeline.toml": "[pipeline]\nname = \"unresolved-var\"\n\n[[targets]]\nname = \"step\"\ncommand = \"echo ${UNDEFINED_VAR}\"\ninputs = []\noutputs = []\ndependencies = []\n"
+    }
+  },
+  "cases": [
+    {
+      "build": "old",
+      "case": "cycle",
+      "repeat": 1,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "old",
+      "case": "cycle",
+      "repeat": 2,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "old",
+      "case": "cycle",
+      "repeat": 3,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "old",
+      "case": "cycle",
+      "repeat": 4,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "old",
+      "case": "cycle",
+      "repeat": 5,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "old",
+      "case": "cycle",
+      "repeat": 6,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "old",
+      "case": "env",
+      "repeat": 1,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "old",
+      "case": "env",
+      "repeat": 2,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "old",
+      "case": "env",
+      "repeat": 3,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "old",
+      "case": "env",
+      "repeat": 4,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "old",
+      "case": "env",
+      "repeat": 5,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "old",
+      "case": "env",
+      "repeat": 6,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "old",
+      "case": "cache",
+      "repeat": 1,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "old",
+      "case": "cache",
+      "repeat": 2,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "old",
+      "case": "cache",
+      "repeat": 3,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "old",
+      "case": "cache",
+      "repeat": 4,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "old",
+      "case": "cache",
+      "repeat": 5,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "old",
+      "case": "cache",
+      "repeat": 6,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 1,
+      "exit": 1,
+      "error": "target \"app\" depends on missing target \"setup\"",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "setup": null,
+      "passed": false
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 2,
+      "exit": 1,
+      "error": "target \"app\" depends on missing target \"setup\"",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "setup": null,
+      "passed": false
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 3,
+      "exit": 1,
+      "error": "target \"app\" depends on missing target \"setup\"",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "setup": null,
+      "passed": false
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 4,
+      "exit": 1,
+      "error": "target \"app\" depends on missing target \"setup\"",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "setup": null,
+      "passed": false
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 5,
+      "exit": 1,
+      "error": "target \"app\" depends on missing target \"setup\"",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "setup": null,
+      "passed": false
+    },
+    {
+      "build": "old",
+      "case": "imports",
+      "repeat": 6,
+      "exit": 1,
+      "error": "target \"app\" depends on missing target \"setup\"",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "setup": null,
+      "passed": false
+    },
+    {
+      "build": "old",
+      "case": "missing_var",
+      "repeat": 1,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "692279fd6a957938fedd850998524139926518c0bdea4c9c8a2bdf6e5f621203"
+        }
+      ],
+      "passed": false
+    },
+    {
+      "build": "old",
+      "case": "missing_var",
+      "repeat": 2,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "692279fd6a957938fedd850998524139926518c0bdea4c9c8a2bdf6e5f621203"
+        }
+      ],
+      "passed": false
+    },
+    {
+      "build": "old",
+      "case": "missing_var",
+      "repeat": 3,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "692279fd6a957938fedd850998524139926518c0bdea4c9c8a2bdf6e5f621203"
+        }
+      ],
+      "passed": false
+    },
+    {
+      "build": "old",
+      "case": "missing_var",
+      "repeat": 4,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "692279fd6a957938fedd850998524139926518c0bdea4c9c8a2bdf6e5f621203"
+        }
+      ],
+      "passed": false
+    },
+    {
+      "build": "old",
+      "case": "missing_var",
+      "repeat": 5,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "692279fd6a957938fedd850998524139926518c0bdea4c9c8a2bdf6e5f621203"
+        }
+      ],
+      "passed": false
+    },
+    {
+      "build": "old",
+      "case": "missing_var",
+      "repeat": 6,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "692279fd6a957938fedd850998524139926518c0bdea4c9c8a2bdf6e5f621203"
+        }
+      ],
+      "passed": false
+    },
+    {
+      "build": "new",
+      "case": "cycle",
+      "repeat": 1,
+      "exit": 1,
+      "error": "cycle detected involving target \"a\"",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": false
+    },
+    {
+      "build": "new",
+      "case": "cycle",
+      "repeat": 2,
+      "exit": 1,
+      "error": "cycle detected involving target \"a\"",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": false
+    },
+    {
+      "build": "new",
+      "case": "cycle",
+      "repeat": 3,
+      "exit": 1,
+      "error": "cycle detected involving target \"a\"",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": false
+    },
+    {
+      "build": "new",
+      "case": "cycle",
+      "repeat": 4,
+      "exit": 1,
+      "error": "cycle detected involving target \"a\"",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": false
+    },
+    {
+      "build": "new",
+      "case": "cycle",
+      "repeat": 5,
+      "exit": 1,
+      "error": "cycle detected involving target \"a\"",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": false
+    },
+    {
+      "build": "new",
+      "case": "cycle",
+      "repeat": 6,
+      "exit": 1,
+      "error": "cycle detected involving target \"a\"",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": false
+    },
+    {
+      "build": "new",
+      "case": "env",
+      "repeat": 1,
+      "exit": 1,
+      "error": "expanding command in target \"env-step\": unresolved variable reference: ${MY_VAR}",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "passed": false
+    },
+    {
+      "build": "new",
+      "case": "env",
+      "repeat": 2,
+      "exit": 1,
+      "error": "expanding command in target \"env-step\": unresolved variable reference: ${MY_VAR}",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "passed": false
+    },
+    {
+      "build": "new",
+      "case": "env",
+      "repeat": 3,
+      "exit": 1,
+      "error": "expanding command in target \"env-step\": unresolved variable reference: ${MY_VAR}",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "passed": false
+    },
+    {
+      "build": "new",
+      "case": "env",
+      "repeat": 4,
+      "exit": 1,
+      "error": "expanding command in target \"env-step\": unresolved variable reference: ${MY_VAR}",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "passed": false
+    },
+    {
+      "build": "new",
+      "case": "env",
+      "repeat": 5,
+      "exit": 1,
+      "error": "expanding command in target \"env-step\": unresolved variable reference: ${MY_VAR}",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "passed": false
+    },
+    {
+      "build": "new",
+      "case": "env",
+      "repeat": 6,
+      "exit": 1,
+      "error": "expanding command in target \"env-step\": unresolved variable reference: ${MY_VAR}",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "passed": false
+    },
+    {
+      "build": "new",
+      "case": "cache",
+      "repeat": 1,
+      "passed": false,
+      "rows": [
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        }
+      ],
+      "keys": [
+        "",
+        "",
+        ""
+      ],
+      "changed_inputs_observed": false,
+      "hit": false
+    },
+    {
+      "build": "new",
+      "case": "cache",
+      "repeat": 2,
+      "passed": false,
+      "rows": [
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        }
+      ],
+      "keys": [
+        "",
+        "",
+        ""
+      ],
+      "changed_inputs_observed": false,
+      "hit": false
+    },
+    {
+      "build": "new",
+      "case": "cache",
+      "repeat": 3,
+      "passed": false,
+      "rows": [
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        }
+      ],
+      "keys": [
+        "",
+        "",
+        ""
+      ],
+      "changed_inputs_observed": false,
+      "hit": false
+    },
+    {
+      "build": "new",
+      "case": "cache",
+      "repeat": 4,
+      "passed": false,
+      "rows": [
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        }
+      ],
+      "keys": [
+        "",
+        "",
+        ""
+      ],
+      "changed_inputs_observed": false,
+      "hit": false
+    },
+    {
+      "build": "new",
+      "case": "cache",
+      "repeat": 5,
+      "passed": false,
+      "rows": [
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        }
+      ],
+      "keys": [
+        "",
+        "",
+        ""
+      ],
+      "changed_inputs_observed": false,
+      "hit": false
+    },
+    {
+      "build": "new",
+      "case": "cache",
+      "repeat": 6,
+      "passed": false,
+      "rows": [
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        }
+      ],
+      "keys": [
+        "",
+        "",
+        ""
+      ],
+      "changed_inputs_observed": false,
+      "hit": false
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 1,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 2,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 3,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 4,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 5,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "new",
+      "case": "imports",
+      "repeat": 6,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "new",
+      "case": "missing_var",
+      "repeat": 1,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "new",
+      "case": "missing_var",
+      "repeat": 2,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "new",
+      "case": "missing_var",
+      "repeat": 3,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "new",
+      "case": "missing_var",
+      "repeat": 4,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "new",
+      "case": "missing_var",
+      "repeat": 5,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "new",
+      "case": "missing_var",
+      "repeat": 6,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "cycle",
+      "repeat": 1,
+      "exit": 1,
+      "error": "cycle detected involving target \"a\"",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": false
+    },
+    {
+      "build": "variables",
+      "case": "cycle",
+      "repeat": 2,
+      "exit": 1,
+      "error": "cycle detected involving target \"a\"",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": false
+    },
+    {
+      "build": "variables",
+      "case": "cycle",
+      "repeat": 3,
+      "exit": 1,
+      "error": "cycle detected involving target \"a\"",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": false
+    },
+    {
+      "build": "variables",
+      "case": "cycle",
+      "repeat": 4,
+      "exit": 1,
+      "error": "cycle detected involving target \"a\"",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": false
+    },
+    {
+      "build": "variables",
+      "case": "cycle",
+      "repeat": 5,
+      "exit": 1,
+      "error": "cycle detected involving target \"a\"",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": false
+    },
+    {
+      "build": "variables",
+      "case": "cycle",
+      "repeat": 6,
+      "exit": 1,
+      "error": "cycle detected involving target \"a\"",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": false
+    },
+    {
+      "build": "variables",
+      "case": "env",
+      "repeat": 1,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "env",
+      "repeat": 2,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "env",
+      "repeat": 3,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "env",
+      "repeat": 4,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "env",
+      "repeat": 5,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "env",
+      "repeat": 6,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "cache",
+      "repeat": 1,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "variables",
+      "case": "cache",
+      "repeat": 2,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "variables",
+      "case": "cache",
+      "repeat": 3,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "variables",
+      "case": "cache",
+      "repeat": 4,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "variables",
+      "case": "cache",
+      "repeat": 5,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "variables",
+      "case": "cache",
+      "repeat": 6,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "variables",
+      "case": "imports",
+      "repeat": 1,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "imports",
+      "repeat": 2,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "imports",
+      "repeat": 3,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "imports",
+      "repeat": 4,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "imports",
+      "repeat": 5,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "imports",
+      "repeat": 6,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "missing_var",
+      "repeat": 1,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "missing_var",
+      "repeat": 2,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "missing_var",
+      "repeat": 3,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "missing_var",
+      "repeat": 4,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "missing_var",
+      "repeat": 5,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "variables",
+      "case": "missing_var",
+      "repeat": 6,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "cycle",
+      "repeat": 1,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "cycle",
+      "repeat": 2,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "cycle",
+      "repeat": 3,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "cycle",
+      "repeat": 4,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "cycle",
+      "repeat": 5,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "cycle",
+      "repeat": 6,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "env",
+      "repeat": 1,
+      "exit": 1,
+      "error": "expanding command in target \"env-step\": unresolved variable reference: ${MY_VAR}",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "passed": false
+    },
+    {
+      "build": "cycle",
+      "case": "env",
+      "repeat": 2,
+      "exit": 1,
+      "error": "expanding command in target \"env-step\": unresolved variable reference: ${MY_VAR}",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "passed": false
+    },
+    {
+      "build": "cycle",
+      "case": "env",
+      "repeat": 3,
+      "exit": 1,
+      "error": "expanding command in target \"env-step\": unresolved variable reference: ${MY_VAR}",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "passed": false
+    },
+    {
+      "build": "cycle",
+      "case": "env",
+      "repeat": 4,
+      "exit": 1,
+      "error": "expanding command in target \"env-step\": unresolved variable reference: ${MY_VAR}",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "passed": false
+    },
+    {
+      "build": "cycle",
+      "case": "env",
+      "repeat": 5,
+      "exit": 1,
+      "error": "expanding command in target \"env-step\": unresolved variable reference: ${MY_VAR}",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "passed": false
+    },
+    {
+      "build": "cycle",
+      "case": "env",
+      "repeat": 6,
+      "exit": 1,
+      "error": "expanding command in target \"env-step\": unresolved variable reference: ${MY_VAR}",
+      "summary": {},
+      "targets": [],
+      "file": null,
+      "passed": false
+    },
+    {
+      "build": "cycle",
+      "case": "cache",
+      "repeat": 1,
+      "passed": false,
+      "rows": [
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        }
+      ],
+      "keys": [
+        "",
+        "",
+        ""
+      ],
+      "changed_inputs_observed": false,
+      "hit": false
+    },
+    {
+      "build": "cycle",
+      "case": "cache",
+      "repeat": 2,
+      "passed": false,
+      "rows": [
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        }
+      ],
+      "keys": [
+        "",
+        "",
+        ""
+      ],
+      "changed_inputs_observed": false,
+      "hit": false
+    },
+    {
+      "build": "cycle",
+      "case": "cache",
+      "repeat": 3,
+      "passed": false,
+      "rows": [
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        }
+      ],
+      "keys": [
+        "",
+        "",
+        ""
+      ],
+      "changed_inputs_observed": false,
+      "hit": false
+    },
+    {
+      "build": "cycle",
+      "case": "cache",
+      "repeat": 4,
+      "passed": false,
+      "rows": [
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        }
+      ],
+      "keys": [
+        "",
+        "",
+        ""
+      ],
+      "changed_inputs_observed": false,
+      "hit": false
+    },
+    {
+      "build": "cycle",
+      "case": "cache",
+      "repeat": 5,
+      "passed": false,
+      "rows": [
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        }
+      ],
+      "keys": [
+        "",
+        "",
+        ""
+      ],
+      "changed_inputs_observed": false,
+      "hit": false
+    },
+    {
+      "build": "cycle",
+      "case": "cache",
+      "repeat": 6,
+      "passed": false,
+      "rows": [
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        },
+        {
+          "exit": 1,
+          "error": "expanding command in target \"step\": unresolved variable reference: ${MODE}",
+          "summary": {},
+          "targets": [],
+          "file": null
+        }
+      ],
+      "keys": [
+        "",
+        "",
+        ""
+      ],
+      "changed_inputs_observed": false,
+      "hit": false
+    },
+    {
+      "build": "cycle",
+      "case": "imports",
+      "repeat": 1,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "imports",
+      "repeat": 2,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "imports",
+      "repeat": 3,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "imports",
+      "repeat": 4,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "imports",
+      "repeat": 5,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "imports",
+      "repeat": 6,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "missing_var",
+      "repeat": 1,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "missing_var",
+      "repeat": 2,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "missing_var",
+      "repeat": 3,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "missing_var",
+      "repeat": 4,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "missing_var",
+      "repeat": 5,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "cycle",
+      "case": "missing_var",
+      "repeat": 6,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "cycle",
+      "repeat": 1,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "cycle",
+      "repeat": 2,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "cycle",
+      "repeat": 3,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "cycle",
+      "repeat": 4,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "cycle",
+      "repeat": 5,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "cycle",
+      "repeat": 6,
+      "exit": 1,
+      "error": "cycle detected: a -> c -> b -> a",
+      "summary": {},
+      "targets": [],
+      "detected": true,
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "env",
+      "repeat": 1,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "env",
+      "repeat": 2,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "env",
+      "repeat": 3,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "env",
+      "repeat": 4,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "env",
+      "repeat": 5,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "env",
+      "repeat": 6,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 1,
+        "built": 1,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "env-step",
+          "status": "built",
+          "cached": false,
+          "cache_key": "071ab063686193fe715e615d42dde34c3de5142fe9178c498f1b96b50de91e22"
+        }
+      ],
+      "file": [
+        "hello-from-env"
+      ],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "cache",
+      "repeat": 1,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "both",
+      "case": "cache",
+      "repeat": 2,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "both",
+      "case": "cache",
+      "repeat": 3,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "both",
+      "case": "cache",
+      "repeat": 4,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "both",
+      "case": "cache",
+      "repeat": 5,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "both",
+      "case": "cache",
+      "repeat": 6,
+      "passed": true,
+      "rows": [
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da"
+            }
+          ],
+          "file": [
+            "dev"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 1,
+            "cached": 0,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "built",
+              "cached": false,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": "",
+          "summary": {
+            "total": 1,
+            "built": 0,
+            "cached": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "targets": [
+            {
+              "name": "step",
+              "status": "cached",
+              "cached": true,
+              "cache_key": "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+            }
+          ],
+          "file": [
+            "prod"
+          ]
+        }
+      ],
+      "keys": [
+        "f4d80a75cdb0546cbc7f4244825be8877aecc748253c743f42bfda733641f6da",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe",
+        "37733198d470fc2bbd05a15328c98cd8b0e76174a0b5fa1f08bef806742b39fe"
+      ],
+      "changed_inputs_observed": true,
+      "hit": true
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 1,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 2,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 3,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 4,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 5,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "imports",
+      "repeat": 6,
+      "exit": 0,
+      "error": "",
+      "summary": {
+        "total": 2,
+        "built": 2,
+        "cached": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "targets": [
+        {
+          "name": "setup",
+          "status": "built",
+          "cached": false,
+          "cache_key": "c27614794545ec8de7ef540cac2f453e798c47fc601c9a8383c03b5ac5307334"
+        },
+        {
+          "name": "app",
+          "status": "built",
+          "cached": false,
+          "cache_key": "ef15afc965582ca2095e93613e276c8e902e37f269644697b422d83cf861ba76"
+        }
+      ],
+      "file": [
+        "setup-done",
+        "app-done"
+      ],
+      "setup": [
+        "setup-done"
+      ],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "missing_var",
+      "repeat": 1,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "missing_var",
+      "repeat": 2,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "missing_var",
+      "repeat": 3,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "missing_var",
+      "repeat": 4,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "missing_var",
+      "repeat": 5,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    },
+    {
+      "build": "both",
+      "case": "missing_var",
+      "repeat": 6,
+      "exit": 1,
+      "error": "expanding command in target \"step\": unresolved variable reference: ${UNDEFINED_VAR}",
+      "summary": {},
+      "targets": [],
+      "passed": true
+    }
+  ]
+}
