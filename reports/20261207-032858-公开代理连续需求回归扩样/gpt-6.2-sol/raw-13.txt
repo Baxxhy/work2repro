@@ -1,0 +1,87 @@
+{
+  "cases": [
+    {
+      "task": "binary",
+      "rows": [
+        ["positive", "positive", 0.5],
+        ["negative", "positive", 0.5]
+      ],
+      "bootstrap": 4,
+      "expect": {
+        "metrics.accuracy": 0.5,
+        "metrics.precision": 0.5,
+        "metrics.recall": 1,
+        "metrics.f1": 0.666667,
+        "metrics.auc_roc": 1,
+        "metrics.log_loss": 0.693147,
+        "confidence_intervals.accuracy": [0, 0.5],
+        "confidence_intervals.precision": [0, 0.5],
+        "confidence_intervals.recall": [0, 1],
+        "confidence_intervals.f1": [0, 0.666667],
+        "confidence_intervals.auc_roc": [0, 0],
+        "confidence_intervals.log_loss": null
+      }
+    },
+    {
+      "task": "binary",
+      "rows": [
+        ["positive", "positive", 0],
+        ["negative", "negative", 0],
+        ["negative", "negative", 0.8],
+        ["positive", "positive", 0.9]
+      ],
+      "bootstrap": null,
+      "expect": {
+        "metrics.accuracy": 1,
+        "metrics.auc_roc": 0.75,
+        "metrics.log_loss": 9.063394,
+        "confidence_intervals.accuracy": [1, 1],
+        "confidence_intervals.auc_roc": true,
+        "confidence_intervals.log_loss": null,
+        "per_class_metrics": null
+      }
+    },
+    {
+      "task": "regression",
+      "rows": [
+        [0, 0],
+        [0, 2],
+        [-2, 2],
+        [2, 1],
+        [0, 1e-10]
+      ],
+      "bootstrap": 0,
+      "expect": {
+        "metrics.mse": 4.2,
+        "metrics.rmse": 2.04939,
+        "metrics.mae": 1.4,
+        "metrics.r_squared": -1.625,
+        "metrics.smape": 166.666667,
+        "metrics.mape": null,
+        "confidence_intervals": null,
+        "confusion_matrix": null,
+        "per_class_metrics": null
+      }
+    },
+    {
+      "task": "regression",
+      "rows": [
+        [3, 1],
+        [3, 5]
+      ],
+      "bootstrap": 8,
+      "expect": {
+        "metrics.mse": 4,
+        "metrics.rmse": 2,
+        "metrics.mae": 2,
+        "metrics.r_squared": 0,
+        "metrics.smape": 75,
+        "confidence_intervals.mse": [4, 4],
+        "confidence_intervals.rmse": [2, 2],
+        "confidence_intervals.mae": [2, 2],
+        "confidence_intervals.r_squared": [0, 0],
+        "confidence_intervals.smape": null
+      }
+    }
+  ]
+}

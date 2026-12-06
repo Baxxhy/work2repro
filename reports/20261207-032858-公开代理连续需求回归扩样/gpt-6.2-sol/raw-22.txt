@@ -1,0 +1,56 @@
+{
+  "cases": [
+    {
+      "task": "regression",
+      "rows": [[0, 0], [0, 2], [2, 1], [-2, -4], [1e-12, 2e-12]],
+      "bootstrap": 0,
+      "expect": {
+        "metrics.smape": 111.111111,
+        "metrics.mape": null,
+        "confidence_intervals": null
+      }
+    },
+    {
+      "task": "binary",
+      "rows": [["positive", "negative", 0.8], ["negative", "negative", 0.2]],
+      "bootstrap": 4,
+      "expect": {
+        "confidence_intervals.accuracy": [0, 0.5],
+        "confidence_intervals.auc_roc": [0, 0],
+        "confidence_intervals.log_loss": null
+      }
+    },
+    {
+      "task": "regression",
+      "rows": [[3, 5]],
+      "bootstrap": null,
+      "expect": {
+        "confidence_intervals.mse": [4, 4],
+        "confidence_intervals.rmse": [2, 2],
+        "confidence_intervals.mae": [2, 2],
+        "confidence_intervals.r_squared": [0, 0],
+        "confidence_intervals.smape": null
+      }
+    },
+    {
+      "task": "binary",
+      "rows": [
+        ["positive", "positive", 0.5],
+        ["positive", "negative", 0.5],
+        ["positive", "negative", 0.5],
+        ["negative", "positive", 0.5],
+        ["negative", "negative", 0.5]
+      ],
+      "bootstrap": 0,
+      "expect": {
+        "metrics.accuracy": 0.4,
+        "metrics.precision": 0.5,
+        "metrics.recall": 0.333333,
+        "metrics.f1": 0.4,
+        "metrics.auc_roc": 1,
+        "metrics.log_loss": 0.693147,
+        "per_class_metrics": null
+      }
+    }
+  ]
+}
