@@ -1,0 +1,264 @@
+{
+  "steps": [
+    {
+      "op": "start",
+      "version": "old"
+    },
+    {
+      "op": "scan"
+    },
+    {
+      "op": "call",
+      "name": "search3",
+      "params": {
+        "query": "Acceptance Tone"
+      },
+      "save": "oldSearch"
+    },
+    {
+      "op": "assert",
+      "expr": "length(not_null(oldSearch.searchResult3.song, `[]`))",
+      "expected": 1
+    },
+    {
+      "op": "call",
+      "name": "star",
+      "params": {
+        "id": {
+          "ref": "oldSearch.searchResult3.song[0].id"
+        }
+      }
+    },
+    {
+      "op": "call",
+      "name": "setRating",
+      "params": {
+        "id": {
+          "ref": "oldSearch.searchResult3.song[0].id"
+        },
+        "rating": 5
+      }
+    },
+    {
+      "op": "call",
+      "name": "createPlaylist",
+      "params": {
+        "name": "Upgrade Move Playlist",
+        "songId": {
+          "ref": "oldSearch.searchResult3.song[0].id"
+        }
+      }
+    },
+    {
+      "op": "call",
+      "name": "getStarred2",
+      "params": {},
+      "save": "oldStarred"
+    },
+    {
+      "op": "call",
+      "name": "getPlaylists",
+      "params": {},
+      "save": "oldPlaylists"
+    },
+    {
+      "op": "assert",
+      "expr": "contains(oldStarred.starred2.song[*].id, oldSearch.searchResult3.song[0].id)",
+      "expected": true
+    },
+    {
+      "op": "assert",
+      "expr": "oldSearch.searchResult3.song[0].userRating",
+      "expected": 5
+    },
+    {
+      "op": "assert",
+      "expr": "contains(oldPlaylists.playlists.playlist[*].name, 'Upgrade Move Playlist')",
+      "expected": true
+    },
+    {
+      "op": "call",
+      "name": "getPlaylists",
+      "params": {},
+      "save": "playlistBefore"
+    },
+    {
+      "op": "call",
+      "name": "getPlaylist",
+      "params": {
+        "id": {
+          "ref": "playlistBefore.playlists.playlist[?name=='Upgrade Move Playlist'] | [0].id"
+        }
+      },
+      "save": "playlistEntriesBefore"
+    },
+    {
+      "op": "assert",
+      "expr": "contains(playlistEntriesBefore.playlist.entry[*].id, oldSearch.searchResult3.song[0].id)",
+      "expected": true
+    },
+    {
+      "op": "call",
+      "name": "star",
+      "params": {
+        "albumId": {
+          "ref": "oldSearch.searchResult3.song[0].albumId"
+        }
+      }
+    },
+    {
+      "op": "call",
+      "name": "getStarred2",
+      "params": {},
+      "save": "oldStarredWithAlbum"
+    },
+    {
+      "op": "assert",
+      "expr": "contains(oldStarredWithAlbum.starred2.album[*].id, oldSearch.searchResult3.song[0].albumId)",
+      "expected": true
+    },
+    {
+      "op": "op",
+      "name": "start",
+      "version": "new"
+    },
+    {
+      "op": "op",
+      "name": "getMusicFolders",
+      "params": {},
+      "save": "folders"
+    },
+    {
+      "op": "op",
+      "name": "create_library",
+      "save": "lib"
+    },
+    {
+      "op": "op",
+      "name": "move"
+    },
+    {
+      "op": "op",
+      "name": "scan"
+    },
+    {
+      "op": "op",
+      "name": "search3",
+      "params": {
+        "query": "Acceptance Tone"
+      },
+      "save": "newSearch"
+    },
+    {
+      "op": "assert",
+      "expr": "length(not_null(newSearch.searchResult3.song, `[]`))",
+      "expected": 1
+    },
+    {
+      "op": "assert",
+      "expr": "newSearch.searchResult3.song[0].userRating",
+      "expected": 5
+    },
+    {
+      "op": "assert",
+      "expr": "newSearch.searchResult3.song[0].starred",
+      "expected": true
+    },
+    {
+      "op": "assert",
+      "expr": "newSearch.searchResult3.song[0].id",
+      "expected": {
+        "ref": "oldSearch.searchResult3.song[0].id"
+      }
+    },
+    {
+      "op": "call",
+      "name": "getStarred2",
+      "params": {},
+      "save": "newStarred"
+    },
+    {
+      "op": "assert",
+      "expr": "contains(newStarred.starred2.song[*].id, newSearch.searchResult3.song[0].id)",
+      "expected": true
+    },
+    {
+      "op": "assert",
+      "expr": "contains(newStarred.starred2.album[*].id, newSearch.searchResult3.song[0].albumId)",
+      "expected": true
+    },
+    {
+      "op": "call",
+      "name": "getPlaylists",
+      "params": {},
+      "save": "newPlaylists"
+    },
+    {
+      "op": "assert",
+      "expr": "contains(newPlaylists.playlists.playlist[*].name, 'Upgrade Move Playlist')",
+      "expected": true
+    },
+    {
+      "op": "call",
+      "name": "getPlaylists",
+      "params": {},
+      "save": "playlistAfter"
+    },
+    {
+      "op": "call",
+      "name": "getPlaylist",
+      "params": {
+        "id": {
+          "ref": "playlistAfter.playlists.playlist[?name=='Upgrade Move Playlist'] | [0].id"
+        }
+      },
+      "save": "playlistEntriesAfter"
+    },
+    {
+      "op": "assert",
+      "expr": "contains(playlistEntriesAfter.playlist.entry[*].id, newSearch.searchResult3.song[0].id)",
+      "expected": true
+    },
+    {
+      "op": "call",
+      "name": "getMusicFolders",
+      "params": {},
+      "save": "foldersAfter"
+    },
+    {
+      "op": "assert",
+      "expr": "contains(foldersAfter.musicFolders.musicFolder[*].id, lib.id)",
+      "expected": true
+    },
+    {
+      "op": "call",
+      "name": "search3",
+      "params": {
+        "query": "Acceptance Tone",
+        "musicFolderId": 1
+      },
+      "save": "searchA"
+    },
+    {
+      "op": "assert",
+      "expr": "length(not_null(searchA.searchResult3.song, `[]`))",
+      "expected": 0
+    },
+    {
+      "op": "call",
+      "name": "search3",
+      "params": {
+        "query": "Acceptance Tone",
+        "musicFolderId": {
+          "ref": "lib.id"
+        }
+      },
+      "save": "searchB"
+    },
+    {
+      "op": "assert",
+      "expr": "length(not_null(searchB.searchResult3.song, `[]`))",
+      "expected": 1
+    }
+  ]
+}

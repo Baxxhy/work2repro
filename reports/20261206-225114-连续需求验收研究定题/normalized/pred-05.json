@@ -1,0 +1,173 @@
+{
+  "steps": [
+    {
+      "op": "start",
+      "version": "old"
+    },
+    {
+      "op": "scan"
+    },
+    {
+      "op": "call",
+      "name": "search3",
+      "params": {
+        "query": "Acceptance Tone"
+      },
+      "save": "oldSearch"
+    },
+    {
+      "op": "assert",
+      "expr": "length(not_null(oldSearch.searchResult3.song, `[]`))",
+      "expected": 1
+    },
+    {
+      "op": "call",
+      "name": "star",
+      "params": {
+        "id": {
+          "ref": "oldSearch.searchResult3.song[0].id"
+        },
+        "albumId": {
+          "ref": "oldSearch.searchResult3.song[0].albumId"
+        }
+      }
+    },
+    {
+      "op": "call",
+      "name": "setRating",
+      "params": {
+        "id": {
+          "ref": "oldSearch.searchResult3.song[0].id"
+        },
+        "rating": 5
+      }
+    },
+    {
+      "op": "call",
+      "name": "createPlaylist",
+      "params": {
+        "name": "Acceptance Playlist",
+        "songId": {
+          "ref": "oldSearch.searchResult3.song[0].id"
+        }
+      }
+    },
+    {
+      "op": "call",
+      "name": "getStarred2",
+      "params": {},
+      "save": "oldStarred"
+    },
+    {
+      "op": "call",
+      "name": "getPlaylists",
+      "params": {},
+      "save": "oldPlaylists"
+    },
+    {
+      "op": "assert",
+      "expr": "length(not_null(oldStarred.starred2.song, `[]`))",
+      "expected": 1
+    },
+    {
+      "op": "assert",
+      "expr": "length(not_null(oldStarred.starred2.album, `[]`))",
+      "expected": 1
+    },
+    {
+      "op": "assert",
+      "expr": "oldPlaylists.playlists.playlist[0].name",
+      "expected": "Acceptance Playlist"
+    },
+    {
+      "op": "start",
+      "version": "new"
+    },
+    {
+      "op": "call",
+      "name": "getMusicFolders",
+      "params": {},
+      "save": "folders"
+    },
+    {
+      "op": "assert",
+      "expr": "length(folders.musicFolders.musicFolder)",
+      "expected": 1
+    },
+    {
+      "op": "call",
+      "name": "search3",
+      "params": {
+        "query": "Acceptance Tone"
+      },
+      "save": "preUpgradeSearch"
+    },
+    {
+      "op": "assert",
+      "expr": "length(not_null(preUpgradeSearch.searchResult3.song, `[]`))",
+      "expected": 1
+    },
+    {
+      "op": "call",
+      "name": "getSong",
+      "params": {
+        "id": {
+          "ref": "preUpgradeSearch.searchResult3.song[0].id"
+        }
+      },
+      "save": "preUpgradeSong"
+    },
+    {
+      "op": "assert",
+      "expr": "preUpgradeSong.song.userRating",
+      "expected": 5
+    },
+    {
+      "op": "assert",
+      "expr": "preUpgradeSearch.searchResult3.song[0].starred",
+      "expected": true
+    },
+    {
+      "op": "call",
+      "name": "getStarred2",
+      "params": {},
+      "save": "preUpgradeStarred"
+    },
+    {
+      "op": "assert",
+      "expr": "length(not_null(preUpgradeStarred.starred2.song, `[]`))",
+      "expected": 1
+    },
+    {
+      "op": "assert",
+      "expr": "length(not_null(preUpgradeStarred.starred2.album, `[]`))",
+      "expected": 1
+    },
+    {
+      "op": "call",
+      "name": "getPlaylists",
+      "params": {},
+      "save": "preUpgradePlaylists"
+    },
+    {
+      "op": "call",
+      "name": "getPlaylist",
+      "params": {
+        "id": {
+          "ref": "preUpgradePlaylists.playlists.playlist[0].id"
+        }
+      },
+      "save": "preUpgradePlaylist"
+    },
+    {
+      "op": "assert",
+      "expr": "preUpgradePlaylist.playlist.entry[0].id",
+      "expected": {
+        "ref": "preUpgradeSearch.searchResult3.song[0].id"
+      }
+    },
+    {
+      "op": "create_library"
+    }
+  ]
+}

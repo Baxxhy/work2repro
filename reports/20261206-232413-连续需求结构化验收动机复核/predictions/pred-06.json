@@ -1,0 +1,214 @@
+{
+  "steps": [
+    {
+      "op": "start",
+      "version": "old"
+    },
+    {
+      "op": "scan"
+    },
+    {
+      "op": "call",
+      "name": "search3",
+      "params": {
+        "query": "Acceptance Tone"
+      },
+      "save": "before"
+    },
+    {
+      "op": "assert",
+      "expr": "length(not_null(before.searchResult3.song, `[]`))",
+      "expected": 1
+    },
+    {
+      "op": "call",
+      "name": "star",
+      "params": {
+        "id": {
+          "ref": "before.searchResult3.song[0].id"
+        }
+      }
+    },
+    {
+      "op": "call",
+      "name": "star",
+      "params": {
+        "albumId": {
+          "ref": "before.searchResult3.song[0].albumId"
+        }
+      }
+    },
+    {
+      "op": "call",
+      "name": "setRating",
+      "params": {
+        "id": {
+          "ref": "before.searchResult3.song[0].id"
+        },
+        "rating": 5
+      }
+    },
+    {
+      "op": "call",
+      "name": "createPlaylist",
+      "params": {
+        "name": "Migration Acceptance",
+        "songId": {
+          "ref": "before.searchResult3.song[0].id"
+        }
+      }
+    },
+    {
+      "op": "call",
+      "name": "getPlaylists",
+      "params": {},
+      "save": "playlistsBefore"
+    },
+    {
+      "op": "call",
+      "name": "getStarred2",
+      "params": {},
+      "save": "starredBefore"
+    },
+    {
+      "op": "start",
+      "version": "new"
+    },
+    {
+      "op": "call",
+      "name": "create_library",
+      "params": {},
+      "save": "libraryB"
+    },
+    {
+      "op": "scan"
+    },
+    {
+      "op": "move"
+    },
+    {
+      "op": "scan"
+    },
+    {
+      "op": "call",
+      "name": "search3",
+      "params": {
+        "query": "Acceptance Tone"
+      },
+      "save": "after"
+    },
+    {
+      "op": "assert",
+      "expr": "length(not_null(after.searchResult3.song, `[]`))",
+      "expected": 1
+    },
+    {
+      "op": "assert",
+      "expr": "after.searchResult3.song[0].id",
+      "expected": {
+        "ref": "before.searchResult3.song[0].id"
+      }
+    },
+    {
+      "op": "assert",
+      "expr": "after.searchResult3.song[0].userRating",
+      "expected": 5
+    },
+    {
+      "op": "assert",
+      "expr": "after.searchResult3.song[0].starred",
+      "expected": true
+    },
+    {
+      "op": "call",
+      "name": "getMusicFolders",
+      "params": {},
+      "save": "folders"
+    },
+    {
+      "op": "assert",
+      "expr": "length(folders.musicFolders.musicFolder)",
+      "expected": 2
+    },
+    {
+      "op": "call",
+      "name": "getSong",
+      "params": {
+        "id": {
+          "ref": "after.searchResult3.song[0].id"
+        }
+      },
+      "save": "song"
+    },
+    {
+      "op": "assert",
+      "expr": "song.song.musicFolderId",
+      "expected": {
+        "ref": "libraryB.id"
+      }
+    },
+    {
+      "op": "call",
+      "name": "getPlaylists",
+      "params": {},
+      "save": "playlistsAfter"
+    },
+    {
+      "op": "assert",
+      "expr": "length(playlistsAfter.playlists.playlist)",
+      "expected": 1
+    },
+    {
+      "op": "call",
+      "name": "getPlaylist",
+      "params": {
+        "id": {
+          "ref": "playlistsAfter.playlists.playlist[0].id"
+        }
+      },
+      "save": "playlistAfter"
+    },
+    {
+      "op": "assert",
+      "expr": "length(playlistAfter.playlist.entry)",
+      "expected": 1
+    },
+    {
+      "op": "assert",
+      "expr": "playlistAfter.playlist.entry[0].id",
+      "expected": {
+        "ref": "after.searchResult3.song[0].id"
+      }
+    },
+    {
+      "op": "call",
+      "name": "getStarred2",
+      "params": {},
+      "save": "starredAfter"
+    },
+    {
+      "op": "assert",
+      "expr": "length(starredAfter.starred2.song)",
+      "expected": 1
+    },
+    {
+      "op": "assert",
+      "expr": "starredAfter.starred2.song[0].id",
+      "expected": {
+        "ref": "after.searchResult3.song[0].id"
+      }
+    },
+    {
+      "op": "assert",
+      "expr": "length(starredAfter.starred2.album)",
+      "expected": 1
+    },
+    {
+      "op": "assert",
+      "expr": "starredAfter.starred2.album[0].id",
+      "expected": {
+        "ref": "after.searchResult3.song[0].albumId"
+      }
+    }
+  ]
+}
