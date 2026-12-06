@@ -1,0 +1,16 @@
+func runIngest(input, schemaPath, output string) error {
+	if schemaPath != "" {
+		var schema Schema
+		if err := readJSON(schemaPath, &schema); err != nil {
+			return err
+		}
+	}
+	b, err := readFile(input)
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(output, b, 0644); err != nil {
+		return err
+	}
+	return writeSha(output)
+}
