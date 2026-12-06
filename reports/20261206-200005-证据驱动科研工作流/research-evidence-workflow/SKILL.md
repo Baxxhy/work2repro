@@ -1,11 +1,21 @@
 ---
 name: research-evidence-workflow
-description: Use for problem-driven CS research, especially CCF-A software engineering projects. Turn a surprising observation into a falsifiable question, design diagnostic pilot experiments, then establish method, dataset and baseline evidence. Use when asked to advance a research idea, investigate a motivation, or run autoresearch.
+description: Use for problem-driven CS research and autoresearch, especially CCF-A software engineering. Analyze papers individually, map disagreements, turn realistic constraints into falsifiable questions, stress-test an idea as a reviewer, track new literature, and design diagnostic experiments with dataset and baseline evidence.
 ---
 
 # 证据驱动科研工作流
 
 先确认研究当前在哪个阶段，再选择能减少关键不确定性的任务。默认顺序为现象、研究问题、可证伪假设、动机实验、方法设计、正式实验和写作。可根据证据回到任一前置阶段。用户明确限制在选题或动机阶段时，保持该边界。
+
+## 科研 Auto 的默认五步
+
+选题和动机研究按[五步流程与交付模板](references/科研Auto五步流程-12-06.md)推进。已有成果先复核，发现新材料再更新相应产物。
+
+1. 逐篇拆解论文。分别记录文献信息与摘要、数据与方法、结果与证据、逐图支撑关系，以及作者自述局限和独立指出的弱点。
+2. 绘制争议地图。根据可比条件标出共识、分歧和候选空白，保留作者局限和未来工作的可定位短引文。
+3. 反向追问。从应用任务、默认条件和现实失效情形追问到方案差异与待验假设，输出研究问题、现实约束、假设与证据路径。交互时逐题追问，无人值守时把未解答处登记为未知，并开展独立可验证的工作。
+4. 模拟目标刊会审稿。给出三条主要疑虑、五维可行性评分和补强清单，明确证据缺口及三个月内能完成的验证。
+5. 运行选题雷达。启用后按周筛查最近七天、连续跟踪三个月，在选题漏斗中记录每篇论文对当前主张和下一步对照的影响。
 
 ## 选题与动机实验
 
