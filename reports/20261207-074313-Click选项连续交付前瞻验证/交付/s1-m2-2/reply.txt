@@ -1,0 +1,3 @@
+{
+  "option_default": "def get_default(\n    self, ctx: Context, call: bool = True\n) -> t.Any | t.Callable[[], t.Any] | None:\n    value = super().get_default(ctx, call=False)\n\n    # For non-boolean flags, lazily resolve default=True to flag_value.\n    # Resolving it here prevents callable flag_values (like classes) from\n    # being instantiated by the callable check below.\n    # https://github.com/pallets/click/issues/3121\n    if value is True and self.is_flag and not self.is_bool_flag:\n        value = self.flag_value\n    elif call and callable(value):\n        value = value()\n\n    return value\n"
+}
