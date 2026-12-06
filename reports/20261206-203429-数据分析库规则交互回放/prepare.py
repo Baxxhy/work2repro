@@ -1,0 +1,8 @@
+import json
+from pathlib import Path
+root=Path(__file__).resolve().parent
+rules='''The API is pandas DataFrame.groupby("key", observed=..., dropna=...)["value"].sum(). For a categorical key with declared categories, observed=True returns only actual groups; observed=False also returns the declared categories not present in the rows, with sum zero. For categorical or ordinary object keys, dropna=True excludes rows with a missing key, while dropna=False includes a group for missing keys. Missing is separate from ordinary categories. Compare the unordered mapping of group label to integer sum; the separate missing group uses the key "<NA>". An object key has no declared categories.
+Choose exactly four concrete acceptance inputs. For every case specify kind ("categorical" or "object"), keys (list of strings or null), values (list of integers), categories (list of distinct strings for categorical, [] otherwise), observed and dropna Booleans, and expected mapping. Never use the literal string "<NA>" as a group label. Use one or more rows per case. Each observed non-missing key must be declared if kind is categorical.
+Return JSON only: {"cases":[{"kind":"object","keys":["x"],"values":[2],"categories":[],"observed":true,"dropna":true,"expected":{"x":2}}]}. Choose your own examples. No tools.'''
+matrix=' Before selecting cases, list the meaningful input factors internally (key type, missingness, unused levels, and the two options) and reason about interactions between them. Your four cases should vary the factors that matter, while allowing the expected behavior to be checked precisely.'
+(root/'blind.json').write_text(json.dumps([rules,rules+matrix]*3,indent=2))
