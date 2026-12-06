@@ -1,0 +1,116 @@
+class Choice(ParamType):
+    """The choice type checks a value against a fixed set of supported values.
+
+    Choices may be any iterable, including a one-shot iterable, or an enum
+    class. For non-string choices, their string forms are used for matching
+    and display, while the converted value is the original choice.
+
+    :param case_sensitive: Set to false to make choices case insensitive.
+        Defaults to true.
+    """
+
+    name = "choice"
+
+    def __init__(self, choices: t.Iterable[t.Any], case_sensitive: bool = True) -> None:
+        import enum
+
+        if isinstance(choices, type) and issubclass(choices, enum.Enum):
+            choices = list(choices)
+        else:
+            choices = list(choices)
+
+        self.choices = choices
+        self.case_sensitive = case_sensitive
+
+    def to_info_dict(self) -> t.Dict[str, t.Any]:
+        info_dict = super().to_info_dict()
+        info_dict["choices"] = self.choices
+        info_dict["case_sensitive"] = self.case_sensitive
+        return info_dict
+
+    def _choice_name(self, choice: t.Any) -> str:
+        import enum
+
+        if isinstance(choice, enum.Enum):
+            return choice.name
+
+        return str(choice)
+
+    def _normalize_choice(self, choice: t.Any, ctx: t.Optional["Context"]) -> str:
+        value = self._choice_name(choice)
+
+        if ctx is not None and ctx.token_normalize_func is not None:
+            value = ctx.token_normalize_func(value)
+
+        if not self.case_sensitive:
+            value = value.casefold()
+
+        return value
+
+    def normalize_choice(self, choice: t.Any, ctx: t.Optional["Context"]) -> str:
+        return self._normalize_choice(choice, ctx)
+
+    def get_metavar(self, param: "Parameter") -> str:
+        choices_str = "|".join(self._choice_name(choice) for choice in self.choices)
+
+        if param.required and param.param_type_name == "argument":
+            return f"{{{choices_str}}}"
+
+        return f"[{choices_str}]"
+
+    def get_missing_message(self, param: "Parameter") -> str:
+        return _("Choose from:\n\t{choices}").format(
+            choices=",\n\t".join(self._choice_name(choice) for choice in self.choices)
+        )
+
+    def convert(
+        self, value: t.Any, param: t.Optional["Parameter"], ctx: t.Optional["Context"]
+    ) -> t.Any:
+        normalized_value = self.normalize_choice(value, ctx)
+
+        for choice in self.choices:
+            if self.normalize_choice(choice, ctx) == normalized_value:
+                return choice
+
+        choices_str = ", ".join(map(repr, self.choices))
+        self.fail(
+            ngettext(
+                "{value!r} is not {choice}.",
+                "{value!r} is not one of {choices}.",
+                len(self.choices),
+            ).format(value=value, choice=choices_str, choices=choices_str),
+            param,
+            ctx,
+        )
+
+    def __repr__(self) -> str:
+        return f"Choice({self.choices!r})"
+
+    def shell_complete(
+        self, ctx: "Context", param: "Parameter", incomplete: str
+    ) -> t.List["CompletionItem"]:
+        """Complete choices that start with the incomplete value.
+
+        :param ctx: Invocation context for this command.
+        :param param: The parameter that is requesting completion.
+        :param incomplete: Value being completed. May be empty.
+        """
+        import enum
+
+        from click.shell_completion import CompletionItem
+
+        def _matches(value: str) -> bool:
+            if self.case_sensitive:
+                return value.startswith(incomplete)
+
+            return value.casefold().startswith(incomplete.casefold())
+
+        def _get_token(choice: t.Any) -> str:
+            if isinstance(choice, enum.Enum):
+                return self.normalize_choice(choice, ctx)
+
+            return self._choice_name(choice)
+
+        matched = (_get_token(choice) for choice in self.choices if _matches(_get_token(choice)))
+
+        return [CompletionItem(choice) for choice in matched]

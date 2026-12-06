@@ -1,0 +1,134 @@
+import enum
+
+
+class Choice(ParamType):
+    """Check a value against a fixed set of choices.
+
+    Choices may be any iterable, including a generator or an enum class.
+    Enum members are matched by name. Other choices are matched by their
+    string representation. Conversion returns the original choice.
+
+    See :ref:`choice-opts` for an example.
+
+    :param case_sensitive: Set to false to make choices case
+        insensitive. Defaults to true.
+    """
+
+    name = "choice"
+
+    def __init__(self, choices: t.Iterable[t.Any], case_sensitive: bool = True) -> None:
+        self.choices = tuple(choices)
+        self.case_sensitive = case_sensitive
+
+    def to_info_dict(self) -> t.Dict[str, t.Any]:
+        info_dict = super().to_info_dict()
+        info_dict["choices"] = self.choices
+        info_dict["case_sensitive"] = self.case_sensitive
+        return info_dict
+
+    @staticmethod
+    def _choice_to_string(choice: t.Any) -> str:
+        if isinstance(choice, enum.Enum):
+            return choice.name
+
+        return str(choice)
+
+    def normalize_choice(self, choice: t.Any, ctx: t.Optional["Context"]) -> str:
+        """Return the normalized string used to match a choice or an input value."""
+        normalized = self._choice_to_string(choice)
+
+        if ctx is not None and ctx.token_normalize_func is not None:
+            normalized = ctx.token_normalize_func(normalized)
+
+        if not self.case_sensitive:
+            normalized = normalized.casefold()
+
+        return normalized
+
+    def get_metavar(
+        self, param: "Parameter", ctx: t.Optional["Context"] = None
+    ) -> str:
+        choices_str = "|".join(
+            self.normalize_choice(choice, ctx) for choice in self.choices
+        )
+
+        if param.required and param.param_type_name == "argument":
+            return f"{{{choices_str}}}"
+
+        return f"[{choices_str}]"
+
+    def get_missing_message(
+        self, param: "Parameter", ctx: t.Optional["Context"] = None
+    ) -> str:
+        choices_str = ",\n\t".join(
+            self.normalize_choice(choice, ctx) for choice in self.choices
+        )
+        return _("Choose from:\n\t{choices}").format(choices=choices_str)
+
+    def convert(
+        self, value: t.Any, param: t.Optional["Parameter"], ctx: t.Optional["Context"]
+    ) -> t.Any:
+        normalized_value = self.normalize_choice(value, ctx)
+        normalized_choices = {
+            self.normalize_choice(choice, ctx): choice for choice in self.choices
+        }
+
+        if normalized_value in normalized_choices:
+            return normalized_choices[normalized_value]
+
+        choices_str = ", ".join(map(repr, normalized_choices))
+        self.fail(
+            ngettext(
+                "{value!r} is not {choice}.",
+                "{value!r} is not one of {choices}.",
+                len(normalized_choices),
+            ).format(value=value, choice=choices_str, choices=choices_str),
+            param,
+            ctx,
+        )
+
+    def __repr__(self) -> str:
+        return f"Choice({list(self.choices)})"
+
+    def shell_complete(
+        self, ctx: "Context", param: "Parameter", incomplete: str
+    ) -> t.List["CompletionItem"]:
+        """Complete choices that start with the incomplete value.
+
+        :param ctx: Invocation context for this command.
+        :param param: The parameter that is requesting completion.
+        :param incomplete: Value being completed. May be empty.
+
+        .. versionadded:: 8.0
+        """
+        from click.shell_completion import CompletionItem
+
+        prefix = incomplete if self.case_sensitive else incomplete.casefold()
+        normalized_incomplete = None
+        completions = []
+
+        for choice in self.choices:
+            if isinstance(choice, enum.Enum):
+                completion = self.normalize_choice(choice, ctx)
+            elif isinstance(choice, str):
+                completion = str(choice)
+            else:
+                if normalized_incomplete is None:
+                    normalized_incomplete = self.normalize_choice(incomplete, ctx)
+
+                normalized_choice = self.normalize_choice(choice, ctx)
+                if not normalized_choice.startswith(normalized_incomplete):
+                    continue
+
+                completion = self._choice_to_string(choice)
+                if self.normalize_choice(completion, ctx) != normalized_choice:
+                    completion = normalized_choice
+
+                completions.append(CompletionItem(completion))
+                continue
+
+            candidate = completion if self.case_sensitive else completion.casefold()
+            if candidate.startswith(prefix):
+                completions.append(CompletionItem(completion))
+
+        return completions
