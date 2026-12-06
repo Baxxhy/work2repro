@@ -1,0 +1,9 @@
+{
+  "rationale": "One plausible mistake is to assign sparse support per estimator class. The two StandardScaler configurations and the two PCA solvers each distinguish that interpretation. Another is to treat the sparse tag as a general fit flag. Centered StandardScaler and full-SVD PCA reject CSR while still fitting dense input.",
+  "cases": [
+    {"input": {"case": "scaler_center"}, "expect": {"tag": false, "csr": false, "dense": true}},
+    {"input": {"case": "scaler_no_center"}, "expect": {"tag": true, "csr": true, "dense": true}},
+    {"input": {"case": "pca_arpack"}, "expect": {"tag": true, "csr": true, "dense": true}},
+    {"input": {"case": "pca_full"}, "expect": {"tag": false, "csr": false, "dense": true}}
+  ]
+}

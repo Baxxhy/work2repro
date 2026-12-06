@@ -1,0 +1,21 @@
+{
+  "rationale": "A leaf-only check would miss the excluded parent in vendor/.bin/x.txt. Applying the negation only to files would leave node_modules/.bin excluded and incorrectly ignore node_modules/.bin/.x.txt.",
+  "cases": [
+    {
+      "input": {"tree": "vendor", "middle": "bin", "file": ".x.txt"},
+      "expect": {"ignored": true}
+    },
+    {
+      "input": {"tree": "vendor", "middle": ".bin", "file": "x.txt"},
+      "expect": {"ignored": true}
+    },
+    {
+      "input": {"tree": "node_modules", "middle": "bin", "file": ".x.txt"},
+      "expect": {"ignored": false}
+    },
+    {
+      "input": {"tree": "node_modules", "middle": ".bin", "file": ".x.txt"},
+      "expect": {"ignored": false}
+    }
+  ]
+}

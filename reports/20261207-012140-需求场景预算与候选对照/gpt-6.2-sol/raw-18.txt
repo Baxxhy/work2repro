@@ -1,0 +1,21 @@
+{
+  "rationale": "An implementation might always omit unused categories. The first case checks that y appears with sum zero, and the second checks that observed=true omits it. An implementation might always discard missing keys. The first and third cases require a <NA> group, while the second requires dropping the missing row.",
+  "cases": [
+    {
+      "input": {"kind": "categorical", "observed": false, "dropna": false, "missing": true},
+      "expect": {"groups": {"x": 2, "y": 0, "<NA>": 3}}
+    },
+    {
+      "input": {"kind": "categorical", "observed": true, "dropna": true, "missing": true},
+      "expect": {"groups": {"x": 2}}
+    },
+    {
+      "input": {"kind": "object", "observed": false, "dropna": false, "missing": true},
+      "expect": {"groups": {"x": 2, "<NA>": 3}}
+    },
+    {
+      "input": {"kind": "categorical", "observed": false, "dropna": false, "missing": false},
+      "expect": {"groups": {"x": 5, "y": 0}}
+    }
+  ]
+}

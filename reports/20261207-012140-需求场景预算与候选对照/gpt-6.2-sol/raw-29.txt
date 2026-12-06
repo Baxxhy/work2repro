@@ -1,0 +1,21 @@
+{
+  "rationale": "A formatter that uses any whole-byte width would emit three groups for 66051 instead of four. A formatter that treats native as big-endian would emit the two groups for 258 in reverse order.",
+  "cases": [
+    {
+      "input": {"number": 66051, "mode": "default"},
+      "expect": {"accept": true, "output": "00000000 00000001 00000010 00000011"}
+    },
+    {
+      "input": {"number": 258, "mode": "little"},
+      "expect": {"accept": true, "output": "00000010 00000001"}
+    },
+    {
+      "input": {"number": 258, "mode": "native"},
+      "expect": {"accept": true, "output": "00000010 00000001"}
+    },
+    {
+      "input": {"number": 42, "mode": "invalid"},
+      "expect": {"accept": false, "output": null}
+    }
+  ]
+}

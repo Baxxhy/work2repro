@@ -1,0 +1,21 @@
+{
+  "rationale": "Checking only the file basename would incorrectly allow vendor/.bin/x.txt, whose parent directory is ignored. Treating dot-prefixed directories as permanently excluded would incorrectly ignore node_modules/.bin/x.txt, because the negation also matches and re-includes the .bin directory.",
+  "cases": [
+    {
+      "input": {"tree": "vendor", "middle": ".bin", "file": "x.txt"},
+      "expect": {"ignored": true}
+    },
+    {
+      "input": {"tree": "node_modules", "middle": ".bin", "file": "x.txt"},
+      "expect": {"ignored": false}
+    },
+    {
+      "input": {"tree": "vendor", "middle": "bin", "file": ".x.txt"},
+      "expect": {"ignored": true}
+    },
+    {
+      "input": {"tree": "node_modules", "middle": "bin", "file": ".x.txt"},
+      "expect": {"ignored": false}
+    }
+  ]
+}
