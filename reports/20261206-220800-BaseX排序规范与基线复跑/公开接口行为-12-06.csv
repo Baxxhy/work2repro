@@ -1,0 +1,25 @@
+version,case,query,expected,returncode,observed,error,passed
+parent,fn_default,"string-join(sort(('a','B','A','b')) ! string(.), ',')","A,B,a,b",0,"A,B,a,b",,True
+parent,fn_no_key_explicit,"string-join(sort(('a','B','A','b'),'http://basex.org/collation?lang=en;strength=primary') ! string(.), ',')","a,A,B,b",1,,"[XPTY0004] Cannot cast xs:string to function(*): ""http://basex.org/collation?lang....",False
+parent,fn_custom_key_explicit,"string-join(sort(('a','B','A','b'),'http://basex.org/collation?lang=en;strength=primary',data#1) ! string(.), ',')","a,A,B,b",1,,"[XPST0017] fn:sort(items[,key-func]): 3 arguments supplied, 1 or 2 expected.",False
+parent,array_no_key_explicit,"string-join(array:flatten(array:sort(['a','B','A','b'],'http://basex.org/collation?lang=en;strength=primary')) ! string(.), ',')","a,A,B,b",1,,"[XPTY0004] Cannot cast xs:string to function(*): ""http://basex.org/collation?lang....",False
+parent,array_custom_key_explicit,"string-join(array:flatten(array:sort(['a','B','A','b'],'http://basex.org/collation?lang=en;strength=primary',data#1)) ! string(.), ',')","a,A,B,b",1,,"[XPST0017] array:sort(array[,key-func]): 3 arguments supplied, 1 or 2 expected.",False
+parent,fn_default_custom_key,"string-join(sort((2,-2,1),(),abs#1) ! string(.), ',')","1,2,-2",1,,"[XPST0017] fn:sort(items[,key-func]): 3 arguments supplied, 1 or 2 expected.",False
+historical,fn_default,"string-join(sort(('a','B','A','b')) ! string(.), ',')","A,B,a,b",0,"A,B,a,b",,True
+historical,fn_no_key_explicit,"string-join(sort(('a','B','A','b'),'http://basex.org/collation?lang=en;strength=primary') ! string(.), ',')","a,A,B,b",1,,java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2,False
+historical,fn_custom_key_explicit,"string-join(sort(('a','B','A','b'),'http://basex.org/collation?lang=en;strength=primary',data#1) ! string(.), ',')","a,A,B,b",0,"a,A,B,b",,True
+historical,array_no_key_explicit,"string-join(array:flatten(array:sort(['a','B','A','b'],'http://basex.org/collation?lang=en;strength=primary')) ! string(.), ',')","a,A,B,b",0,"a,A,B,b",,True
+historical,array_custom_key_explicit,"string-join(array:flatten(array:sort(['a','B','A','b'],'http://basex.org/collation?lang=en;strength=primary',data#1)) ! string(.), ',')","a,A,B,b",0,"a,A,B,b",,True
+historical,fn_default_custom_key,"string-join(sort((2,-2,1),(),abs#1) ! string(.), ',')","1,2,-2",0,"1,2,-2",,True
+optional_key_control,fn_default,"string-join(sort(('a','B','A','b')) ! string(.), ',')","A,B,a,b",0,"A,B,a,b",,True
+optional_key_control,fn_no_key_explicit,"string-join(sort(('a','B','A','b'),'http://basex.org/collation?lang=en;strength=primary') ! string(.), ',')","a,A,B,b",0,"a,A,B,b",,True
+optional_key_control,fn_custom_key_explicit,"string-join(sort(('a','B','A','b'),'http://basex.org/collation?lang=en;strength=primary',data#1) ! string(.), ',')","a,A,B,b",0,"a,A,B,b",,True
+optional_key_control,array_no_key_explicit,"string-join(array:flatten(array:sort(['a','B','A','b'],'http://basex.org/collation?lang=en;strength=primary')) ! string(.), ',')","a,A,B,b",0,"a,A,B,b",,True
+optional_key_control,array_custom_key_explicit,"string-join(array:flatten(array:sort(['a','B','A','b'],'http://basex.org/collation?lang=en;strength=primary',data#1)) ! string(.), ',')","a,A,B,b",0,"a,A,B,b",,True
+optional_key_control,fn_default_custom_key,"string-join(sort((2,-2,1),(),abs#1) ! string(.), ',')","1,2,-2",0,"1,2,-2",,True
+ignore_explicit_collation_control,fn_default,"string-join(sort(('a','B','A','b')) ! string(.), ',')","A,B,a,b",0,"A,B,a,b",,True
+ignore_explicit_collation_control,fn_no_key_explicit,"string-join(sort(('a','B','A','b'),'http://basex.org/collation?lang=en;strength=primary') ! string(.), ',')","a,A,B,b",0,"A,B,a,b",,False
+ignore_explicit_collation_control,fn_custom_key_explicit,"string-join(sort(('a','B','A','b'),'http://basex.org/collation?lang=en;strength=primary',data#1) ! string(.), ',')","a,A,B,b",0,"A,B,a,b",,False
+ignore_explicit_collation_control,array_no_key_explicit,"string-join(array:flatten(array:sort(['a','B','A','b'],'http://basex.org/collation?lang=en;strength=primary')) ! string(.), ',')","a,A,B,b",0,"A,B,a,b",,False
+ignore_explicit_collation_control,array_custom_key_explicit,"string-join(array:flatten(array:sort(['a','B','A','b'],'http://basex.org/collation?lang=en;strength=primary',data#1)) ! string(.), ',')","a,A,B,b",0,"A,B,a,b",,False
+ignore_explicit_collation_control,fn_default_custom_key,"string-join(sort((2,-2,1),(),abs#1) ! string(.), ',')","1,2,-2",0,"1,2,-2",,True
