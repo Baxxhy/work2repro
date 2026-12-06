@@ -1,0 +1,114 @@
+[
+  {
+    "id": "ripgrep-composed-ignore",
+    "project": "ripgrep",
+    "kind": "constructed_interaction",
+    "spec": "https://github.com/BurntSushi/ripgrep/releases/tag/15.0.0",
+    "requirement": "Nested alternation and literal unclosed character class in ignored paths.",
+    "independent_oracle": "Predefined file-set oracle and official 15.0.0 check.",
+    "witness": "{a,{b,[abc}}",
+    "compliant_version": "15.0.0",
+    "comparison_version": "15.0.0+disable_fallback_at_nested_depth",
+    "compliant_output": "(0, ['c', 'other'])",
+    "comparison_output": "(0, ['[abc', 'a', 'b', 'c', 'other'])",
+    "native_evidence": "../20261206-195608-跨轮组合回归隔离验证/原生变体校准-12-06.csv",
+    "replay": "../20261206-195608-跨轮组合回归隔离验证/score.py",
+    "usage": "diagnostic_only"
+  },
+  {
+    "id": "pathspec-reincluded-ancestor",
+    "project": "python-pathspec",
+    "kind": "historical_regression",
+    "spec": "https://github.com/cpburnz/python-pathspec/pull/144",
+    "requirement": "The earlier directory exclusion cannot override later subtree reinclusion.",
+    "independent_oracle": "Real Git porcelain status using an isolated working tree.",
+    "witness": {
+      "path": "node_modules/.bin/x.txt",
+      "patterns": [
+        ".*",
+        "!**/node_modules/**"
+      ]
+    },
+    "compliant_version": "1f65b8d8d0b6e60ea74043ed5a8e01db1396f4dc",
+    "comparison_version": "67f92eb506a735ec4956dd371c536703b7a18fb2",
+    "compliant_output": false,
+    "comparison_output": true,
+    "native_evidence": "../20261206-203007-真实规则组合回归工具对照/全量回放-12-06.csv",
+    "replay": "../20261206-203007-真实规则组合回归工具对照/score.py",
+    "usage": "diagnostic_only"
+  },
+  {
+    "id": "pandas-dropna-observed",
+    "project": "pandas",
+    "kind": "historical_regression",
+    "spec": "https://pandas.pydata.org/pandas-docs/version/2.0/whatsnew/v1.5.1.html#behavior-of-groupby-with-categorical-groupers-gh48645",
+    "requirement": "Categorical groupby retains both absent categories and missing-key groups when configured.",
+    "independent_oracle": "Independent integer group-sum and key-set model.",
+    "witness": {
+      "kind": "categorical",
+      "observed": false,
+      "dropna": false,
+      "keys": [
+        "x",
+        null
+      ],
+      "values": [
+        2,
+        3
+      ],
+      "categories": [
+        "x",
+        "y"
+      ]
+    },
+    "compliant_version": "2.0.0",
+    "comparison_version": "1.5.0",
+    "compliant_output": {
+      "x": 2,
+      "y": 0,
+      "<NA>": 3
+    },
+    "comparison_output": {
+      "x": 2,
+      "<NA>": 3
+    },
+    "native_evidence": "../20261206-203429-数据分析库规则交互回放/control-原生结果-12-06.csv",
+    "replay": "../20261206-203429-数据分析库规则交互回放/replay.py",
+    "usage": "diagnostic_only"
+  },
+  {
+    "id": "jobforge-schedule-preservation",
+    "project": "JobForge (EvoCode-Bench)",
+    "kind": "independent_behavior_control",
+    "spec": "https://huggingface.co/datasets/UnipatAI/EvoCodeBench",
+    "requirement": "Adding critical must preserve schedule.",
+    "independent_oracle": "Original round-7 authored schedule regression assertion.",
+    "witness": "Three-job chain with one worker; expected first line makespan=3.",
+    "compliant_version": "round7 oracle",
+    "comparison_version": "round7 oracle with schedule dispatch omitted",
+    "compliant_output": "schedule regression passes",
+    "comparison_output": "schedule regression fails",
+    "native_evidence": "../20261206-202532-第二项目公开验收回放/关键场景原生评分-12-06.csv",
+    "replay": "../20261206-202532-第二项目公开验收回放/replay.py",
+    "usage": "diagnostic_only"
+  },
+  {
+    "id": "packaging-epoch-padding",
+    "project": "packaging",
+    "kind": "historical_regression",
+    "spec": "https://peps.python.org/pep-0440/#version-matching",
+    "requirement": "Wildcard prefix matching composes epoch equality and zero padding.",
+    "independent_oracle": "Independent integer epoch and release-segment normalization.",
+    "witness": {
+      "spec": "==2!1.0.0.0.*",
+      "candidate": "2!1.0"
+    },
+    "compliant_version": "c52d2b30465ace6d11f54c01b6ea30419a94b5ef",
+    "comparison_version": "cc0c65cb43537491ba468da1ba9b9f49c932d9eb",
+    "compliant_output": true,
+    "comparison_output": false,
+    "native_evidence": "../20261206-203830-需求交互样本库与跨版本核验/control-版本原生回放-12-06.csv",
+    "replay": "packaging_replay.py",
+    "usage": "diagnostic_only"
+  }
+]
