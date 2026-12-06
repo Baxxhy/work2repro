@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "program": "fn fail() { throw {\"code\": 7}; }\nfn relay(x) { return x + fail(); }\nfn run() {\n    let base = 10;\n    try {\n        try { print 100 + relay(2); }\n        catch(e) { print e.code; throw [e.code, base]; }\n    } catch(e) { print e[0] + e[1]; }\n    try { print base; } catch(e) { print \"unexpected\"; }\n    return base + 1;\n}\nprint run();\n",
+      "exit_code": 0,
+      "stdout": "7\n17\n10\n11\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn ready() {\n    try { return \"ready\"; } catch(e) { return \"unexpected\"; }\n}\nfn fail() { throw \"fatal\"; }\nprint ready();\nfail();\nprint \"unreachable\";\n",
+      "exit_code": 255,
+      "stdout": "ready\n",
+      "stderr": "uncaught exception: fatal\n"
+    },
+    {
+      "program": "fn pair(n) {\n    return [fn(x) { n += x; return n; }, fn() { return n; }];\n}\nfn sum(a, b) { return a + b; }\nlet f = pair(1);\nlet add = f[0];\nlet get = f[1];\nlet a = [2, 3];\nprint push(a, 4);\na[0] = 5;\nlet i = 99;\nfor (let i = 0; i < len(a); i += 1) {\n    if (i == 1) { continue; }\n    print add(a[i]);\n}\nprint i;\nprint sum(get(), add(2));\nprint get();\nlet j = 0;\nwhile (j < 2) {\n    j += 1;\n    for (x of a) {\n        if (x == 5) { continue; }\n        print x;\n        break;\n    }\n}\nfor (k in a) { print k; }\n",
+      "exit_code": 0,
+      "stdout": "3\n6\n10\n99\n22\n12\n3\n3\n0\n1\n2\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn noisy() { print \"unexpected\"; return 0; }\nlet obj = {\"name\": \" Alice \", \"items\": [10]};\nlet alias = obj;\nalias[\"score\"] = 4;\nprint obj.name.trim().toUpper() + \": \" + obj.score;\nprint obj.name.trim().length;\nprint 5 < len(obj.items) && obj.items[5] > 0;\nprint \"kept\" || noisy();\nprint 2 + 3 == 5 && \"apple\" < \"banana\";\nprint has(obj, \"score\");\nprint delete(alias, \"items\");\nfor (k in obj) { print k; }\nprint keys(obj)[1];\nprint \"a\\tb\\n\\\\\\\"\";\n",
+      "exit_code": 0,
+      "stdout": "ALICE: 4\n5\nfalse\nkept\ntrue\ntrue\ntrue\nname\nscore\nscore\na\tb\n\\\"\n",
+      "stderr": ""
+    }
+  ]
+}

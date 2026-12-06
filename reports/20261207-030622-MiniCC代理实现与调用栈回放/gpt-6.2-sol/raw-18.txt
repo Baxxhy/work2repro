@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "program": "fn twice(x) { return x * 2; }\nfn add(a, b) { return a + b; }\nlet a = [3, 5, 7];\nlet total = 0;\nlet i = 0;\nfor (i = 0; i < len(a); i += 1) {\n    if (i == 1) { continue; }\n    total += add(twice(a[i]), twice(i));\n}\nprint i;\nprint total + 1 == 25;\nlet turns = 0;\nwhile (turns < 2) {\n    turns += 1;\n    for (j in a) {\n        if (j > 0) { break; }\n        total += a[j];\n    }\n}\nfor (let i = 0; i < 2; i += 1) { total -= i; }\nfor (x of a) {\n    if (x == 5) { continue; }\n    total += x;\n}\nprint i;\nprint total;\ntotal *= 3;\ntotal /= 2;\ntotal %= 10;\nprint total;\n",
+      "exit_code": 0,
+      "stdout": "3\ntrue\n3\n39\n8\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn pair(n, a) {\n    let get = fn() { return n + a[0]; };\n    let inc = fn(x) { n += x; a[0] = x; return n; };\n    n += 1;\n    return [get, inc];\n}\nfn apply(f, x) { return f(x); }\nlet a = [10];\nlet f = pair(2, a);\nlet get = f[0];\nlet inc = f[1];\nprint get();\nprint apply(inc, 4);\nprint a[0];\nprint push(a, 20);\nprint get();\nprint 0 && a[9];\nprint \"kept\" || inc(99);\nprint get();\n",
+      "exit_code": 0,
+      "stdout": "13\n7\n4\n2\n11\n0\nkept\n11\n",
+      "stderr": ""
+    },
+    {
+      "program": "let obj = {\"name\": \" \\tAlice,Bob\\n\", \"age\": 30};\nlet alias = obj;\nalias.age = 31;\nobj[2] = \"extra\";\nprint obj.name.trim().toLower().split(\",\")[1];\nprint obj.name.trim().slice(0, 5).toUpper().length;\nprint \"a-b-b\".replace(\"b\", \"X\").indexOf(\"b\");\nprint \"abc\".startsWith(\"ab\") && \"abc\".endsWith(\"bc\");\nprint \"apple\" < \"banana\";\nlet k = keys(obj);\nprint k[0] + \":\" + len(k);\nobj.name = \"Alice\";\nfor (key in alias) { print key + \": \" + alias[key]; }\nprint \"deleted: \" + delete(obj, \"age\");\nprint has(alias, \"age\");\nprint {} || \"empty\";\nprint \"a\\\"b\\\\c\";\n",
+      "exit_code": 0,
+      "stdout": "bob\n5\n4\ntrue\ntrue\nname:3\nname: Alice\nage: 31\n2: extra\ndeleted: true\nfalse\nempty\na\"b\\c\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn fail(x) { throw x; }\nfn nested(x) { return 10 + fail(x); }\nfn safe() {\n    try { return 7; } catch(e) { print \"stale handler\"; }\n}\nprint safe();\ntry {\n    for (let i = 0; i < 2; i += 1) {\n        try {\n            if (i == 0) { continue; }\n            print nested(-3);\n        } catch(e) {\n            print \"inner \" + e;\n            throw {\"code\": e};\n        }\n    }\n} catch(e) { print \"outer \" + e.code; }\ntry { print \"ok\"; } catch(e) { print \"unexpected\"; }\nthrow \"done\";\n",
+      "exit_code": 255,
+      "stdout": "7\ninner -3\nouter -3\nok\n",
+      "stderr": "uncaught exception: done\n"
+    }
+  ]
+}

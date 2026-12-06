@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "program": "fn add(a, b) { return a + b; }\nfn twice(x) { return x * 2; }\nfn triple(x) { return x * 3; }\nlet a = [10, 20, 30];\nlet total = 0;\nfor (let i = 0; i < len(a); i += 1) {\n    if (i == 1) { continue; }\n    total += a[i];\n}\nlet j = 0;\nwhile (j < 2) {\n    j += 1;\n    for (i in a) {\n        if (i == 1) { break; }\n        total += i + 1;\n    }\n}\nfor (x of a) {\n    if (x == 20) { continue; }\n    total += x;\n}\nprint total + add(twice(3), triple(2)) == 94;\nprint 0 && a[5];\nprint \"ok\" || a[5];\nprint \"a\\t\\\"b\\\"\\\\c\\nend\";",
+      "exit_code": 0,
+      "stdout": "true\n0\nok\na\t\"b\"\\c\nend\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn make(data) {\n    let n = 0;\n    let inc = fn() { n += 1; push(data.items, n); return n; };\n    let get = fn() { return n; };\n    n = 4;\n    return [inc, get];\n}\nlet obj = {\"name\": \"  Alice  \", \"items\": []};\nlet f = make(obj);\nlet inc = f[0];\nlet get = f[1];\nprint get();\nprint inc();\nprint get();\nlet items = obj.items;\nprint items[0];\nitems[0] = 9;\nprint obj.name.trim().toUpper() + \": \" + obj.items[0];\nprint obj.name.trim().length;\nobj[\"score\"] = 7;\nprint delete(obj, \"name\");\nprint has(obj, \"name\");\nfor (k in obj) { print k; }\nprint len(keys(obj));\nprint \"apple\" < \"banana\";",
+      "exit_code": 0,
+      "stdout": "4\n5\n5\n5\nALICE: 9\n5\ntrue\nfalse\nitems\nscore\n2\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn add(a, b) { return a + b; }\nfn fail() { throw {\"reason\": \"bad,input\"}; }\nfn relay() { return add(10, fail()); }\ntry {\n    try {\n        print add(100, relay());\n    } catch (e) {\n        print e.reason.split(\",\")[0];\n        throw [e.reason, 7];\n    }\n} catch (e) {\n    print e[0].replace(\",\", \" \");\n    print e[1];\n}\ntry {\n    print add(2, 3);\n} catch (e) {\n    print \"unexpected\";\n}\nprint \"done\";",
+      "exit_code": 0,
+      "stdout": "bad\nbad input\n7\n5\ndone\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn leave() {\n    try { return 6; } catch (e) { print \"stale function handler\"; }\n    return 0;\n}\nprint leave();\nlet i = 0;\nfor (i = 0; i < 2; i += 1) {\n    try {\n        if (i == 0) { continue; }\n        break;\n    } catch (e) { print \"stale loop handler\"; }\n}\nprint i;\nthrow \"final\";",
+      "exit_code": 255,
+      "stdout": "6\n1\n",
+      "stderr": "uncaught exception: final\n"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "program": "fn double(n) { return n * 2; }\nfn add(a, b) { return a + b; }\nfn fail() { throw {\"reason\": \"oops\"}; }\nfn run() { return add(double(3), fail()); }\ntry {\n    print run();\n    print \"unreachable\";\n} catch(e) {\n    print \"caught: \" + e.reason;\n}\nprint add(double(3), double(2));",
+      "exit_code": 0,
+      "stdout": "caught: oops\n10\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn leave() {\n    try { return 7; } catch(e) { print \"wrong handler\"; }\n}\ntry {\n    let n = leave();\n    try { throw n; } catch(e) {\n        print \"inner: \" + e;\n        throw e + 1;\n    }\n    print \"unreachable\";\n} catch(e) {\n    print \"outer: \" + e;\n}\nprint \"done\";",
+      "exit_code": 0,
+      "stdout": "inner: 7\nouter: 8\ndone\n",
+      "stderr": ""
+    },
+    {
+      "program": "try { print \"ready\"; } catch(e) { print \"unexpected\"; }\nthrow \"fatal\";\nprint \"unreachable\";",
+      "exit_code": 255,
+      "stdout": "ready\n",
+      "stderr": "uncaught exception: fatal\n"
+    },
+    {
+      "program": "fn pair(n) { return [fn(x) { n += x; return n; }, fn() { return n; }]; }\nlet a = [10, 20];\nlet obj = {\"items\": a};\npush(a, 30);\na[1] = 21;\nfor (i in obj.items) { if (i == 1) { continue; } print i + \": \" + a[i]; }\nlet total = 0;\nfor (x of a) { total += x; if (total > 20) { break; } }\nfor (let i = 0; i < 2; i += 1) { if (i == 0) { continue; } total += i; }\nlet fns = pair(1);\nlet inc = fns[0];\nlet get = fns[1];\nprint inc(total);\nprint get();\nif (len(a) < 1 && a[99] > 0) { print \"unexpected\"; }\nprint \"kept\" || a[99];\nprint false || \"  MiNi\\t\".trim().toLower();\nprint 1 + 2 == 3;\nprint \"apple\" < \"banana\";",
+      "exit_code": 0,
+      "stdout": "0: 10\n2: 30\n33\n33\nkept\nmini\ntrue\ntrue\n",
+      "stderr": ""
+    }
+  ]
+}

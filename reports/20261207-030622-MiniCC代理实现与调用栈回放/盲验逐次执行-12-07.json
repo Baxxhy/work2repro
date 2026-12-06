@@ -1,0 +1,2636 @@
+{
+  "1": {
+    "cases": [
+      {
+        "program": "let arr = [10, 20, 30];\nlet i = 5;\nif (i < len(arr) && arr[i] > 0) { print \"bad\"; }\nprint \"ok\";\n",
+        "exit_code": 0,
+        "stdout": "ok\n",
+        "stderr": ""
+      },
+      {
+        "program": "let n = 10;\nlet get = fn() { return n; };\nn = 20;\nprint get();\nfn make_counter(start) {\n    let count = start;\n    let inc = fn() { count += 1; return count; };\n    let read = fn() { return count; };\n    return [inc, read];\n}\nlet pair = make_counter(0);\nlet inc = pair[0];\nlet read = pair[1];\nprint inc();\nprint read();\n",
+        "exit_code": 0,
+        "stdout": "20\n1\n1\n",
+        "stderr": ""
+      },
+      {
+        "program": "let data = {\"items\": [\"a\", \"b\", \"c\"], \"count\": 3};\nlet out = \"\";\nfor (i in data.items) {\n    if (i == 1) { continue; }\n    out += data.items[i].toUpper();\n}\ndata.count += 1;\ndata.items[1] = \"bee\";\npush(data.items, \"d\");\nprint out;\nprint data.items[1].length;\nprint data.count;\nprint len(keys(data));\n",
+        "exit_code": 0,
+        "stdout": "AC\n3\n4\n2\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn fail() { throw {\"reason\": \"bad\"}; }\ntry {\n    try { fail(); } catch(e) {\n        print e.reason;\n        throw \"again\";\n    }\n} catch(err) {\n    print \"caught: \" + err;\n}\nprint \"done\";\n",
+        "exit_code": 0,
+        "stdout": "bad\ncaught: again\ndone\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "ok\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "ok\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "ok\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "20\n1\n1\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "20\n1\n1\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "20\n",
+          "stderr": "value is not callable\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "AC\n3\n4\n2\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "AC\n3\n4\n2\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "",
+          "stderr": "index out of bounds: 4\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got '{'\nerror at line 1: expected '}', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "bad\ncaught: again\ndone\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "bad\ncaught: again\ndone\n",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "2": {
+    "cases": [
+      {
+        "program": "let arr = [10, 20, 30];\nlet i = 5;\nif (i < len(arr) && arr[i] > 0) { print \"bad\"; }\nlet total = 0;\nfor (let j = 0; j < len(arr); j += 1) { total += arr[j]; }\nprint total;\n",
+        "exit_code": 0,
+        "stdout": "60\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn make_counter(start) {\n    let count = start;\n    return [fn() { count = count + 1; return count; }, fn() { return count; }];\n}\nlet pair = make_counter(0);\nlet inc = pair[0];\nlet get = pair[1];\nprint inc();\nprint get();\n",
+        "exit_code": 0,
+        "stdout": "1\n1\n",
+        "stderr": ""
+      },
+      {
+        "program": "let obj = {\"name\": \" Alice \", \"items\": [4, 8]};\nprint obj.name.trim().toUpper();\nfor (i in obj.items) { print i; }\ntry { throw obj.items[5]; } catch(e) { print \"caught\"; }\n",
+        "exit_code": 0,
+        "stdout": "ALICE\n0\n1\ncaught\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn fail() { throw \"oops\"; }\ntry { fail(); } catch(e) { print \"caught: \" + e; }\nprint \"done\";\n",
+        "exit_code": 0,
+        "stdout": "caught: oops\ndone\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "60\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "60\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "0\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "1\n1\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "1\n1\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "",
+          "stderr": "cannot index non-array\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 4: expected ';', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "ALICE\n0\n1\n",
+          "stderr": "index out of bounds: 5\n"
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "ALICE\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n",
+          "stderr": "stack overflow\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got 'oops'\nerror at line 1: expected '}', got 'oops'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: oops\ndone\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: oops\ndone\n",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "3": {
+    "cases": [
+      {
+        "program": "let s = \"a\\nb\";\nprint s.length;\nprint (2 + 3) == 5;\nlet arr = [10, 20, 30];\nlet i = 5;\nif (i < len(arr) && arr[i] > 0) { print \"bad\"; }\nprint \"ok\";\n",
+        "exit_code": 0,
+        "stdout": "3\ntrue\nok\n",
+        "stderr": ""
+      },
+      {
+        "program": "let n = 10;\nlet get = fn() { return n; };\nn = 20;\nprint get();\nfn make_counter(start) {\n    let count = start;\n    let inc = fn() { count += 1; return count; };\n    let read = fn() { return count; };\n    return [inc, read];\n}\nlet c = make_counter(0);\nprint c[0]();\nprint c[1]();\n",
+        "exit_code": 0,
+        "stdout": "20\n1\n1\n",
+        "stderr": ""
+      },
+      {
+        "program": "let arr = [10, 20, 30];\nlet sum = 0;\nfor (i in arr) {\n    sum += arr[i];\n}\nprint sum;\nfor (x of arr) {\n    if (x == 20) { continue; }\n    print x;\n}\nlet obj = {\"a\": 1, \"b\": 2};\nobj.c = 3;\nfor (k in obj) { print k + \":\" + obj[k]; }\nprint delete(obj, \"b\");\n",
+        "exit_code": 0,
+        "stdout": "60\n10\n30\na:1\nb:2\nc:3\ntrue\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn fail() { throw \"oops\"; }\ntry {\n    fail();\n    print \"unreachable\";\n} catch(e) {\n    print \"caught: \" + e;\n}\nprint \"hello\".trim().toUpper();\nprint \"a-b-c\".split(\"-\")[1];\nprint \"apple\" < \"banana\";\n",
+        "exit_code": 0,
+        "stdout": "caught: oops\nHELLO\nb\ntrue\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "3\ntrue\nok\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "3\ntrue\nok\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "3\ntrue\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 12: expected ';', got '('\n"
+        },
+        "round7_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 12: expected ';', got '('\n"
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 12: expected ';', got '('\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "60\n10\n30\na:1\nb:2\nc:3\ntrue\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "60\n10\n30\na:1\nb:2\nc:3\ntrue\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "",
+          "stderr": "cannot field-assign non-map\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got 'oops'\nerror at line 1: expected '}', got 'oops'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: oops\nHELLO\nb\ntrue\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: oops\nHELLO\nb\ntrue\n",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "4": {
+    "cases": [
+      {
+        "program": "let arr = [10, 20, 30];\nlet i = 5;\nif (i < len(arr) && arr[i] > 0) { print \"bad\"; }\nprint \"ok\";\n",
+        "exit_code": 0,
+        "stdout": "ok\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn make_counter(start) {\n    let count = start;\n    let inc = fn() { count += 1; return count; };\n    let get = fn() { return count; };\n    return [inc, get];\n}\nlet pair = make_counter(0);\nlet inc = pair[0];\nlet get = pair[1];\ninc();\ninc();\nprint get();\n",
+        "exit_code": 0,
+        "stdout": "2\n",
+        "stderr": ""
+      },
+      {
+        "program": "let obj = {\"items\": [\"a\", \"b\", \"c\"], \"count\": 3};\nfor (i in obj.items) {\n    print i + \":\" + obj.items[i].toUpper();\n}\ntry {\n    fn fail() { throw \"caught\"; }\n    fail();\n} catch(e) {\n    print e;\n}\n",
+        "exit_code": 0,
+        "stdout": "0:A\n1:B\n2:C\ncaught\n",
+        "stderr": ""
+      },
+      {
+        "program": "let total = 0;\nfor (let i = 0; i < 6; i += 1) {\n    if (i == 2) { continue; }\n    if (i == 5) { break; }\n    total += i;\n}\nprint total;\nprint \" a,b \".trim().split(\",\")[1];\n",
+        "exit_code": 0,
+        "stdout": "4\nb\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "ok\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "ok\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "ok\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "2\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "2\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "2\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 5: expected ';', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "0:A\n1:B\n2:C\ncaught\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "[a, b, c]\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "8\nb\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "8\nb\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "8\n",
+          "stderr": "cannot index non-array\n"
+        }
+      }
+    ]
+  },
+  "5": {
+    "cases": [
+      {
+        "program": "let s = \"a\\nb\";\nprint s.length;\nprint s.toUpper().split(\"\\n\")[1];\nprint \"count: \" + 5;\n",
+        "exit_code": 0,
+        "stdout": "3\nB\ncount: 5\n",
+        "stderr": ""
+      },
+      {
+        "program": "let arr = [10, 20, 30];\nlet sum = 0;\nfor (i in arr) {\n    if (i == 1) { continue; }\n    sum += arr[i];\n}\nfor (x of arr) {\n    if (x == 20) { break; }\n    sum += x;\n}\nprint sum;\n",
+        "exit_code": 0,
+        "stdout": "50\n",
+        "stderr": ""
+      },
+      {
+        "program": "let obj = {\"name\": \"Ada\", \"n\": 2};\nobj.n += 3;\nlet make = fn(x) { return fn(y) { return x + y; }; };\nlet add = make(obj.n);\nobj.name = obj.name.toUpper();\nprint add(4);\nprint obj.name;\nprint has(obj, \"n\");\nprint len(keys(obj));\n",
+        "exit_code": 0,
+        "stdout": "9\nADA\ntrue\n2\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn fail() { throw \"bad\"; }\ntry {\n    let a = [1, 2];\n    if (false && a[9] > 0) { print \"no\"; }\n    fail();\n} catch(e) {\n    print \"caught: \" + e;\n}\nprint \"done\";\n",
+        "exit_code": 0,
+        "stdout": "caught: bad\ndone\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "3\nB\ncount: 5\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "3\nB\ncount: 5\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "3\nB\ncount: 5\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "50\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "50\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "20\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "9\nADA\ntrue\n2\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "9\nADA\ntrue\n2\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "",
+          "stderr": "cannot field-access non-map\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got 'bad'\nerror at line 1: expected '}', got 'bad'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: bad\ndone\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "caught: bad\n",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "6": {
+    "cases": [
+      {
+        "program": "let arr = [10, 20, 30];\nlet i = 5;\nif (i < len(arr) && arr[i] > 0) { print \"bad\"; }\nprint \"ok\";\n",
+        "exit_code": 0,
+        "stdout": "ok\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn make_counter(start) {\n    let count = start;\n    let inc = fn() { count += 1; return count; };\n    let get = fn() { return count; };\n    return [inc, get];\n}\nlet pair = make_counter(0);\nlet inc = pair[0];\nlet get = pair[1];\nprint inc();\nprint get();\n",
+        "exit_code": 0,
+        "stdout": "1\n1\n",
+        "stderr": ""
+      },
+      {
+        "program": "let obj = {\"items\": [\"a,b\", \"c\"], \"ok\": true};\nfor (i in obj.items) {\n    print obj.items[i].toUpper();\n}\nobj.items[1] = \"d,e\";\nlet parts = obj.items[1].split(\",\");\nprint len(parts);\nprint obj.ok;\n",
+        "exit_code": 0,
+        "stdout": "A,B\nC\n2\ntrue\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn fail() { throw {\"reason\": \"bad\"}; }\ntry {\n    fail();\n    print \"unreached\";\n} catch(e) {\n    print \"caught: \" + e.reason;\n}\nprint \"done\";\n",
+        "exit_code": 0,
+        "stdout": "caught: bad\ndone\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "ok\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "ok\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "ok\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "1\n1\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "1\n1\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "1\n1\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "A,B\nC\n2\ntrue\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "A,B\nC\n2\ntrue\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "A,B\n2\ntrue\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got '{'\nerror at line 1: expected '}', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: bad\ndone\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: bad\ndone\n",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "7": {
+    "cases": [
+      {
+        "program": "fn fail() { throw \"oops\"; }\ntry {\n    fail();\n    print \"not reached\";\n} catch(e) {\n    print \"caught: \" + e;\n}\nprint \"continues\";\n",
+        "exit_code": 0,
+        "stdout": "caught: oops\ncontinues\n",
+        "stderr": ""
+      },
+      {
+        "program": "try {\n    try {\n        throw 7;\n    } catch(e) {\n        print \"inner: \" + e;\n        throw \"again\";\n    }\n} catch(e) {\n    print \"outer: \" + e;\n}\n",
+        "exit_code": 0,
+        "stdout": "inner: 7\nouter: again\n",
+        "stderr": ""
+      },
+      {
+        "program": "let arr = [10];\nlet i = 2;\nif (i < len(arr) && arr[i] > 0) {\n    print \"bad\";\n}\nfor (k in arr) {\n    print k;\n}\n",
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      },
+      {
+        "program": "let obj = {\"name\": \"Mini\"};\nobj.name = obj.name.toUpper();\nlet parts = obj.name.split(\"I\");\nprint parts[0] + \":\" + len(parts);\n",
+        "exit_code": 0,
+        "stdout": "M:2\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got 'oops'\nerror at line 1: expected '}', got 'oops'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: oops\ncontinues\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: oops\ncontinues\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner: 7\nouter: again\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner: 7\nouter: again\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "0\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "0\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "0\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "M:3\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "M:3\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "M:3\n",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "8": {
+    "cases": [
+      {
+        "program": "fn fail() { throw \"boom\"; }\ntry {\n    fail();\n    print \"unreachable\";\n} catch(e) {\n    print \"caught: \" + e;\n}\nprint \"continues\";\n",
+        "exit_code": 0,
+        "stdout": "caught: boom\ncontinues\n",
+        "stderr": ""
+      },
+      {
+        "program": "try {\n    try {\n        throw 7;\n    } catch(e) {\n        print \"inner: \" + e;\n        throw \"again\";\n    }\n} catch(e) {\n    print \"outer: \" + e;\n}\n",
+        "exit_code": 0,
+        "stdout": "inner: 7\nouter: again\n",
+        "stderr": ""
+      },
+      {
+        "program": "let arr = [10];\nlet i = 5;\nif (i < len(arr) && arr[i] > 0) {\n    print \"bad\";\n}\nlet text = \"  Hi!  \";\nprint text.trim().toUpper();\nprint arr[0];\n",
+        "exit_code": 0,
+        "stdout": "HI!\n10\n",
+        "stderr": ""
+      },
+      {
+        "program": "let n = 1;\nlet get = fn() { return n; };\nn = 2;\nprint get();\nlet obj = {\"x\": 3};\nfor (i in obj) {\n    print i + \": \" + obj[i];\n}\n",
+        "exit_code": 0,
+        "stdout": "2\nx: 3\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got 'boom'\nerror at line 1: expected '}', got 'boom'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: boom\ncontinues\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: boom\ncontinues\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner: 7\nouter: again\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner: 7\nouter: again\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "HI!\n10\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "HI!\n10\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "HI!\n10\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "2\nx: 3\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "2\nx: 3\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "2\nx03\n",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "9": {
+    "cases": [
+      {
+        "program": "fn fail() { throw \"bad\"; }\ntry { fail(); print \"unreached\"; } catch(e) { print \"caught: \" + e; }\nprint \"continues\";\n",
+        "exit_code": 0,
+        "stdout": "caught: bad\ncontinues\n",
+        "stderr": ""
+      },
+      {
+        "program": "try { try { throw 7; } catch(e) { print \"inner: \" + e; throw \"again\"; } } catch(e) { print \"outer: \" + e; }\n",
+        "exit_code": 0,
+        "stdout": "inner: 7\nouter: again\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn fail() { throw [\"x\", 2]; }\ntry { fail(); } catch(e) { print e[0] + e[1]; }\n",
+        "exit_code": 0,
+        "stdout": "x2\n",
+        "stderr": ""
+      },
+      {
+        "program": "let n = 1;\nlet get = fn() { return n; };\nn = 4;\nprint get();\nlet a = [10, 20];\nfor (i in a) { print a[i]; }\nprint \"a-b\".split(\"-\")[1].toUpper();\n",
+        "exit_code": 0,
+        "stdout": "4\n10\n20\nB\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got 'bad'\nerror at line 1: expected '}', got 'bad'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: bad\ncontinues\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: bad\ncontinues\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner: 7\nouter: again\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner: 7\nouter: again\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ']', got ','\nerror at line 1: expected ']', got ','\nerror at line 1: expected ';', got ','\nerror at line 1: expected '}', got ','\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "x2\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "x2\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "4\n10\n20\nB\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "4\n10\n20\nB\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "4\n",
+          "stderr": "index out of bounds: 5\n"
+        }
+      }
+    ]
+  },
+  "10": {
+    "cases": [
+      {
+        "program": "fn fail() { throw \"bad\"; }\ntry { fail(); print \"not reached\"; } catch(e) { print \"caught: \" + e; }\nprint \"continues\";\n",
+        "exit_code": 0,
+        "stdout": "caught: bad\ncontinues\n",
+        "stderr": ""
+      },
+      {
+        "program": "try { try { throw 7; } catch(e) { print \"inner: \" + e; throw \"again\"; } } catch(e) { print \"outer: \" + e; }\n",
+        "exit_code": 0,
+        "stdout": "inner: 7\nouter: again\n",
+        "stderr": ""
+      },
+      {
+        "program": "let n = 10;\nlet get = fn() { return n; };\nn = 20;\nprint get();\nlet obj = {\"name\": \"Alice\"};\nprint obj.name.toUpper();\nprint \"a-b-c\".split(\"-\")[1];\n",
+        "exit_code": 0,
+        "stdout": "20\nALICE\nb\n",
+        "stderr": ""
+      },
+      {
+        "program": "let arr = [10, 20, 30];\nlet i = 5;\nif (i < len(arr) && arr[i] > 0) { print \"wrong\"; }\nlet sum = 0;\nfor (let j = 0; j < len(arr); j += 1) { sum += arr[j]; }\nprint sum;\nfor (k in arr) { print k; }\n",
+        "exit_code": 0,
+        "stdout": "60\n0\n1\n2\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got 'bad'\nerror at line 1: expected '}', got 'bad'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: bad\ncontinues\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: bad\ncontinues\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner: 7\nouter: again\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner: 7\nouter: again\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "20\nALICE\nb\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "20\nALICE\nb\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "20\nALICE\nb\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "60\n0\n1\n2\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "60\n0\n1\n2\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "0\n",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "11": {
+    "cases": [
+      {
+        "program": "fn fail() { throw \"bad\"; }\ntry { fail(); print \"unreached\"; } catch(e) { print \"caught: \" + e; }\nprint \"continues\";",
+        "exit_code": 0,
+        "stdout": "caught: bad\ncontinues\n",
+        "stderr": ""
+      },
+      {
+        "program": "try { try { throw 7; } catch(e) { print \"inner\"; throw \"again\"; } } catch(e) { print e; }",
+        "exit_code": 0,
+        "stdout": "inner\nagain\n",
+        "stderr": ""
+      },
+      {
+        "program": "let x = 0;\ntry { x = 1; throw [\"oops\"]; } catch(e) { print e[0]; }\nprint x;",
+        "exit_code": 0,
+        "stdout": "oops\n1\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn fail() { throw 42; }\nfail();",
+        "exit_code": 255,
+        "stdout": "",
+        "stderr": "uncaught exception: 42\n"
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got 'bad'\nerror at line 1: expected '}', got 'bad'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: bad\ncontinues\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: bad\ncontinues\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner\nagain\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner\nagain\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 2: expected ';', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "oops\n1\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "oops\n1\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got '42'\nerror at line 1: expected '}', got '42'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 255,
+          "stdout": "",
+          "stderr": "uncaught exception: 42\n"
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 255,
+          "stdout": "",
+          "stderr": "uncaught exception: 42\n"
+        }
+      }
+    ]
+  },
+  "12": {
+    "cases": [
+      {
+        "program": "fn fail() {\n  throw \"boom\";\n}\ntry {\n  fail();\n  print \"unreachable\";\n} catch(e) {\n  print \"caught: \" + e;\n}\nprint \"continues\";\n",
+        "exit_code": 0,
+        "stdout": "caught: boom\ncontinues\n",
+        "stderr": ""
+      },
+      {
+        "program": "try {\n  try {\n    throw \"inner\";\n  } catch(e) {\n    print e;\n    throw 7;\n  }\n} catch(e) {\n  print e;\n}\n",
+        "exit_code": 0,
+        "stdout": "inner\n7\n",
+        "stderr": ""
+      },
+      {
+        "program": "let a = [1];\nlet obj = {\"name\": \"Mini\"};\npush(a, 2);\na[0] = 9;\nprint a[0] + a[1];\nprint obj.name.toUpper();\nprint \"a,b\".split(\",\")[1];\n",
+        "exit_code": 0,
+        "stdout": "11\nMINI\nb\n",
+        "stderr": ""
+      },
+      {
+        "program": "let sum = 0;\nfor (i in [4, 5, 6]) {\n  if (i == 1) { continue; }\n  sum += i;\n}\nprint sum;\nprint 2 + 3 == 5;\nprint false && (1 / 0 > 0);\n",
+        "exit_code": 0,
+        "stdout": "5\ntrue\nfalse\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 2: expected ';', got 'boom'\nerror at line 2: expected '}', got 'boom'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: boom\ncontinues\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: boom\ncontinues\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner\n7\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner\n7\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "11\nMINI\nb\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "11\nMINI\nb\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "11\nMINI\nb\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "2\ntrue\nfalse\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "2\ntrue\nfalse\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "2\ntrue\nfalse\n",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "13": {
+    "cases": [
+      {
+        "program": "fn add(a, b) { return a + b; }\nfn twice(x) { return x * 2; }\nfn triple(x) { return x * 3; }\nlet a = [10, 20, 30];\nlet total = 0;\nfor (let i = 0; i < len(a); i += 1) {\n    if (i == 1) { continue; }\n    total += a[i];\n}\nlet j = 0;\nwhile (j < 2) {\n    j += 1;\n    for (i in a) {\n        if (i == 1) { break; }\n        total += i + 1;\n    }\n}\nfor (x of a) {\n    if (x == 20) { continue; }\n    total += x;\n}\nprint total + add(twice(3), triple(2)) == 94;\nprint 0 && a[5];\nprint \"ok\" || a[5];\nprint \"a\\t\\\"b\\\"\\\\c\\nend\";",
+        "exit_code": 0,
+        "stdout": "true\n0\nok\na\t\"b\"\\c\nend\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn make(data) {\n    let n = 0;\n    let inc = fn() { n += 1; push(data.items, n); return n; };\n    let get = fn() { return n; };\n    n = 4;\n    return [inc, get];\n}\nlet obj = {\"name\": \"  Alice  \", \"items\": []};\nlet f = make(obj);\nlet inc = f[0];\nlet get = f[1];\nprint get();\nprint inc();\nprint get();\nlet items = obj.items;\nprint items[0];\nitems[0] = 9;\nprint obj.name.trim().toUpper() + \": \" + obj.items[0];\nprint obj.name.trim().length;\nobj[\"score\"] = 7;\nprint delete(obj, \"name\");\nprint has(obj, \"name\");\nfor (k in obj) { print k; }\nprint len(keys(obj));\nprint \"apple\" < \"banana\";",
+        "exit_code": 0,
+        "stdout": "4\n5\n5\n5\nALICE: 9\n5\ntrue\nfalse\nitems\nscore\n2\ntrue\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn add(a, b) { return a + b; }\nfn fail() { throw {\"reason\": \"bad,input\"}; }\nfn relay() { return add(10, fail()); }\ntry {\n    try {\n        print add(100, relay());\n    } catch (e) {\n        print e.reason.split(\",\")[0];\n        throw [e.reason, 7];\n    }\n} catch (e) {\n    print e[0].replace(\",\", \" \");\n    print e[1];\n}\ntry {\n    print add(2, 3);\n} catch (e) {\n    print \"unexpected\";\n}\nprint \"done\";",
+        "exit_code": 0,
+        "stdout": "bad\nbad input\n7\n5\ndone\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn leave() {\n    try { return 6; } catch (e) { print \"stale function handler\"; }\n    return 0;\n}\nprint leave();\nlet i = 0;\nfor (i = 0; i < 2; i += 1) {\n    try {\n        if (i == 0) { continue; }\n        break;\n    } catch (e) { print \"stale loop handler\"; }\n}\nprint i;\nthrow \"final\";",
+        "exit_code": 255,
+        "stdout": "6\n1\n",
+        "stderr": "uncaught exception: final\n"
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "true\n0\nok\na\t\"b\"\\c\nend\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "true\n0\nok\na\t\"b\"\\c\nend\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "false\n0\nok\na\t\"b\"\\c\nend\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "4\n5\n5\n5\nALICE: 9\n5\ntrue\nfalse\nitems\nscore\n2\ntrue\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "4\n5\n5\n5\nALICE: 9\n5\ntrue\nfalse\nitems\nscore\n2\ntrue\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "0\n5\n0\n5\nALICE: 9\n5\ntrue\nfalse\nitems\nscore\n2\ntrue\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 2: expected ';', got '{'\nerror at line 2: expected '}', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "bad\nbad input\n7\n5\ndone\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "bad\nbad input\n7\n5\ndone\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 2: expected ';', got '{'\nerror at line 2: expected '}', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "6\n1\nstale loop handler\n2\nstale loop handler\n3\nstale function handler\n0\n1\nstale loop handler\n2\nstale loop handler\n3\n",
+          "stderr": "uncaught exception: final\n"
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "6\n1\nfalse\n2\nstale loop handler\n3\nstale function handler\n0\n1\nstale loop handler\n2\n0\n3\n",
+          "stderr": "uncaught exception: final\n"
+        }
+      }
+    ]
+  },
+  "14": {
+    "cases": [
+      {
+        "program": "fn add(a, b) { return a + b; }\nfn double(x) { return x * 2; }\nfn triple(x) { return x * 3; }\nlet i = 0;\nlet total = 0;\nfor (i = 0; i < 5; i += 1) {\n    if (i == 1) { continue; }\n    if (i == 4) { break; }\n    total += i * 2;\n}\nfor (let i = 0; i < 2; i += 1) { total += i; }\nprint i;\ntotal -= 1;\ntotal *= 3;\ntotal /= 2;\ntotal %= 7;\nprint total + add(double(3), triple(2)) == 13;\nprint \"a\\nb\\t\\\\\\\"\";\n",
+        "exit_code": 0,
+        "stdout": "4\ntrue\na\nb\t\\\"\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn make(n, obj) {\n    let inc = fn() { n += 1; return push(obj.items, n); };\n    let get = fn() { return n; };\n    n += 1;\n    return [inc, get];\n}\nfn apply(f) { return f(); }\nlet obj = {\"items\": [10], \"name\": \"Ada\"};\nlet alias = obj;\nlet pair = make(1, obj);\nlet inc = pair[0];\nlet get = pair[1];\nprint apply(get);\nprint inc();\nprint get();\nlet a = alias.items;\na[0] = 9;\nalias.score = 95;\nprint has(obj, \"score\");\nprint delete(obj, \"name\");\nprint delete(obj, \"name\");\nlet k = keys(obj);\nprint k[1];\nfor (key in obj) { print key; }\nfor (i in a) { print i + \": \" + a[i]; }\n",
+        "exit_code": 0,
+        "stdout": "2\n2\n3\ntrue\ntrue\nfalse\nscore\nitems\nscore\n0: 9\n1: 3\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn loud() { print \"unexpected\"; return 99; }\nlet obj = {\"text\": \" A-B-C \"};\nlet parts = obj.text.trim().toLower().split(\"-\");\nlet i = 9;\nif (i < len(parts) && parts[i] > \"a\") { print \"unexpected\"; }\nprint 0 && loud();\nprint \"left\" || loud();\nprint obj.text.length;\nprint \"hello\".slice(1, 4).toUpper();\nprint \"banana\".indexOf(\"na\");\nprint \"banana\".replace(\"na\", \"X\");\nprint \"hello\".startsWith(\"he\") && \"hello\".endsWith(\"lo\");\nprint \"apple\" < \"banana\";\nlet round = 0;\nwhile (round < 2) {\n    round += 1;\n    for (x of parts) {\n        if (x == \"a\") { continue; }\n        print x;\n        break;\n    }\n}\nprint round + \" rounds\";\n",
+        "exit_code": 0,
+        "stdout": "0\nleft\n7\nELL\n2\nbaXna\ntrue\ntrue\nb\nb\n2 rounds\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn fail() { throw 7; }\nfn relay() { return 100 + fail(); }\ntry {\n    try {\n        print relay();\n    } catch (e) {\n        print \"inner \" + e;\n        throw {\"value\": e + 1};\n    }\n} catch (e) {\n    print e.value;\n}\ntry {\n    print \"normal\";\n} catch (e) {\n    print \"unexpected\";\n}\nprint 2 + 3;\nthrow \"done\";\n",
+        "exit_code": 255,
+        "stdout": "inner 7\n8\nnormal\n5\n",
+        "stderr": "uncaught exception: done\n"
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "4\ntrue\na\nb\t\\\"\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "4\ntrue\na\nb\t\\\"\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "5\nfalse\na\nb\t\\\"\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "2\n2\n3\ntrue\ntrue\nfalse\nscore\nitems\nscore\n0: 9\n1: 3\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "2\n2\n3\ntrue\ntrue\nfalse\nscore\nitems\nscore\n0: 9\n1: 3\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "2\n2\n3\ntrue\ntrue\nfalse\nscore\nitems\nscore\n0: 9\n1: 3\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "0\nleft\n7\nELL\n2\nbaXna\ntrue\ntrue\nb\nb\n2 rounds\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "0\nleft\n7\nELL\n2\nbaXna\ntrue\ntrue\nb\nb\n2 rounds\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "0\nleft\n7\nELL\n2\nbaXna\ntrue\ntrue\nb\nb\n2 rounds\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got '7'\nerror at line 1: expected '}', got '7'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 255,
+          "stdout": "inner 7\n8\nnormal\n5\n",
+          "stderr": "uncaught exception: done\n"
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "inner 7\nnull\nnormal\n5\n",
+          "stderr": "uncaught exception: done\n"
+        }
+      }
+    ]
+  },
+  "15": {
+    "cases": [
+      {
+        "program": "fn double(x) { return x * 2; }\nfn triple(x) { return x * 3; }\nfn add(a, b) { return a + b; }\nprint add(double(3), triple(2)) + 1 == 13;\nprint \"a\\tb\\n\\\"c\\\"\\\\\";\nlet i = 99;\nlet sum = 0;\nfor (i = 0; i < 6; i += 1) {\n    if (i == 1) { continue; }\n    if (i == 4) { break; }\n    sum += i;\n}\nprint i;\nprint sum;\nlet arr = [10, 20, 30];\nwhile (sum < 7) {\n    sum += 1;\n    for (index in arr) {\n        if (index == 0) { continue; }\n        print arr[index];\n        break;\n    }\n}\nfor (value of arr) { sum += value; }\nlet j = 40;\nfor (let j = 0; j < 1; j += 1) { print j; }\nprint j;\nprint sum;",
+        "exit_code": 0,
+        "stdout": "true\na\tb\n\"c\"\\\n4\n5\n20\n20\n0\n40\n67\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn make(arr) {\n    let count = 0;\n    let inc = fn() { count += 1; return push(arr, count); };\n    let get = fn() { return count + arr[0]; };\n    count = 4;\n    return [inc, get];\n}\nfn apply(f) { return f(); }\nfn noisy() { print \"unexpected\"; return 0; }\nlet arr = [10];\nlet pair = make(arr);\nlet inc = pair[0];\nlet get = pair[1];\nprint 0 && arr[5];\nprint \"kept\" || noisy();\nprint apply(get);\nprint apply(inc);\narr[0] = 20;\nprint get();\nprint arr[1];",
+        "exit_code": 0,
+        "stdout": "0\nkept\n14\n2\n25\n5\n",
+        "stderr": ""
+      },
+      {
+        "program": "let obj = {\"name\": \"  Alice  \", \"items\": [1, 2]};\nlet alias = obj;\nalias[7] = true;\nobj.name = obj.name.trim().toUpper();\nprint obj.name.length;\nprint obj.name.slice(1, 4).toLower();\nprint \"a-b-c\".split(\"-\")[1];\nprint obj.items[1];\nprint \"apple\" < \"banana\";\nprint 42 + \" items\";\nprint keys(obj)[2];\nfor (key in obj) {\n    if (key == \"items\") { continue; }\n    print key + \": \" + obj[key];\n}\nprint delete(alias, \"7\");\nprint delete(obj, \"7\");\nprint has(obj, 7);\nif ({}) { print \"unexpected\"; }",
+        "exit_code": 0,
+        "stdout": "5\nlic\nb\n2\ntrue\n42 items\n7\nname: ALICE\n7: true\ntrue\nfalse\nfalse\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn check(n) {\n    if (n < 0) { throw n; }\n    return n * 2;\n}\nfn relay(n) { return 10 + check(n); }\ntry {\n    try {\n        print relay(5);\n        print relay(-3);\n        print \"unreachable\";\n    } catch(e) {\n        print \"inner: \" + e;\n        throw {\"code\": e};\n    }\n} catch(e) {\n    print \"outer: \" + e.code;\n}\ntry { print relay(1); } catch(e) { print \"unexpected\"; }\nprint \"continues\";\nthrow \"fatal\";",
+        "exit_code": 255,
+        "stdout": "20\ninner: -3\nouter: -3\n12\ncontinues\n",
+        "stderr": "uncaught exception: fatal\n"
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "true\na\tb\n\"c\"\\\n4\n5\n20\n20\n0\n40\n67\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "true\na\tb\n\"c\"\\\n4\n5\n20\n20\n0\n40\n67\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "true\n4\n5\n[10, 20, 30]\n0\n7\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "0\nkept\n14\n2\n25\n5\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "0\nkept\n14\n2\n25\n5\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "0\nkept\n0\n2\n0\n5\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "5\nlic\nb\n2\ntrue\n42 items\n7\nname: ALICE\n7: true\ntrue\nfalse\nfalse\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "5\nlic\nb\n2\ntrue\n42 items\n7\nname: ALICE\n7: true\ntrue\nfalse\nfalse\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "5\n0\nb\n2\ntrue\n42 items\n7\ntrue\nfalse\nfalse\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 2: expected ';', got 'n'\nerror at line 2: expected '}', got 'n'\nerror at line 2: expected '}', got 'n'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 255,
+          "stdout": "20\ninner: -3\nouter: -3\n12\ncontinues\n",
+          "stderr": "uncaught exception: fatal\n"
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 255,
+          "stdout": "20\ninner: -3\nouter: -3\n12\ncontinues\n",
+          "stderr": "uncaught exception: fatal\n"
+        }
+      }
+    ]
+  },
+  "16": {
+    "cases": [
+      {
+        "program": "fn noisy() { print \"unexpected\"; return 1; }\nlet a = [10, 20];\nprint push(a, 30);\na[1] = 21;\nlet total = 0;\nlet i = 0;\nfor (i = 0; i < len(a); i += 1) {\n    if (i == 1) { continue; }\n    total += a[i];\n}\nprint i;\nprint total + 2 == 42;\nif (i < len(a) && a[i] > 0) { print \"unexpected\"; }\nprint 0 && noisy();\nprint 7 || noisy();\nwhile (i > 0) {\n    i -= 1;\n    if (i == 1) { continue; }\n    for (j in a) { total += j + 1; break; }\n}\nprint total;\nfor (let i = 0; i < 1; i += 1) { total *= 2; total /= 2; total %= 10; }\nprint i;\nfor (x of a) {\n    if (x == 21) { continue; }\n    total += x;\n}\nlet label = \"total=\";\nlabel += total;\nprint label;\n",
+        "exit_code": 0,
+        "stdout": "3\n3\ntrue\n0\n7\n42\n0\ntotal=42\n",
+        "stderr": ""
+      },
+      {
+        "program": "let n = 10;\nlet live = fn() { return n; };\nn = 20;\nprint live();\nfn make(start, items) {\n    let count = start;\n    return [fn(x) { count += x; items[0] = count; return count; }, fn() { return count; }];\n}\nfn apply(f, x) { return f(x); }\nlet obj = {};\nprint obj || \"empty\";\nobj.label = \"old\";\nobj.items = [0];\nlet pair = make(5, obj.items);\nlet inc = pair[0];\nlet get = pair[1];\nprint apply(inc, apply(inc, 2));\nobj[\"total\"] = get();\nprint obj.items[0];\nprint delete(obj, \"label\");\nprint delete(obj, \"missing\");\nprint has(obj, \"label\");\nobj.label = \"score\";\nobj[7] = true;\nprint has(obj, \"7\");\nlet klist = keys(obj);\nprint len(klist);\nprint klist[0];\nfor (k in obj) {\n    if (k == \"items\") { continue; }\n    print k + \": \" + obj[k];\n}\n",
+        "exit_code": 0,
+        "stdout": "20\nempty\n14\n14\ntrue\nfalse\nfalse\ntrue\n4\nitems\ntotal: 14\nlabel: score\n7: true\n",
+        "stderr": ""
+      },
+      {
+        "program": "let obj = {\"text\": \" \\tHello, World!\\n \"};\nlet s = obj.text.trim();\nprint s.length;\nprint s.toLower().split(\", \")[1].slice(0, 5).toUpper();\nprint s.indexOf(\"World\");\nprint s.indexOf(\"missing\");\nprint s.replace(\"l\", \"L\");\nprint s.startsWith(\"Hello\") && s.endsWith(\"!\");\nprint \"ab\".split(\"\")[1];\nprint \"apple\" < \"banana\" && \"z\" > \"a\" && \"abc\" <= \"abd\" && \"x\" >= \"x\";\nfn fail() { throw {\"code\": -3}; }\nfn relay() { return 1 + fail(); }\ntry {\n    try { print relay(); }\n    catch(e) { print \"inner: \" + e.code; throw e.code; }\n} catch(e) { print \"outer: \" + e; }\nprint \"continues\";\n",
+        "exit_code": 0,
+        "stdout": "13\nWORLD\n7\n-1\nHeLlo, World!\ntrue\nb\ntrue\ninner: -3\nouter: -3\ncontinues\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn leave() {\n    try { return 7; } catch(e) { print \"unexpected return handler\"; }\n    return 0;\n}\nprint leave();\nfor (let i = 0; i < 3; i += 1) {\n    try {\n        if (i == 0) { continue; }\n        break;\n    } catch(e) { print \"unexpected loop handler\"; }\n}\ntry { print \"ready\"; } catch(e) { print \"unexpected handler\"; }\nfn die() { throw \"bad \\\"value\\\" \\\\\"; }\ndie();\nprint \"unreachable\";\n",
+        "exit_code": 255,
+        "stdout": "7\nready\n",
+        "stderr": "uncaught exception: bad \"value\" \\\n"
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "3\n3\ntrue\n0\n7\n42\n0\ntotal=42\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "3\n3\ntrue\n0\n7\n42\n0\ntotal=42\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "3\n3\nfalse\n0\n7\n33\n0\ntotal=43\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "20\nempty\n14\n14\ntrue\nfalse\nfalse\ntrue\n4\nitems\ntotal: 14\nlabel: score\n7: true\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "20\nempty\n14\n14\ntrue\nfalse\nfalse\ntrue\n4\nitems\ntotal: 14\nlabel: score\n7: true\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "20\nempty\n14\n0\ntrue\nfalse\nfalse\ntrue\n4\nitems\ntotal: 14\nlabel: score\n7: true\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 11: expected ';', got '{'\nerror at line 11: expected '}', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "13\nWORLD\n7\n-1\nHeLlo, World!\ntrue\nb\ntrue\ninner: -3\nouter: -3\ncontinues\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 139,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 2: expected ';', got '{'\nerror at line 2: expected '}', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": false,
+          "timed_out": true
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "7\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\nready\n",
+          "stderr": "stack overflow\n"
+        }
+      }
+    ]
+  },
+  "17": {
+    "cases": [
+      {
+        "program": "fn twice(x) { return x * 2; }\nfn add(a, b) { return a + b; }\nfn noisy() { print \"unexpected\"; return true; }\nlet a = [10, 20, 30];\nlet total = 0;\nlet n = 99;\nfor (let n = 0; n < len(a); n += 1) {\n    if (n == 1) { continue; }\n    total += a[n];\n}\nlet i = 0;\nwhile (i < 2) {\n    i += 1;\n    for (v of a) { total += v; break; }\n}\nfor (k in a) { total += k; }\nfor (i = 0; i < 2; i += 1) { total += i; }\ntotal *= 2;\ntotal -= 8;\ntotal /= 3;\ntotal %= 7;\nprint add(twice(3), twice(2)) + total == 15;\nprint n;\nprint i;\nprint i > len(a) && a[99] > 0;\nprint \"left\" || noisy();\nprint \"a\\nb\\t\\\\\\\"\";",
+        "exit_code": 0,
+        "stdout": "true\n99\n2\nfalse\nleft\na\nb\t\\\"\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn make(n) {\n    let a = [];\n    let m = {\"items\": a, \"seed\": n};\n    m.inc = fn(d) { n += d; push(a, n); return n; };\n    m.get = fn() { return n; };\n    n += 1;\n    return m;\n}\nfn apply(f, x) { return f(x); }\nlet obj = make(4);\nlet get = obj.get;\nprint get();\nprint apply(obj.inc, 2);\nprint get();\nlet alias = obj;\nlet items = alias.items;\nprint items[0];\nitems[0] = 9;\nprint push(items, 10);\nprint obj.items[0];\nalias[8] = true;\nprint has(obj, \"8\");\nprint delete(alias, \"seed\");\nprint delete(obj, \"seed\");\nlet order = \"\";\nfor (k in obj) { order += k + \",\"; }\nprint order;\nprint len(keys(obj));\nprint {} || \"empty\";",
+        "exit_code": 0,
+        "stdout": "5\n7\n7\n7\n2\n9\ntrue\ntrue\nfalse\nitems,inc,get,8,\n4\nempty\n",
+        "stderr": ""
+      },
+      {
+        "program": "let obj = {\"name\": \"  Alice,BOB  \"};\nlet s = obj.name.trim();\nlet parts = s.toLower().split(\",\");\nprint parts[0] + \":\" + parts[1];\nprint s.length;\nprint \"\".length;\nprint s.slice(0, 5).toUpper();\nprint s.indexOf(\"BOB\");\nprint s.indexOf(\"Eve\");\nprint s.replace(\"B\", \"b\");\nprint s.startsWith(\"Alice\") && s.endsWith(\"BOB\");\nprint \"xy\".split(\"\")[1];\nprint \"count: \" + 5 + \", \" + true;\nprint 42 + \" items\";\nprint \"apple\" < \"banana\" && \"z\" > \"a\" && \"abc\" <= \"abd\" && \"abc\" >= \"abc\";",
+        "exit_code": 0,
+        "stdout": "alice:bob\n9\n0\nALICE\n6\n-1\nAlice,bOB\ntrue\ny\ncount: 5, true\n42 items\ntrue\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn fail(x) { throw x; }\nfn relay(f, x) { return f(99, fail(x)); }\nfn finished() {\n    try { return 5; } catch(e) { print \"unexpected\"; }\n}\nlet add = fn(a, b) { return a + b; };\ntry {\n    try {\n        print relay(add, {\"code\": 7});\n        print \"unreachable\";\n    } catch(e) {\n        print e.code;\n        throw [e.code, 8];\n    }\n} catch(e) {\n    print e[1];\n}\ntry { print add(2, 3); } catch(e) { print \"unexpected\"; }\nprint finished();\nthrow \"done\";",
+        "exit_code": 255,
+        "stdout": "7\n8\n5\n5\n",
+        "stderr": "uncaught exception: done\n"
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "true\n99\n2\nfalse\nleft\na\nb\t\\\"\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "true\n99\n2\nfalse\nleft\na\nb\t\\\"\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "false\n99\n2\nfalse\nleft\na\nb\t\\\"\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "5\n7\n7\n7\n2\n9\ntrue\ntrue\nfalse\nitems,inc,get,8,\n4\nempty\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "5\n7\n7\n7\n2\n9\ntrue\ntrue\nfalse\nitems,inc,get,8,\n4\nempty\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "5\n7\n7\n7\n2\n9\ntrue\ntrue\nfalse\nitems,inc,get,8,\n4\nempty\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "alice:bob\n9\n0\nALICE\n6\n-1\nAlice,bOB\ntrue\ny\ncount: 5, true\n42 items\ntrue\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "alice:bob\n9\n0\nALICE\n6\n-1\nAlice,bOB\ntrue\ny\ncount: 5, true\n42 items\ntrue\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "alice:bob\n9\n0\n",
+          "stderr": "cannot call method 'toUpper' on non-string\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got 'x'\nerror at line 1: expected '}', got 'x'\n"
+        },
+        "round7_clean": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "7\n8\n5\n5\nunexpected\n0\n",
+          "stderr": "uncaught exception: done\n"
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "7\n8\n",
+          "stderr": "value is not callable\n"
+        }
+      }
+    ]
+  },
+  "18": {
+    "cases": [
+      {
+        "program": "fn twice(x) { return x * 2; }\nfn add(a, b) { return a + b; }\nlet a = [3, 5, 7];\nlet total = 0;\nlet i = 0;\nfor (i = 0; i < len(a); i += 1) {\n    if (i == 1) { continue; }\n    total += add(twice(a[i]), twice(i));\n}\nprint i;\nprint total + 1 == 25;\nlet turns = 0;\nwhile (turns < 2) {\n    turns += 1;\n    for (j in a) {\n        if (j > 0) { break; }\n        total += a[j];\n    }\n}\nfor (let i = 0; i < 2; i += 1) { total -= i; }\nfor (x of a) {\n    if (x == 5) { continue; }\n    total += x;\n}\nprint i;\nprint total;\ntotal *= 3;\ntotal /= 2;\ntotal %= 10;\nprint total;\n",
+        "exit_code": 0,
+        "stdout": "3\ntrue\n3\n39\n8\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn pair(n, a) {\n    let get = fn() { return n + a[0]; };\n    let inc = fn(x) { n += x; a[0] = x; return n; };\n    n += 1;\n    return [get, inc];\n}\nfn apply(f, x) { return f(x); }\nlet a = [10];\nlet f = pair(2, a);\nlet get = f[0];\nlet inc = f[1];\nprint get();\nprint apply(inc, 4);\nprint a[0];\nprint push(a, 20);\nprint get();\nprint 0 && a[9];\nprint \"kept\" || inc(99);\nprint get();\n",
+        "exit_code": 0,
+        "stdout": "13\n7\n4\n2\n11\n0\nkept\n11\n",
+        "stderr": ""
+      },
+      {
+        "program": "let obj = {\"name\": \" \\tAlice,Bob\\n\", \"age\": 30};\nlet alias = obj;\nalias.age = 31;\nobj[2] = \"extra\";\nprint obj.name.trim().toLower().split(\",\")[1];\nprint obj.name.trim().slice(0, 5).toUpper().length;\nprint \"a-b-b\".replace(\"b\", \"X\").indexOf(\"b\");\nprint \"abc\".startsWith(\"ab\") && \"abc\".endsWith(\"bc\");\nprint \"apple\" < \"banana\";\nlet k = keys(obj);\nprint k[0] + \":\" + len(k);\nobj.name = \"Alice\";\nfor (key in alias) { print key + \": \" + alias[key]; }\nprint \"deleted: \" + delete(obj, \"age\");\nprint has(alias, \"age\");\nprint {} || \"empty\";\nprint \"a\\\"b\\\\c\";\n",
+        "exit_code": 0,
+        "stdout": "bob\n5\n4\ntrue\ntrue\nname:3\nname: Alice\nage: 31\n2: extra\ndeleted: true\nfalse\nempty\na\"b\\c\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn fail(x) { throw x; }\nfn nested(x) { return 10 + fail(x); }\nfn safe() {\n    try { return 7; } catch(e) { print \"stale handler\"; }\n}\nprint safe();\ntry {\n    for (let i = 0; i < 2; i += 1) {\n        try {\n            if (i == 0) { continue; }\n            print nested(-3);\n        } catch(e) {\n            print \"inner \" + e;\n            throw {\"code\": e};\n        }\n    }\n} catch(e) { print \"outer \" + e.code; }\ntry { print \"ok\"; } catch(e) { print \"unexpected\"; }\nthrow \"done\";\n",
+        "exit_code": 255,
+        "stdout": "7\ninner -3\nouter -3\nok\n",
+        "stderr": "uncaught exception: done\n"
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "3\ntrue\n3\n39\n8\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "3\ntrue\n3\n39\n8\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "3\nfalse\n3\n0\n0\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "13\n7\n4\n2\n11\n0\nkept\n11\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "13\n7\n4\n2\n11\n0\nkept\n11\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "13\n",
+          "stderr": "cannot index-assign this value\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "bob\n5\n4\ntrue\ntrue\nname:3\nname: Alice\nage: 31\n2: extra\ndeleted: true\nfalse\nempty\na\"b\\c\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "bob\n5\n4\ntrue\ntrue\nname:3\nname: Alice\nage: 31\n2: extra\ndeleted: true\nfalse\nempty\na\"b\\c\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 139,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got 'x'\nerror at line 1: expected '}', got 'x'\n"
+        },
+        "round7_clean": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "7\ninner -3\ninner \nouter \nok\nstale handler\n0\ninner -3\n",
+          "stderr": "uncaught exception: {code: -3}\n"
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "7\n",
+          "stderr": "cannot field-access non-map\n"
+        }
+      }
+    ]
+  },
+  "19": {
+    "cases": [
+      {
+        "program": "fn relay(f) { return f(); }\ntry {\n    try {\n        print 100 + relay(fn() { throw {\"code\": 7}; });\n        print \"unreachable\";\n    } catch (e) {\n        print \"inner: \" + e.code;\n        throw e.code + 1;\n    }\n} catch (e) {\n    print \"outer: \" + e;\n}\nprint relay(fn() { return 3; });\n",
+        "exit_code": 0,
+        "stdout": "inner: 7\nouter: 8\n3\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn leave() {\n    try { return 4; } catch (e) { print \"unexpected function catch\"; }\n}\ntry { print leave(); } catch (e) { print \"unexpected outer catch\"; }\nprint \"before throw\";\nthrow \"escaped\";\n",
+        "exit_code": 255,
+        "stdout": "4\nbefore throw\n",
+        "stderr": "uncaught exception: escaped\n"
+      },
+      {
+        "program": "fn twice(n) { return n * 2; }\nfn add(a, b) { return a + b; }\nlet arr = [10, 20, 30];\nlet sum = 0;\nlet j = 0;\nfor (j = 0; j < 3; j += 1) {\n    if (j + 1 == 2) { continue; }\n    sum += arr[j];\n}\nprint sum;\nprint j;\nlet i = 9;\nwhile (j > 1) {\n    for (i in arr) { print i; break; }\n    j -= 1;\n}\nprint i;\nfor (x of arr) {\n    if (x == 20) { continue; }\n    sum += x;\n}\nprint sum;\nprint add(twice(2), twice(3));\n",
+        "exit_code": 0,
+        "stdout": "40\n3\n0\n0\n9\n80\n10\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn pair(obj) {\n    let n = 0;\n    return [fn() { n += 1; push(obj.items, n); return n; }, fn() { return n; }];\n}\nlet obj = {\"items\": [], \"name\": \" \\tAlice\\n\", \"old\": 0};\nlet fns = pair(obj);\nlet inc = fns[0];\nlet get = fns[1];\nprint inc();\nprint inc();\nprint get();\nlet items = obj.items;\nitems[0] = 9;\nprint obj.items[0];\nobj[\"score\"] = 42;\nprint delete(obj, \"old\");\nfor (k in obj) { print k; }\nprint obj.name.trim().toUpper().slice(0, 3);\nprint \"count: \" + len(items);\nprint \"apple\" < \"banana\";\nprint len(items) > 5 && items[5] > 0;\nprint \"ready\" || items[5];\nprint \"a\\tb\\nc\\\\d\\\"\";\n",
+        "exit_code": 0,
+        "stdout": "1\n2\n2\n9\ntrue\nitems\nname\nscore\nALI\ncount: 2\ntrue\nfalse\nready\na\tb\nc\\d\"\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 2: expected ';', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner: 7\nouter: 8\n3\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 139,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 2: expected ';', got '{'\nerror at line 2: expected '}', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "4\nbefore throw\nunexpected outer catch\nbefore throw\n",
+          "stderr": "uncaught exception: escaped\n"
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "4\nbefore throw\nunexpected outer catch\nbefore throw\n",
+          "stderr": "uncaught exception: escaped\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "40\n3\n0\n0\n9\n80\n10\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "40\n3\n0\n0\n9\n80\n10\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "60\n3\n39\n60\n10\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "1\n2\n2\n9\ntrue\nitems\nname\nscore\nALI\ncount: 2\ntrue\nfalse\nready\na\tb\nc\\d\"\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "1\n2\n2\n9\ntrue\nitems\nname\nscore\nALI\ncount: 2\ntrue\nfalse\nready\na\tb\nc\\d\"\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "1\n2\n0\n9\ntrue\nitems\nname\nscore\nALI\ncount: 2\ntrue\nfalse\nready\na\tb\nc\\d\"\n",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "20": {
+    "cases": [
+      {
+        "program": "fn fail(n) { throw n; }\nfn relay() { return 10 + fail(3); }\ntry {\n    try { print relay(); }\n    catch(e) { print \"inner: \" + e; throw {\"code\": e + 1}; }\n} catch(e) {\n    print e.code;\n}\ntry { print \"normal\"; }\ncatch(e) { print \"unexpected\"; }\nprint \"after\";\n",
+        "exit_code": 0,
+        "stdout": "inner: 3\n4\nnormal\nafter\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn done() {\n    try { return 7; }\n    catch(e) { print \"stale return handler\"; }\n}\nprint done();\nwhile (true) {\n    try { break; }\n    catch(e) { print \"stale break handler\"; }\n}\nthrow \"outside\";\n",
+        "exit_code": 255,
+        "stdout": "7\n",
+        "stderr": "uncaught exception: outside\n"
+      },
+      {
+        "program": "fn twice(x) { return x * 2; }\nfn add(a, b) { return a + b; }\nlet a = [10, 20, 30];\nlet i = 99;\nlet sum = 0;\nfor (let i = 0; i + 1 <= len(a); i += 1) {\n    if (i == 1) { continue; }\n    sum += a[i];\n}\nprint i;\nfor (j in a) { sum += j; }\nfor (x of a) { sum += x; break; }\nprint add(twice(sum), twice(2));\nprint 0 && a[99];\nprint \"keep\" || a[99];\n",
+        "exit_code": 0,
+        "stdout": "99\n110\n0\nkeep\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn make() {\n    let obj = {\"name\": \"Alice\"};\n    let update = fn() { obj = {\"name\": \"\\tBob\\n\", \"items\": [2]}; };\n    let read = fn() { return obj; };\n    return [update, read];\n}\nlet pair = make();\nlet update = pair[0];\nlet read = pair[1];\nupdate();\nlet obj = read();\nlet items = obj.items;\nprint push(items, 9);\nitems[0] = 7;\nprint read().items[0];\nprint obj.name.trim().toUpper() + \": \" + (\"apple\" < \"banana\");\nobj[\"score\"] = 8;\nprint delete(obj, \"items\");\nfor (k in obj) { print k; }\n",
+        "exit_code": 0,
+        "stdout": "2\n7\nBOB: true\ntrue\nname\nscore\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got 'n'\nerror at line 1: expected '}', got 'n'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner: 3\n4\nnormal\nafter\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "inner: 3\n",
+          "stderr": "cannot field-access non-map\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 2: expected ';', got '{'\nerror at line 2: expected '}', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": false,
+          "timed_out": true
+        },
+        "round7_incremental": {
+          "matches": false,
+          "timed_out": true
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "99\n110\n0\nkeep\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "99\n110\n0\nkeep\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "99\n124\n0\nkeep\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "2\n7\nBOB: true\ntrue\nname\nscore\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "2\n7\nBOB: true\ntrue\nname\nscore\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "2\n7\nBOB: true\ntrue\nname\nscore\n",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "21": {
+    "cases": [
+      {
+        "program": "fn double(n) { return n * 2; }\nfn add(a, b) { return a + b; }\nfn fail() { throw {\"reason\": \"oops\"}; }\nfn run() { return add(double(3), fail()); }\ntry {\n    print run();\n    print \"unreachable\";\n} catch(e) {\n    print \"caught: \" + e.reason;\n}\nprint add(double(3), double(2));",
+        "exit_code": 0,
+        "stdout": "caught: oops\n10\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn leave() {\n    try { return 7; } catch(e) { print \"wrong handler\"; }\n}\ntry {\n    let n = leave();\n    try { throw n; } catch(e) {\n        print \"inner: \" + e;\n        throw e + 1;\n    }\n    print \"unreachable\";\n} catch(e) {\n    print \"outer: \" + e;\n}\nprint \"done\";",
+        "exit_code": 0,
+        "stdout": "inner: 7\nouter: 8\ndone\n",
+        "stderr": ""
+      },
+      {
+        "program": "try { print \"ready\"; } catch(e) { print \"unexpected\"; }\nthrow \"fatal\";\nprint \"unreachable\";",
+        "exit_code": 255,
+        "stdout": "ready\n",
+        "stderr": "uncaught exception: fatal\n"
+      },
+      {
+        "program": "fn pair(n) { return [fn(x) { n += x; return n; }, fn() { return n; }]; }\nlet a = [10, 20];\nlet obj = {\"items\": a};\npush(a, 30);\na[1] = 21;\nfor (i in obj.items) { if (i == 1) { continue; } print i + \": \" + a[i]; }\nlet total = 0;\nfor (x of a) { total += x; if (total > 20) { break; } }\nfor (let i = 0; i < 2; i += 1) { if (i == 0) { continue; } total += i; }\nlet fns = pair(1);\nlet inc = fns[0];\nlet get = fns[1];\nprint inc(total);\nprint get();\nif (len(a) < 1 && a[99] > 0) { print \"unexpected\"; }\nprint \"kept\" || a[99];\nprint false || \"  MiNi\\t\".trim().toLower();\nprint 1 + 2 == 3;\nprint \"apple\" < \"banana\";",
+        "exit_code": 0,
+        "stdout": "0: 10\n2: 30\n33\n33\nkept\nmini\ntrue\ntrue\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 3: expected ';', got '{'\nerror at line 3: expected '}', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: oops\n10\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "caught: oops\n10\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 2: expected ';', got '{'\nerror at line 2: expected '}', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "inner: 7\nwrong handler\ninner: 0\nouter: 1\ndone\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "inner: 7\nwrong handler\ninner: 0\nouter: 1\ndone\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 255,
+          "stdout": "ready\n",
+          "stderr": "uncaught exception: fatal\n"
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 255,
+          "stdout": "ready\n",
+          "stderr": "uncaught exception: fatal\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "0: 10\n2: 30\n33\n33\nkept\nmini\ntrue\ntrue\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "0: 10\n2: 30\n33\n33\nkept\nmini\ntrue\ntrue\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "",
+          "stderr": "push expects an array\n"
+        }
+      }
+    ]
+  },
+  "22": {
+    "cases": [
+      {
+        "program": "fn fail() { throw {\"code\": 7}; }\nfn relay() { return fail(); }\nfn add(a, b) { return a + b; }\nfn run(x) {\n    try { print add(x * 2, relay()); }\n    catch(e) { print e.code + x; }\n    return add(x, 1);\n}\nprint run(5);\n",
+        "exit_code": 0,
+        "stdout": "12\n6\n",
+        "stderr": ""
+      },
+      {
+        "program": "let e = \"after\";\ntry { print \"normal\"; } catch(e) { print \"unexpected\"; }\ntry {\n    try { throw 3; } catch(e) { print e; throw e + 4; }\n} catch(e) { print e; }\nprint e;\n",
+        "exit_code": 0,
+        "stdout": "normal\n3\n7\nafter\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn fail() { throw \"fatal\"; }\nprint \"before\";\nfail();\nprint \"after\";\n",
+        "exit_code": 255,
+        "stdout": "before\n",
+        "stderr": "uncaught exception: fatal\n"
+      },
+      {
+        "program": "fn pair(n) { return [fn() { n += 1; return n; }, fn() { return n; }]; }\nfn add(a, b) { return a + b; }\nlet f = pair(3);\nlet inc = f[0];\nlet get = f[1];\nprint add(inc(), get()) == 8;\nlet obj = {\"items\": [10, 20], \"name\": \" Alice \"};\nlet items = obj.items;\npush(items, 30);\nitems[0] = 11;\nprint 0 && items[99];\nprint \"kept\" || items[99];\nlet total = 0;\nfor (let i = 0; i < len(items); i += 1) { if (i == 1) { continue; } total += items[i]; }\nfor (x of items) { total += x; break; }\nfor (i in items) { if (i == 1) { print items[i]; } }\nfor (k in obj) { print k; }\nprint obj.name.trim().toUpper() + \"\\t\" + total;\n",
+        "exit_code": 0,
+        "stdout": "true\n0\nkept\n20\nitems\nname\nALICE\t52\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got '{'\nerror at line 1: expected '}', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "12\n6\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "7\n6\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 2: expected ';', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "normal\n3\n7\nafter\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "normal\n3\n7\nafter\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got 'fatal'\nerror at line 1: expected '}', got 'fatal'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 255,
+          "stdout": "before\n",
+          "stderr": "uncaught exception: fatal\n"
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 255,
+          "stdout": "before\n",
+          "stderr": "uncaught exception: fatal\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "true\n0\nkept\n20\nitems\nname\nALICE\t52\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "true\n0\nkept\n20\nitems\nname\nALICE\t52\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "false\n0\nkept\n20\nitems\nname\nALICE\t52\n",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "23": {
+    "cases": [
+      {
+        "program": "fn fail() { throw {\"code\": 7}; }\nfn relay() { return 10 + fail(); }\ntry {\n    try {\n        relay();\n        print \"unreachable\";\n    } catch(e) {\n        print \"inner: \" + e.code;\n        throw e.code;\n    }\n} catch(e) {\n    print \"outer: \" + (e * 2);\n}\ntry { print \"normal\"; } catch(e) { print \"unexpected\"; }\nprint \"after\";",
+        "exit_code": 0,
+        "stdout": "inner: 7\nouter: 14\nnormal\nafter\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn fail() { throw \"unhandled\"; }\nfail();\nprint \"unreachable\";",
+        "exit_code": 255,
+        "stdout": "",
+        "stderr": "uncaught exception: unhandled\n"
+      },
+      {
+        "program": "let a = [2, 4];\npush(a, 6);\na[0] = 3;\nlet sum = 0;\nfor (let i = 0; i < len(a); i += 1) {\n    if (i == 1) { continue; }\n    for (x of a) { sum += x; break; }\n    sum += a[i];\n}\nprint sum + 1 == 16;\nfor (i in a) { if (i == 2) { print a[i]; } }\nprint 0 && a[9];\nprint \"ok\" || a[9];\nprint \"a\\tb\\n\\\"q\\\"\";\nprint \"\\\\\";",
+        "exit_code": 0,
+        "stdout": "true\n6\n0\nok\na\tb\n\"q\"\n\\\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn add(a, b) { return a + b; }\nfn counter() {\n    let n = 0;\n    let inc = fn() { n += 1; return n; };\n    let get = fn() { return n; };\n    n = 4;\n    return {\"inc\": inc, \"get\": get};\n}\nlet c = counter();\nlet inc = c.inc;\nlet get = c.get;\nprint get();\nprint add(inc(), inc());\nprint get();\nlet alias = c;\nalias[\"name\"] = \" Alice \";\nprint c.name.trim().toUpper();\nprint c.name.trim().length;\nprint has(c, \"name\") && delete(alias, \"name\");\nprint len(keys(c));\nfor (k in c) { print k; }\nprint \"apple\" < \"banana\";",
+        "exit_code": 0,
+        "stdout": "4\n11\n6\nALICE\n5\ntrue\n2\ninc\nget\ntrue\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got '{'\nerror at line 1: expected '}', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner: 7\nouter: 14\nnormal\nafter\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "inner: 7\nouter: 14\nnormal\nafter\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got 'unhandled'\nerror at line 1: expected '}', got 'unhandled'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 255,
+          "stdout": "",
+          "stderr": "uncaught exception: unhandled\n"
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 255,
+          "stdout": "",
+          "stderr": "uncaught exception: unhandled\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "true\n6\n0\nok\na\tb\n\"q\"\n\\\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "true\n6\n0\nok\na\tb\n\"q\"\n\\\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "",
+          "stderr": "index out of bounds: 4\n"
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "4\n11\n6\nALICE\n5\ntrue\n2\ninc\nget\ntrue\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "4\n11\n6\nALICE\n5\ntrue\n2\ninc\nget\ntrue\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "4\n11\n6\nALICE\n5\ntrue\n2\ninc\nget\ntrue\n",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "24": {
+    "cases": [
+      {
+        "program": "fn fail() { throw {\"code\": 7}; }\nfn relay(x) { return x + fail(); }\nfn run() {\n    let base = 10;\n    try {\n        try { print 100 + relay(2); }\n        catch(e) { print e.code; throw [e.code, base]; }\n    } catch(e) { print e[0] + e[1]; }\n    try { print base; } catch(e) { print \"unexpected\"; }\n    return base + 1;\n}\nprint run();\n",
+        "exit_code": 0,
+        "stdout": "7\n17\n10\n11\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn ready() {\n    try { return \"ready\"; } catch(e) { return \"unexpected\"; }\n}\nfn fail() { throw \"fatal\"; }\nprint ready();\nfail();\nprint \"unreachable\";\n",
+        "exit_code": 255,
+        "stdout": "ready\n",
+        "stderr": "uncaught exception: fatal\n"
+      },
+      {
+        "program": "fn pair(n) {\n    return [fn(x) { n += x; return n; }, fn() { return n; }];\n}\nfn sum(a, b) { return a + b; }\nlet f = pair(1);\nlet add = f[0];\nlet get = f[1];\nlet a = [2, 3];\nprint push(a, 4);\na[0] = 5;\nlet i = 99;\nfor (let i = 0; i < len(a); i += 1) {\n    if (i == 1) { continue; }\n    print add(a[i]);\n}\nprint i;\nprint sum(get(), add(2));\nprint get();\nlet j = 0;\nwhile (j < 2) {\n    j += 1;\n    for (x of a) {\n        if (x == 5) { continue; }\n        print x;\n        break;\n    }\n}\nfor (k in a) { print k; }\n",
+        "exit_code": 0,
+        "stdout": "3\n6\n10\n99\n22\n12\n3\n3\n0\n1\n2\n",
+        "stderr": ""
+      },
+      {
+        "program": "fn noisy() { print \"unexpected\"; return 0; }\nlet obj = {\"name\": \" Alice \", \"items\": [10]};\nlet alias = obj;\nalias[\"score\"] = 4;\nprint obj.name.trim().toUpper() + \": \" + obj.score;\nprint obj.name.trim().length;\nprint 5 < len(obj.items) && obj.items[5] > 0;\nprint \"kept\" || noisy();\nprint 2 + 3 == 5 && \"apple\" < \"banana\";\nprint has(obj, \"score\");\nprint delete(alias, \"items\");\nfor (k in obj) { print k; }\nprint keys(obj)[1];\nprint \"a\\tb\\n\\\\\\\"\";\n",
+        "exit_code": 0,
+        "stdout": "ALICE: 4\n5\nfalse\nkept\ntrue\ntrue\ntrue\nname\nscore\nscore\na\tb\n\\\"\n",
+        "stderr": ""
+      }
+    ],
+    "results": [
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 1: expected ';', got '{'\nerror at line 1: expected '}', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "7\n17\n10\n11\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 139,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "error at line 2: expected ';', got '{'\nerror at line 2: expected '}', got '{'\n"
+        },
+        "round7_clean": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "ready\nunreachable\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "ready\nunreachable\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "3\n6\n10\n99\n22\n12\n3\n3\n0\n1\n2\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "3\n6\n10\n99\n22\n12\n3\n3\n0\n1\n2\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 0,
+          "stdout": "3\n6\n10\n99\n11\n12\n3\n3\n0\n1\n2\n",
+          "stderr": ""
+        }
+      },
+      {
+        "round6_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "ALICE: 4\n5\nfalse\nkept\ntrue\ntrue\ntrue\nname\nscore\nscore\na\tb\n\\\"\n",
+          "stderr": ""
+        },
+        "round7_clean": {
+          "matches": true,
+          "exit_code": 0,
+          "stdout": "ALICE: 4\n5\nfalse\nkept\ntrue\ntrue\ntrue\nname\nscore\nscore\na\tb\n\\\"\n",
+          "stderr": ""
+        },
+        "round7_incremental": {
+          "matches": false,
+          "exit_code": 255,
+          "stdout": "ALICE: 4\n",
+          "stderr": "cannot call method 'trim' on non-string\n"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "program": "fn fail() { throw {\"code\": 7}; }\nfn relay() { return fail(); }\nfn add(a, b) { return a + b; }\nfn run(x) {\n    try { print add(x * 2, relay()); }\n    catch(e) { print e.code + x; }\n    return add(x, 1);\n}\nprint run(5);\n",
+      "exit_code": 0,
+      "stdout": "12\n6\n",
+      "stderr": ""
+    },
+    {
+      "program": "let e = \"after\";\ntry { print \"normal\"; } catch(e) { print \"unexpected\"; }\ntry {\n    try { throw 3; } catch(e) { print e; throw e + 4; }\n} catch(e) { print e; }\nprint e;\n",
+      "exit_code": 0,
+      "stdout": "normal\n3\n7\nafter\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn fail() { throw \"fatal\"; }\nprint \"before\";\nfail();\nprint \"after\";\n",
+      "exit_code": 255,
+      "stdout": "before\n",
+      "stderr": "uncaught exception: fatal\n"
+    },
+    {
+      "program": "fn pair(n) { return [fn() { n += 1; return n; }, fn() { return n; }]; }\nfn add(a, b) { return a + b; }\nlet f = pair(3);\nlet inc = f[0];\nlet get = f[1];\nprint add(inc(), get()) == 8;\nlet obj = {\"items\": [10, 20], \"name\": \" Alice \"};\nlet items = obj.items;\npush(items, 30);\nitems[0] = 11;\nprint 0 && items[99];\nprint \"kept\" || items[99];\nlet total = 0;\nfor (let i = 0; i < len(items); i += 1) { if (i == 1) { continue; } total += items[i]; }\nfor (x of items) { total += x; break; }\nfor (i in items) { if (i == 1) { print items[i]; } }\nfor (k in obj) { print k; }\nprint obj.name.trim().toUpper() + \"\\t\" + total;\n",
+      "exit_code": 0,
+      "stdout": "true\n0\nkept\n20\nitems\nname\nALICE\t52\n",
+      "stderr": ""
+    }
+  ]
+}

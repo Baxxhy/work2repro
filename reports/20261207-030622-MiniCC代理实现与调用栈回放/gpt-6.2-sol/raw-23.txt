@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "program": "fn fail() { throw {\"code\": 7}; }\nfn relay() { return 10 + fail(); }\ntry {\n    try {\n        relay();\n        print \"unreachable\";\n    } catch(e) {\n        print \"inner: \" + e.code;\n        throw e.code;\n    }\n} catch(e) {\n    print \"outer: \" + (e * 2);\n}\ntry { print \"normal\"; } catch(e) { print \"unexpected\"; }\nprint \"after\";",
+      "exit_code": 0,
+      "stdout": "inner: 7\nouter: 14\nnormal\nafter\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn fail() { throw \"unhandled\"; }\nfail();\nprint \"unreachable\";",
+      "exit_code": 255,
+      "stdout": "",
+      "stderr": "uncaught exception: unhandled\n"
+    },
+    {
+      "program": "let a = [2, 4];\npush(a, 6);\na[0] = 3;\nlet sum = 0;\nfor (let i = 0; i < len(a); i += 1) {\n    if (i == 1) { continue; }\n    for (x of a) { sum += x; break; }\n    sum += a[i];\n}\nprint sum + 1 == 16;\nfor (i in a) { if (i == 2) { print a[i]; } }\nprint 0 && a[9];\nprint \"ok\" || a[9];\nprint \"a\\tb\\n\\\"q\\\"\";\nprint \"\\\\\";",
+      "exit_code": 0,
+      "stdout": "true\n6\n0\nok\na\tb\n\"q\"\n\\\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn add(a, b) { return a + b; }\nfn counter() {\n    let n = 0;\n    let inc = fn() { n += 1; return n; };\n    let get = fn() { return n; };\n    n = 4;\n    return {\"inc\": inc, \"get\": get};\n}\nlet c = counter();\nlet inc = c.inc;\nlet get = c.get;\nprint get();\nprint add(inc(), inc());\nprint get();\nlet alias = c;\nalias[\"name\"] = \" Alice \";\nprint c.name.trim().toUpper();\nprint c.name.trim().length;\nprint has(c, \"name\") && delete(alias, \"name\");\nprint len(keys(c));\nfor (k in c) { print k; }\nprint \"apple\" < \"banana\";",
+      "exit_code": 0,
+      "stdout": "4\n11\n6\nALICE\n5\ntrue\n2\ninc\nget\ntrue\n",
+      "stderr": ""
+    }
+  ]
+}

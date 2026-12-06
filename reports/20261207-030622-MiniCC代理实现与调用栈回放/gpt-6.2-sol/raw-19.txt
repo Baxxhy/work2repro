@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "program": "fn relay(f) { return f(); }\ntry {\n    try {\n        print 100 + relay(fn() { throw {\"code\": 7}; });\n        print \"unreachable\";\n    } catch (e) {\n        print \"inner: \" + e.code;\n        throw e.code + 1;\n    }\n} catch (e) {\n    print \"outer: \" + e;\n}\nprint relay(fn() { return 3; });\n",
+      "exit_code": 0,
+      "stdout": "inner: 7\nouter: 8\n3\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn leave() {\n    try { return 4; } catch (e) { print \"unexpected function catch\"; }\n}\ntry { print leave(); } catch (e) { print \"unexpected outer catch\"; }\nprint \"before throw\";\nthrow \"escaped\";\n",
+      "exit_code": 255,
+      "stdout": "4\nbefore throw\n",
+      "stderr": "uncaught exception: escaped\n"
+    },
+    {
+      "program": "fn twice(n) { return n * 2; }\nfn add(a, b) { return a + b; }\nlet arr = [10, 20, 30];\nlet sum = 0;\nlet j = 0;\nfor (j = 0; j < 3; j += 1) {\n    if (j + 1 == 2) { continue; }\n    sum += arr[j];\n}\nprint sum;\nprint j;\nlet i = 9;\nwhile (j > 1) {\n    for (i in arr) { print i; break; }\n    j -= 1;\n}\nprint i;\nfor (x of arr) {\n    if (x == 20) { continue; }\n    sum += x;\n}\nprint sum;\nprint add(twice(2), twice(3));\n",
+      "exit_code": 0,
+      "stdout": "40\n3\n0\n0\n9\n80\n10\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn pair(obj) {\n    let n = 0;\n    return [fn() { n += 1; push(obj.items, n); return n; }, fn() { return n; }];\n}\nlet obj = {\"items\": [], \"name\": \" \\tAlice\\n\", \"old\": 0};\nlet fns = pair(obj);\nlet inc = fns[0];\nlet get = fns[1];\nprint inc();\nprint inc();\nprint get();\nlet items = obj.items;\nitems[0] = 9;\nprint obj.items[0];\nobj[\"score\"] = 42;\nprint delete(obj, \"old\");\nfor (k in obj) { print k; }\nprint obj.name.trim().toUpper().slice(0, 3);\nprint \"count: \" + len(items);\nprint \"apple\" < \"banana\";\nprint len(items) > 5 && items[5] > 0;\nprint \"ready\" || items[5];\nprint \"a\\tb\\nc\\\\d\\\"\";\n",
+      "exit_code": 0,
+      "stdout": "1\n2\n2\n9\ntrue\nitems\nname\nscore\nALI\ncount: 2\ntrue\nfalse\nready\na\tb\nc\\d\"\n",
+      "stderr": ""
+    }
+  ]
+}

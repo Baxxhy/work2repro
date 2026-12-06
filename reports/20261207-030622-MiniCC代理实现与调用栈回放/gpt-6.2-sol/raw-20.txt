@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "program": "fn fail(n) { throw n; }\nfn relay() { return 10 + fail(3); }\ntry {\n    try { print relay(); }\n    catch(e) { print \"inner: \" + e; throw {\"code\": e + 1}; }\n} catch(e) {\n    print e.code;\n}\ntry { print \"normal\"; }\ncatch(e) { print \"unexpected\"; }\nprint \"after\";\n",
+      "exit_code": 0,
+      "stdout": "inner: 3\n4\nnormal\nafter\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn done() {\n    try { return 7; }\n    catch(e) { print \"stale return handler\"; }\n}\nprint done();\nwhile (true) {\n    try { break; }\n    catch(e) { print \"stale break handler\"; }\n}\nthrow \"outside\";\n",
+      "exit_code": 255,
+      "stdout": "7\n",
+      "stderr": "uncaught exception: outside\n"
+    },
+    {
+      "program": "fn twice(x) { return x * 2; }\nfn add(a, b) { return a + b; }\nlet a = [10, 20, 30];\nlet i = 99;\nlet sum = 0;\nfor (let i = 0; i + 1 <= len(a); i += 1) {\n    if (i == 1) { continue; }\n    sum += a[i];\n}\nprint i;\nfor (j in a) { sum += j; }\nfor (x of a) { sum += x; break; }\nprint add(twice(sum), twice(2));\nprint 0 && a[99];\nprint \"keep\" || a[99];\n",
+      "exit_code": 0,
+      "stdout": "99\n110\n0\nkeep\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn make() {\n    let obj = {\"name\": \"Alice\"};\n    let update = fn() { obj = {\"name\": \"\\tBob\\n\", \"items\": [2]}; };\n    let read = fn() { return obj; };\n    return [update, read];\n}\nlet pair = make();\nlet update = pair[0];\nlet read = pair[1];\nupdate();\nlet obj = read();\nlet items = obj.items;\nprint push(items, 9);\nitems[0] = 7;\nprint read().items[0];\nprint obj.name.trim().toUpper() + \": \" + (\"apple\" < \"banana\");\nobj[\"score\"] = 8;\nprint delete(obj, \"items\");\nfor (k in obj) { print k; }\n",
+      "exit_code": 0,
+      "stdout": "2\n7\nBOB: true\ntrue\nname\nscore\n",
+      "stderr": ""
+    }
+  ]
+}

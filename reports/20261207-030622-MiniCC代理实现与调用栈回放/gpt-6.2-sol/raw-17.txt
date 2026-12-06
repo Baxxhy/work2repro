@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "program": "fn twice(x) { return x * 2; }\nfn add(a, b) { return a + b; }\nfn noisy() { print \"unexpected\"; return true; }\nlet a = [10, 20, 30];\nlet total = 0;\nlet n = 99;\nfor (let n = 0; n < len(a); n += 1) {\n    if (n == 1) { continue; }\n    total += a[n];\n}\nlet i = 0;\nwhile (i < 2) {\n    i += 1;\n    for (v of a) { total += v; break; }\n}\nfor (k in a) { total += k; }\nfor (i = 0; i < 2; i += 1) { total += i; }\ntotal *= 2;\ntotal -= 8;\ntotal /= 3;\ntotal %= 7;\nprint add(twice(3), twice(2)) + total == 15;\nprint n;\nprint i;\nprint i > len(a) && a[99] > 0;\nprint \"left\" || noisy();\nprint \"a\\nb\\t\\\\\\\"\";",
+      "exit_code": 0,
+      "stdout": "true\n99\n2\nfalse\nleft\na\nb\t\\\"\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn make(n) {\n    let a = [];\n    let m = {\"items\": a, \"seed\": n};\n    m.inc = fn(d) { n += d; push(a, n); return n; };\n    m.get = fn() { return n; };\n    n += 1;\n    return m;\n}\nfn apply(f, x) { return f(x); }\nlet obj = make(4);\nlet get = obj.get;\nprint get();\nprint apply(obj.inc, 2);\nprint get();\nlet alias = obj;\nlet items = alias.items;\nprint items[0];\nitems[0] = 9;\nprint push(items, 10);\nprint obj.items[0];\nalias[8] = true;\nprint has(obj, \"8\");\nprint delete(alias, \"seed\");\nprint delete(obj, \"seed\");\nlet order = \"\";\nfor (k in obj) { order += k + \",\"; }\nprint order;\nprint len(keys(obj));\nprint {} || \"empty\";",
+      "exit_code": 0,
+      "stdout": "5\n7\n7\n7\n2\n9\ntrue\ntrue\nfalse\nitems,inc,get,8,\n4\nempty\n",
+      "stderr": ""
+    },
+    {
+      "program": "let obj = {\"name\": \"  Alice,BOB  \"};\nlet s = obj.name.trim();\nlet parts = s.toLower().split(\",\");\nprint parts[0] + \":\" + parts[1];\nprint s.length;\nprint \"\".length;\nprint s.slice(0, 5).toUpper();\nprint s.indexOf(\"BOB\");\nprint s.indexOf(\"Eve\");\nprint s.replace(\"B\", \"b\");\nprint s.startsWith(\"Alice\") && s.endsWith(\"BOB\");\nprint \"xy\".split(\"\")[1];\nprint \"count: \" + 5 + \", \" + true;\nprint 42 + \" items\";\nprint \"apple\" < \"banana\" && \"z\" > \"a\" && \"abc\" <= \"abd\" && \"abc\" >= \"abc\";",
+      "exit_code": 0,
+      "stdout": "alice:bob\n9\n0\nALICE\n6\n-1\nAlice,bOB\ntrue\ny\ncount: 5, true\n42 items\ntrue\n",
+      "stderr": ""
+    },
+    {
+      "program": "fn fail(x) { throw x; }\nfn relay(f, x) { return f(99, fail(x)); }\nfn finished() {\n    try { return 5; } catch(e) { print \"unexpected\"; }\n}\nlet add = fn(a, b) { return a + b; };\ntry {\n    try {\n        print relay(add, {\"code\": 7});\n        print \"unreachable\";\n    } catch(e) {\n        print e.code;\n        throw [e.code, 8];\n    }\n} catch(e) {\n    print e[1];\n}\ntry { print add(2, 3); } catch(e) { print \"unexpected\"; }\nprint finished();\nthrow \"done\";",
+      "exit_code": 255,
+      "stdout": "7\n8\n5\n5\n",
+      "stderr": "uncaught exception: done\n"
+    }
+  ]
+}
