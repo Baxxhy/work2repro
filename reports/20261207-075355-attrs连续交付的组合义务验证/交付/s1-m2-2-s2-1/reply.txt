@@ -1,0 +1,12 @@
+[
+  {
+    "function": "_transform_attrs",
+    "old": "    if field_transformer is not None:\n        attrs = tuple(field_transformer(cls, attrs))",
+    "new": "    if field_transformer is not None:\n        for a in attrs:\n            if not a.alias:\n                _OBJ_SETATTR.__get__(a)(\n                    \"alias\", _default_init_alias_for(a.name)\n                )\n        attrs = tuple(field_transformer(cls, attrs))"
+  },
+  {
+    "function": "_transform_attrs",
+    "old": "    # Resolve default field alias after executing field_transformer.\n    # This allows field_transformer to differentiate between explicit vs\n    # default aliases and supply their own defaults.\n    for a in attrs:",
+    "new": "    # Resolve any remaining default aliases, including for attributes\n    # returned by the field transformer without an alias.\n    for a in attrs:"
+  }
+]
