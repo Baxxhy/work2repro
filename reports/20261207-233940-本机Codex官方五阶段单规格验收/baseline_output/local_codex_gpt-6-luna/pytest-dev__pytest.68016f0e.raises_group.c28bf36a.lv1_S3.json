@@ -1,0 +1,24 @@
+{
+  "instance_id": "pytest-dev__pytest.68016f0e.raises_group.c28bf36a.lv1",
+  "baseline": "local_codex",
+  "model": "gpt-6-luna",
+  "tool_version": "codex-cli 0.167.2",
+  "raw_output": "{\n  \"certificates\": {\n    \"S3\": {\n      \"description\": \"Checks unescaping before every specified character and preservation of nonmatching backslashes and ordinary text.\",\n      \"code\": \"from _pytest.raises import unescape\\n\\ntarget = unescape\\n\\n_CHARS = \\\"{}()+-.*?^$[]\\\\\\\\\\\\t\\\\n\\\\r\\\\v\\\\f \\\"\\n\\n\\ndef build_cases():\\n    for ch in _CHARS:\\n        yield {\\\"args\\\": (\\\"left\\\\\\\\\\\" + ch + \\\"right\\\",), \\\"kwargs\\\": {}}\\n    for ch in \\\"abc/=\\\" :\\n        yield {\\\"args\\\": (\\\"left\\\\\\\\\\\" + ch + \\\"right\\\",), \\\"kwargs\\\": {}}\\n    yield {\\\"args\\\": (\\\"plain text\\\",), \\\"kwargs\\\": {}}\\n    yield {\\\"args\\\": (\\\"\\\\\\\\\\\\\\\\{}\\\",), \\\"kwargs\\\": {}}\\n    yield {\\\"args\\\": (\\\"\\\\\\\\\\\\\\\\\\\\\\\\\\\",), \\\"kwargs\\\": {}}\\n\\n\\ndef check_case(case):\\n    value = case[\\\"args\\\"][0] if case[\\\"args\\\"] else case[\\\"kwargs\\\"][\\\"s\\\"]\\n    try:\\n        result = target(*case[\\\"args\\\"], **case[\\\"kwargs\\\"])\\n    except Exception as exc:\\n        raise AssertionError(\\\"unescape must process string input without raising\\\") from exc\\n    allowed = set(_CHARS)\\n    expected = []\\n    i = 0\\n    while i < len(value):\\n        if value[i] == \\\"\\\\\\\\\\\" and i + 1 < len(value) and value[i + 1] in allowed:\\n            expected.append(value[i + 1])\\n            i += 2\\n        else:\\n            expected.append(value[i])\\n            i += 1\\n    assert result == \\\"\\\".join(expected)\\n\"\n    }\n  }\n}",
+  "certificates": {
+    "S3": {
+      "description": "Checks unescaping before every specified character and preservation of nonmatching backslashes and ordinary text.",
+      "code": "from _pytest.raises import unescape\n\ntarget = unescape\n\n_CHARS = \"{}()+-.*?^$[]\\\\\\t\\n\\r\\v\\f \"\n\n\ndef build_cases():\n    for ch in _CHARS:\n        yield {\"args\": (\"left\\\\\" + ch + \"right\",), \"kwargs\": {}}\n    for ch in \"abc/=\" :\n        yield {\"args\": (\"left\\\\\" + ch + \"right\",), \"kwargs\": {}}\n    yield {\"args\": (\"plain text\",), \"kwargs\": {}}\n    yield {\"args\": (\"\\\\\\\\{}\",), \"kwargs\": {}}\n    yield {\"args\": (\"\\\\\\\\\\\\\",), \"kwargs\": {}}\n\n\ndef check_case(case):\n    value = case[\"args\"][0] if case[\"args\"] else case[\"kwargs\"][\"s\"]\n    try:\n        result = target(*case[\"args\"], **case[\"kwargs\"])\n    except Exception as exc:\n        raise AssertionError(\"unescape must process string input without raising\") from exc\n    allowed = set(_CHARS)\n    expected = []\n    i = 0\n    while i < len(value):\n        if value[i] == \"\\\\\" and i + 1 < len(value) and value[i + 1] in allowed:\n            expected.append(value[i + 1])\n            i += 2\n        else:\n            expected.append(value[i])\n            i += 1\n    assert result == \"\".join(expected)\n"
+    }
+  },
+  "cost": {
+    "input_tokens": 255443,
+    "cached_input_tokens": 236416,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1747,
+    "reasoning_output_tokens": 0
+  },
+  "wall_time_seconds": 67.26529416814446,
+  "llm_errors": [],
+  "completed_normally": true,
+  "attempts": []
+}
