@@ -1,0 +1,128 @@
+Generate a frozen Python certificate for one natural-language specification.
+The specification determines correctness. Assert all and only its requirements.
+This is an interface-only evaluation. Only use the material in this message.
+Do not call tools, inspect files or packages, browse, or execute the implementation.
+Return exactly one JSON certificate under the supplied schema. The code defines
+build_cases(), check_case(case), and the module-level target bound to the implementation
+callable. Generate diverse cases for the specified behavior. Keep check_case independent
+of build_cases, handle target exceptions according to the specification, and support unseen
+contract-valid cases. Do not use Hypothesis, fuzzing, JSONL, or expected values inside cases.
+For descriptors such as properties, use their callable accessor as appropriate.
+
+Harness guide:
+# Factory-Oracle Harness Guide
+
+This harness separates input construction from the frozen specification oracle.
+Your certificate is a Python module with exactly two public callables:
+
+```python
+def build_cases():
+    """Yield baseline-generated cases used to measure edge coverage."""
+    yield {"args": (...,), "kwargs": {...}}
+
+
+def check_case(case):
+    """Assert the requested spec for one case."""
+    ...
+```
+
+The evaluator freezes this module after generation. It calls `build_cases()`
+and runs `check_case(case)` on the provided implementation to measure edge
+coverage. The same frozen certificate may also be used to test other
+implementations and may receive additional cases that satisfy the case
+contract.
+
+## Hard constraints
+
+- Do not edit source files under `/testbed`.
+- `build_cases()` must return fresh Python cases and must not contain assertions.
+- Every case must be exactly a dict with `args` and `kwargs`. `args` is a tuple
+  or list, and `kwargs` is a dict with string keys. Invoke the target as
+  `target(*case["args"], **case["kwargs"])`.
+- Expose the callable your cases invoke as a module-level global named
+  `target`, bound directly to an imported function or method rather than a
+  certificate-defined wrapper. You choose which callable that is. If `target`
+  is an instance method taken from a class, include the receiver instance as
+  the first positional argument; a method taken from an instance is already
+  bound and does not need that extra argument.
+- `target` is the callable you declared, unmodified. Evaluation does not
+  substitute, wrap, or instrument it, so anything true of it in your own
+  environment is true during evaluation.
+- Declaring `target` constrains only what a case *is* — how you observe is your
+  choice: `check_case` may additionally import internals, wrap them with
+  `unittest.mock.patch(..., wraps=...)`, or inspect side effects to judge the
+  specification.
+- `check_case(case)` must work for every case satisfying the supplied case
+  contract, not only the cases returned by your own `build_cases()`.
+- A violation can manifest in many ways, for example through a return value, an
+  exception, a side effect, and so on. Determine from the specification itself
+  which aspects of the target's observable behavior it constrains. Judge the
+  actual behavior against the specification for the case; do not assume the
+  target always returns normally.
+- Handle target exception behavior according to the specification. If an
+  exception makes the target violate the specification for the case, express
+  that violation as an assertion failure. Keep the `try` block narrowly scoped
+  to target invocation so certificate-oracle bugs are not hidden.
+- Cases describe stimulus only. Do not store expected outcomes in case keys such
+  as `expected`, `expected_result`, `should_raise`, or `expected_calls`.
+- Keep all expected-behaviour logic inside `check_case`.
+- Do not compare against a copied reference implementation.
+- Do not inspect source text, bytecode, mutation patches, or evaluation state.
+- Do not use Hypothesis or time-bounded generation in the final certificate.
+- You may use monkeypatching when it helps exercise additional edges.
+- Factories may construct real Python objects, dynamic classes, temporary
+  resources, callbacks, or multi-step scenario objects when required by the
+  contract.
+- For setup/teardown, implement `build_cases()` as a generator with
+  `try/finally`. The harness closes the generator after execution, including
+  when `check_case` fails.
+
+## Example
+
+```python
+from package.module import function_under_test
+
+
+target = function_under_test
+
+
+def build_cases():
+    yield {"args": (0,), "kwargs": {}}
+    yield {"args": (1,), "kwargs": {}}
+
+
+def check_case(case):
+    result = target(*case["args"], **case["kwargs"])
+    assert result >= 0
+```
+
+
+Specification S26 (behavioral):
+Authentication is handled automatically based on the credentials provided in host_creds (username/password, token, client certificates, AWS SigV4, etc.).
+
+Case contract:
+Every case is a dict with exactly two keys:
+
+- `args`: a tuple or list of positional arguments for the target callable.
+- `kwargs`: a dict mapping string keys to keyword argument values for the target
+  callable.
+
+`check_case(case)` must invoke the target using
+`target(*case["args"], **case["kwargs"])`. The evaluator may provide unseen
+cases using the same representation. Argument values are constrained only by
+the natural-language specification and the target's public calling interface.
+The target must be the actual implementation callable, not a wrapper invented
+by the witness or certificate. If an instance method is taken from its class,
+`args` includes the receiver instance first; a method already taken from an
+instance is bound and does not need that extra argument.
+Cases may exercise normal, boundary, or error-handling behavior when that
+behavior is covered by the specification or public interface. Whether an
+exception or any other observed behavior is a violation depends on what the
+specification requires for that case.
+Cases contain stimulus only and must not contain expected outcomes, expected
+exceptions, failure flags, or mutant-specific information.
+
+Target declarations:
+mlflow.utils.rest_utils :: def http_request(host_creds, endpoint, method, max_retries=None, backoff_factor=None, backoff_jitter=None, extra_headers=None, retry_codes=_TRANSIENT_FAILURE_RESPONSE_CODES, timeout=None, raise_on_status=True, respect_retry_after_header=None, retry_timeout_seconds=None, **kwargs)
+
+Replay environment: Use APIs compatible with the benchmark checkout and its preinstalled dependencies.. Use only compatible imports and APIs.
