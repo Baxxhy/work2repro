@@ -1,0 +1,10 @@
+{
+  "instance_id": "pandas-dev__pandas.82fa2715.test_struct_accessor.3b465152.lv1",
+  "model": "gpt-6-luna",
+  "certificates": {
+    "S8": {
+      "description": "Checks expression-based struct field selection and expression-string naming, including the documented Arrow string dtype for the project field.",
+      "code": "import pyarrow as pa\nimport pyarrow.compute as pc\nimport pandas as pd\n\n_series = pd.Series(\n    [{\"project\": \"pandas\", \"version\": 1}, {\"project\": \"numpy\", \"version\": 2}],\n    dtype=pd.ArrowDtype(pa.struct([(\"project\", pa.string()), (\"version\", pa.int64())])),\n)\ntarget = type(_series.struct).field\n\n\ndef build_cases():\n    for expression in (pc.field(\"project\"), pc.field(\"version\")):\n        yield {\"args\": (_series.struct, expression), \"kwargs\": {}}\n\n\ndef check_case(case):\n    expression = case[\"args\"][1] if len(case[\"args\"]) > 1 else case[\"kwargs\"].get(\"name_or_index\")\n    try:\n        result = target(*case[\"args\"], **case[\"kwargs\"])\n    except Exception as err:\n        raise AssertionError(\"struct.field must return a Series for a valid field expression\") from err\n    assert isinstance(expression, pc.Expression)\n    assert isinstance(result, pd.Series)\n    assert result.name == str(expression)\n    if str(expression) == str(pc.field(\"project\")):\n        assert result.dtype == pd.ArrowDtype(pa.string())\n"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "instance_id": "mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1",
+  "model": "gpt-6-luna",
+  "certificates": {
+    "S11": {
+      "description": "Checks that ThemeConfig HTML rendering delegates row generation to _html_table and applies the shared container and left-aligned cell styling for default and configured themes.",
+      "code": "from unittest.mock import patch\nfrom seaborn._core.plot import ThemeConfig\n\n\ntarget = ThemeConfig._repr_html_\n\n\ndef build_cases():\n    yield {\"args\": (ThemeConfig(),), \"kwargs\": {}}\n    configured = ThemeConfig()\n    configured.update({\"axes.facecolor\": \"lavender\", \"font.size\": 13})\n    yield {\"args\": (configured,), \"kwargs\": {}}\n\n\ndef check_case(case):\n    receiver = case[\"args\"][0] if case[\"args\"] else None\n    original = ThemeConfig._html_table\n    with patch.object(ThemeConfig, \"_html_table\", autospec=True, wraps=original) as helper:\n        try:\n            result = target(*case[\"args\"], **case[\"kwargs\"])\n        except Exception as exc:\n            raise AssertionError(\"HTML rendering must complete\") from exc\n        assert isinstance(result, str)\n        assert helper.call_count == 1\n        assert helper.call_args.args[0] is receiver\n        assert helper.call_args.args[1] is receiver\n        assert \"<div style='height: 300px'>\" in result\n        assert \"<div style='border-style: inset; border-width: 2px'>\" in result\n        assert \"<table>\" in result and \"</table>\" in result\n        assert \"style='text-align:left'\" in result\n        assert result.count(\"<tr><td>\") == len(receiver)\n        for key, value in receiver.items():\n            assert f\"<tr><td>{key}:</td><td style='text-align:left'>{value!r}</td></tr>\" in result"
+    }
+  }
+}

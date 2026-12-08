@@ -1,0 +1,10 @@
+{
+  "instance_id": "python__mypy.8e2ce962.testconstraints.db380fe7.lv1",
+  "model": "gpt-6-luna",
+  "certificates": {
+    "S1": {
+      "description": "Checks Constraint equality against tuple equality of type_var, op, and target, covering matching attributes, each differing attribute, and non-Constraint inputs.",
+      "code": "from mypy.constraints import Constraint, SUBTYPE_OF, SUPERTYPE_OF\nfrom mypy.types import TypeVarId, TypeVarType, AnyType, TypeOfAny, NoneType\n\ntarget = Constraint.__eq__\n\ndef _tv(i):\n    return TypeVarType(\"T\", \"m.T\", TypeVarId(i), [], AnyType(TypeOfAny.special_form), AnyType(TypeOfAny.special_form))\n\ndef build_cases():\n    a = _tv(1); b = _tv(2)\n    x = Constraint(a, SUBTYPE_OF, NoneType())\n    yield {\"args\": (x, Constraint(_tv(1), SUBTYPE_OF, NoneType())), \"kwargs\": {}}\n    yield {\"args\": (x, Constraint(b, SUBTYPE_OF, NoneType())), \"kwargs\": {}}\n    yield {\"args\": (x, Constraint(a, SUPERTYPE_OF, NoneType())), \"kwargs\": {}}\n    yield {\"args\": (x, Constraint(a, SUBTYPE_OF, AnyType(TypeOfAny.special_form))), \"kwargs\": {}}\n    yield {\"args\": (x, object()), \"kwargs\": {}}\n\ndef check_case(case):\n    args = case[\"args\"]\n    try:\n        result = target(*args, **case[\"kwargs\"])\n    except Exception as exc:\n        raise AssertionError(\"Constraint equality must return a bool\") from exc\n    assert type(result) is bool\n    other = args[1]\n    expected = (isinstance(other, Constraint) and\n                (args[0].type_var, args[0].op, args[0].target) ==\n                (other.type_var, other.op, other.target))\n    assert result is expected\n"
+    }
+  }
+}

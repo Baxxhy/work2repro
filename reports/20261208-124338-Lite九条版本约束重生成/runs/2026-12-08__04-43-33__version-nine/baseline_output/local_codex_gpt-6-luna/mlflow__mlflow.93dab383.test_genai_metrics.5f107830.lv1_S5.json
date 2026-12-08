@@ -1,0 +1,10 @@
+{
+  "instance_id": "mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1",
+  "model": "gpt-6-luna",
+  "certificates": {
+    "S5": {
+      "description": "Checks the score and justification extractor on mixed-case JSON and regex-style inputs; the oracle verifies that extraction succeeds after the required case-insensitive keyword normalization.",
+      "code": "from mlflow.metrics.genai.genai_metric import _extract_score_and_justification\n\ntarget = _extract_score_and_justification\n\ndef build_cases():\n    yield {\"args\": ('{\\\"ScOrE\\\": 2, \\\"JuStIfIcAtIoN\\\": \\\"Fine\\\"}',), \"kwargs\": {}}\n    yield {\"args\": (\"SCORE: 3 JUSTIFICATION: Good\",), \"kwargs\": {}}\n\ndef check_case(case):\n    try:\n        result = target(*case[\"args\"], **case[\"kwargs\"])\n    except Exception as exc:\n        raise AssertionError(\"target failed during required keyword normalization\") from exc\n    assert isinstance(result, tuple) and len(result) == 2\n    assert result[0] is not None and isinstance(result[1], str)\n"
+    }
+  }
+}

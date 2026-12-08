@@ -1,0 +1,10 @@
+{
+  "instance_id": "pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1",
+  "model": "gpt-6-luna",
+  "certificates": {
+    "S48": {
+      "description": "Checks raw configuration retrieval for missing projects, valid TOML metadata/settings, and environment-only configuration.",
+      "code": "from hatch.project.core import Project\nfrom hatch.utils.fs import Path\nfrom pathlib import Path as _StdPath\nfrom tempfile import TemporaryDirectory\n\ntarget = Project.raw_config.fget\n\n\ndef build_cases():\n    with TemporaryDirectory(prefix=\"s48-\") as td:\n        base = _StdPath(td)\n        missing = base / \"missing-name\"\n        missing.mkdir()\n        yield {\"args\": (Project(Path(str(missing)), locate=False),), \"kwargs\": {}}\n\n        valid = base / \"configured\"\n        valid.mkdir()\n        (valid / \"pyproject.toml\").write_text('[project]\\nname = \"configured\"\\nversion = \"1\"\\n[tool.example]\\nflag = true\\n', encoding=\"utf-8\")\n        yield {\"args\": (Project(Path(str(valid))),), \"kwargs\": {}}\n\n        envonly = base / \"env-only\"\n        envonly.mkdir()\n        (envonly / \"pyproject.toml\").write_text('[tool.hatch.envs.default]\\n', encoding=\"utf-8\")\n        yield {\"args\": (Project(Path(str(envonly))),), \"kwargs\": {}}\n\n\ndef check_case(case):\n    try:\n        result = target(*case[\"args\"], **case[\"kwargs\"])\n    except Exception as exc:\n        raise AssertionError(\"raw configuration retrieval must return a dictionary\") from exc\n    assert isinstance(result, dict)\n    # Only apply the fallback assertion when the public target receiver exposes\n    # its resolved location/root state; the fallback's required shape is exact.\n    project = case[\"args\"][0] if case[\"args\"] else None\n    if isinstance(project, Project) and (project.root is None or project._project_file_path is None):\n        assert result == {\"project\": {\"name\": project.location.name}}\n"
+    }
+  }
+}

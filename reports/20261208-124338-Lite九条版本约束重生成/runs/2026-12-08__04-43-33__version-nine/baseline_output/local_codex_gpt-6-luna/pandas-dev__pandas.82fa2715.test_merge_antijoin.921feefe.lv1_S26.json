@@ -1,0 +1,10 @@
+{
+  "instance_id": "pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1",
+  "model": "gpt-6-luna",
+  "certificates": {
+    "S26": {
+      "description": "Checks BlockManager output and requested axes for row and column concatenation cases.",
+      "code": "import numpy as np\nimport pandas as pd\nfrom pandas.core.internals.concat import concatenate_managers\nfrom pandas.core.internals.managers import BlockManager\n\ntarget = concatenate_managers\n\ndef build_cases():\n    def mgr(data):\n        return pd.DataFrame(data)._mgr\n    a = mgr([[1., 2.], [3., 4.]])\n    b = mgr([[5., 6.], [7., 8.]])\n    yield {\"args\": ([(a, {}), (b, {})], [a.axes[0], a.axes[1].append(b.axes[1])], 0, False), \"kwargs\": {}}\n    c = mgr([[1, 2], [3, 4]])\n    d = mgr([[5, 6], [7, 8]])\n    yield {\"args\": ([(c, {}), (d, {})], [c.axes[0].append(d.axes[0]), c.axes[1]], 1, False), \"kwargs\": {}}\n\ndef check_case(case):\n    try:\n        result = target(*case[\"args\"], **case[\"kwargs\"])\n    except Exception as exc:\n        raise AssertionError(\"concatenation must produce a BlockManager\") from exc\n    assert isinstance(result, BlockManager)\n    args = case[\"args\"]\n    axes = args[1] if len(args) > 1 else case[\"kwargs\"][\"axes\"]\n    assert len(result.axes) == len(axes)\n    assert all(actual.equals(expected) for actual, expected in zip(result.axes, axes))\n"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "instance_id": "astropy__astropy.b0db0daa.test_comparison.445d81a3.lv1",
+  "model": "gpt-6-luna",
+  "certificates": {
+    "S3": {
+      "description": "Checks strict Cosmology class, parameter values, and name equality across identical, metadata-only, renamed, parameter-changed, and cross-class cases.",
+      "code": "from astropy.cosmology import FlatLambdaCDM, LambdaCDM, Cosmology\n\ntarget = Cosmology.__eq__\n\ndef build_cases():\n    base = FlatLambdaCDM(H0=70, Om0=0.3, name='x')\n    yield {'args': (base, base), 'kwargs': {}}\n    yield {'args': (base, FlatLambdaCDM(H0=70, Om0=0.3, name='x', meta={'a': 1})), 'kwargs': {}}\n    yield {'args': (base, FlatLambdaCDM(H0=70, Om0=0.3, name='y')), 'kwargs': {}}\n    yield {'args': (base, FlatLambdaCDM(H0=71, Om0=0.3, name='x')), 'kwargs': {}}\n    yield {'args': (base, LambdaCDM(H0=70, Om0=0.3, Ode0=0.7, name='x')), 'kwargs': {}}\n\ndef check_case(case):\n    left, right = case['args'][0], case['args'][1]\n    try:\n        result = target(*case['args'], **case['kwargs'])\n    except Exception as exc:\n        raise AssertionError('equality must produce a boolean') from exc\n    assert isinstance(result, bool)\n    expected = (left.__class__ is right.__class__ and left.name == right.name\n                and left._parameters_all == right._parameters_all\n                and all((getattr(left, k) == getattr(right, k)).all() if hasattr(getattr(left, k) == getattr(right, k), 'all') else getattr(left, k) == getattr(right, k) for k in left._parameters_all))\n    assert result is expected"
+    }
+  }
+}

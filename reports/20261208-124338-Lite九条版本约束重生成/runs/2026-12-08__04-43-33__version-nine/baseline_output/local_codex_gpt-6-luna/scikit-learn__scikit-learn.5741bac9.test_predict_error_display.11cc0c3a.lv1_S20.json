@@ -1,0 +1,10 @@
+{
+  "instance_id": "scikit-learn__scikit-learn.5741bac9.test_predict_error_display.11cc0c3a.lv1",
+  "model": "gpt-6-luna",
+  "certificates": {
+    "S20": {
+      "description": "Checks that PartialDependenceDisplay.plot completes and returns its receiver for default and customized plotting arguments.",
+      "code": "from sklearn.inspection._plot.partial_dependence import PartialDependenceDisplay\n\ntarget = PartialDependenceDisplay.plot\n\ndef _display():\n    return PartialDependenceDisplay(\n        [], features=[], feature_names=[], target_idx=0, deciles={}\n    )\n\ndef build_cases():\n    yield {\"args\": (_display(),), \"kwargs\": {}}\n    yield {\"args\": (_display(),), \"kwargs\": {\"n_cols\": 1, \"centered\": True}}\n\ndef check_case(case):\n    receiver = case[\"args\"][0] if case[\"args\"] else case[\"kwargs\"].get(\"self\")\n    try:\n        result = target(*case[\"args\"], **case[\"kwargs\"])\n    except Exception as exc:\n        raise AssertionError(\"plot must return self without raising\") from exc\n    assert result is receiver, \"plot must return the receiver itself\"\n"
+    }
+  }
+}
