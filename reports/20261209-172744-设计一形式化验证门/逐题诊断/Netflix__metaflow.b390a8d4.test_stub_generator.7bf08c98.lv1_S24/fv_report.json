@@ -1,0 +1,30 @@
+{
+  "z3_encodable_rules": 0,
+  "z3_checked_asserts": 0,
+  "z3_sat_counterexamples": [],
+  "counterfactual_flags": [
+    {
+      "line": 64,
+      "evidence_span": "Processes static methods, class methods, and regular methods with appropriate decorators / Support decorator analysis and signature extraction",
+      "flag": true,
+      "kind": "exact",
+      "counterexample": "A required decorator can be present with equivalent formatting or as part of a multiline decorator expression, so this exact stripped-line equality can fail despite the decorator being applied."
+    }
+  ],
+  "modified_flag": false,
+  "fallback_reason": [
+    "rejected_nonlocal_or_unsupported_edit"
+  ],
+  "diff": "",
+  "extracted_assertion_lines": [
+    47,
+    61,
+    64
+  ],
+  "z3_unmapped_lines": [
+    47,
+    61,
+    64
+  ],
+  "proposed_diff": "--- before.py\n+++ proposed.py\n@@ -61,4 +61,4 @@\n         assert def_index is not None\n         if required_decorator is not None:\n             previous_def = max((i for i in range(def_index) if lines[i].lstrip().startswith(\"def \")), default=-1)\n-            assert any(line.strip() == required_decorator for line in lines[previous_def + 1:def_index])\n+            assert any(required_decorator in line for line in lines[previous_def + 1:def_index])\n"
+}

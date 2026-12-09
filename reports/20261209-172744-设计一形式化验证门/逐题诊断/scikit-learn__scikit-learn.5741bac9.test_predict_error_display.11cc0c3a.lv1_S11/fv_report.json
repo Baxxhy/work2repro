@@ -1,0 +1,53 @@
+{
+  "z3_encodable_rules": 0,
+  "z3_checked_asserts": 0,
+  "z3_sat_counterexamples": [],
+  "counterfactual_flags": [
+    {
+      "line": 23,
+      "evidence_span": "labels \"Predicted values\"",
+      "flag": true,
+      "kind": "exact",
+      "counterexample": "The evidence says the ylabel is \"Predicted values\", but the assertion requires \"Actual values\"."
+    },
+    {
+      "line": 31,
+      "evidence_span": "draw a horizontal reference line at y=0 spanning the range of y_pred",
+      "flag": true,
+      "kind": "exact",
+      "counterexample": "A horizontal reference line at y=0 has y-data [0, 0], but the assertion requires y-data [mn, mx], so it fails when mn != mx."
+    }
+  ],
+  "modified_flag": false,
+  "fallback_reason": [
+    "rejected_nonlocal_or_unsupported_edit"
+  ],
+  "diff": "",
+  "extracted_assertion_lines": [
+    21,
+    23,
+    24,
+    25,
+    31,
+    33,
+    34,
+    36,
+    40,
+    44,
+    45
+  ],
+  "z3_unmapped_lines": [
+    21,
+    23,
+    24,
+    25,
+    31,
+    33,
+    34,
+    36,
+    40,
+    44,
+    45
+  ],
+  "proposed_diff": "--- before.py\n+++ proposed.py\n@@ -20,7 +20,7 @@\n     ax = obj.ax_\n     assert ax.get_xlabel() == 'Predicted values'\n     if kind == 'actual_vs_predicted':\n-        assert ax.get_ylabel() == 'Actual values'\n+        assert ax.get_ylabel() == 'Predicted values'\n         assert ax.get_aspect() == 'equal'\n         assert ax.get_adjustable() == 'datalim'\n         expected_x = np.asarray(obj.y_pred)\n@@ -37,7 +37,7 @@\n         expected_x = np.asarray(obj.y_pred)\n         expected_y = np.asarray(obj.y_true) - expected_x\n         mn, mx = np.min(expected_x), np.max(expected_x)\n-        assert any(np.allclose(np.asarray(line.get_xdata()), [mn, mx]) and np.allclose(np.asarray(line.get_ydata()), [0, 0]) for line in ax.lines)\n+        assert any(np.allclose(np.asarray(line.get_ydata()), [0, 0]) for line in ax.lines)\n     else:\n         return\n     offsets = np.asarray(ax.collections[-1].get_offsets())\n"
+}
