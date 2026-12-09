@@ -1,0 +1,121 @@
+{
+  "baseline": {
+    "mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S11": {
+      "scorable": true,
+      "detected": true,
+      "fp": false,
+      "cross": false,
+      "sound": true
+    },
+    "pandas-dev__pandas.82fa2715.test_struct_accessor.3b465152.lv1_S5": {
+      "scorable": true,
+      "detected": false,
+      "fp": false,
+      "cross": false,
+      "sound": false
+    }
+  },
+  "trial": {
+    "mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S11": {
+      "scorable": true,
+      "detected": true,
+      "fp": false,
+      "cross": false,
+      "sound": true
+    },
+    "pandas-dev__pandas.82fa2715.test_struct_accessor.3b465152.lv1_S5": {
+      "scorable": true,
+      "detected": false,
+      "fp": false,
+      "cross": false,
+      "sound": false
+    }
+  },
+  "decisions": {
+    "mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S11": {
+      "status": "abstain",
+      "reason": "The requirement specifies consistent styling within the display, but does not explicitly require a convention to remain shared across calls to _repr_html_. It also does not establish an exhaustive finite family of conventions.",
+      "attached": false
+    },
+    "pandas-dev__pandas.82fa2715.test_struct_accessor.3b465152.lv1_S5": {
+      "status": "abstain",
+      "reason": "The requirement specifies index sharing within the result, not a convention that remains shared across separate calls.",
+      "attached": false
+    }
+  },
+  "controls": [
+    {
+      "policies": [
+        0,
+        0
+      ],
+      "kind": "passed",
+      "seen": 2,
+      "error": null
+    },
+    {
+      "policies": [
+        1,
+        1
+      ],
+      "kind": "passed",
+      "seen": 2,
+      "error": null
+    },
+    {
+      "policies": [
+        0,
+        1
+      ],
+      "kind": "assertion",
+      "seen": 2,
+      "error": "assertion_failed: no shared convention explains both calls"
+    },
+    {
+      "policies": [
+        1,
+        0
+      ],
+      "kind": "assertion",
+      "seen": 2,
+      "error": "assertion_failed: no shared convention explains both calls"
+    }
+  ],
+  "positive": {
+    "status": "eligible",
+    "table": {
+      "scope_evidence": "On one parser instance, all calls share one date convention",
+      "family_evidence": "either DD/MM or MM/DD",
+      "inputs": [
+        "01/02",
+        "03/04"
+      ],
+      "rows": [
+        [
+          "2024-02-01",
+          "2024-04-03"
+        ],
+        [
+          "2024-01-02",
+          "2024-03-04"
+        ]
+      ]
+    },
+    "mixed_witness": [
+      "2024-02-01",
+      "2024-03-04"
+    ]
+  },
+  "negative": {
+    "input": {
+      "requirement": "For each call independently the parser may choose DD/MM or MM/DD. parse(s) accepts an ambiguous date in 2024 and returns an ISO YYYY-MM-DD string.",
+      "target_signatures": [
+        "def parse(s: str) -> str:"
+      ]
+    },
+    "decision": {
+      "status": "abstain",
+      "reason": "The requirement says the parser may choose DD/MM or MM/DD independently for each call, so it does not require one convention to remain shared across calls."
+    }
+  }
+}
