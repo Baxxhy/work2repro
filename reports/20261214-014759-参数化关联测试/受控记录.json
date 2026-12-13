@@ -1,0 +1,184 @@
+{
+  "pair": {
+    "status": "solved",
+    "sensitive": true,
+    "certain": {
+      "inputs": [
+        {
+          "x": 5
+        }
+      ],
+      "expression": "p0_y",
+      "python": "observations[0]['y']"
+    },
+    "distance": 1,
+    "relation": {
+      "inputs": [
+        {
+          "x": 3
+        },
+        {
+          "x": 4
+        }
+      ],
+      "expression": "(or (and p0_y p1_y) (and (not p0_y) (not p1_y)))",
+      "python": "((observations[0]['y'] and observations[1]['y']) or ((not observations[0]['y']) and (not observations[1]['y'])))"
+    },
+    "search": [
+      {
+        "k": 2,
+        "sat": true
+      }
+    ],
+    "counterexample": [
+      {
+        "y": true
+      },
+      {
+        "y": false
+      }
+    ],
+    "compatible_options": [
+      [
+        0
+      ],
+      [
+        1
+      ]
+    ],
+    "plan": {
+      "variables": [
+        {
+          "name": "x",
+          "role": "in",
+          "type": "int"
+        },
+        {
+          "name": "y",
+          "role": "out",
+          "type": "bool"
+        }
+      ],
+      "domain": [
+        "and",
+        [
+          ">=",
+          "x",
+          0
+        ],
+        [
+          "<=",
+          "x",
+          7
+        ]
+      ],
+      "options": [
+        "3",
+        "5"
+      ],
+      "phi": [
+        "=",
+        "y",
+        [
+          ">=",
+          "x",
+          [
+            "if",
+            [
+              "=",
+              "theta",
+              0
+            ],
+            3,
+            5
+          ]
+        ]
+      ],
+      "shared": true,
+      "scope_keys": []
+    }
+  },
+  "triple": {
+    "status": "solved",
+    "sensitive": true,
+    "certain": null,
+    "distance": null,
+    "relation": {
+      "inputs": [
+        {
+          "x": 1
+        },
+        {
+          "x": 0
+        },
+        {
+          "x": 2
+        }
+      ],
+      "expression": "(or (not p0_y) (not p1_y) (not p2_y))",
+      "python": "((not observations[0]['y']) or (not observations[1]['y']) or (not observations[2]['y']))"
+    },
+    "search": [
+      {
+        "k": 2,
+        "sat": false
+      },
+      {
+        "k": 3,
+        "sat": true
+      }
+    ],
+    "counterexample": [
+      {
+        "y": true
+      },
+      {
+        "y": true
+      },
+      {
+        "y": true
+      }
+    ],
+    "compatible_options": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "driver": [
+    [
+      "x >= 3",
+      "passed",
+      null
+    ],
+    [
+      "x >= 5",
+      "passed",
+      null
+    ],
+    [
+      "x >= 4",
+      "assertion",
+      "assertion_failed: observations violate the parameterized requirement"
+    ],
+    [
+      "x == 3 or x >= 5",
+      "assertion",
+      "assertion_failed: observations violate the parameterized requirement"
+    ],
+    [
+      "(x >= 3) != (x == 5)",
+      "assertion",
+      "assertion_failed: observations violate the parameterized requirement"
+    ]
+  ]
+}
