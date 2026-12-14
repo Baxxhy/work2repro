@@ -1,0 +1,1678 @@
+{
+  "astropy__astropy.b0db0daa.test_compression_failures.48dc420b.lv1_S15": {
+    "domain": true,
+    "common": true,
+    "variables": [
+      {
+        "name": "strict",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "floating",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "width_present",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "precision_present",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "raises",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "implies",
+        [
+          "and",
+          "strict",
+          [
+            "not",
+            "floating"
+          ],
+          "width_present",
+          [
+            "not",
+            "precision_present"
+          ]
+        ],
+        "raises"
+      ],
+      [
+        "implies",
+        [
+          "and",
+          "strict",
+          [
+            "not",
+            "floating"
+          ],
+          "width_present",
+          [
+            "not",
+            "precision_present"
+          ]
+        ],
+        [
+          "not",
+          "raises"
+        ]
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "implies",
+          "strict",
+          [
+            "implies",
+            [
+              "or",
+              [
+                "not",
+                "width_present"
+              ],
+              [
+                "and",
+                "floating",
+                [
+                  "not",
+                  "precision_present"
+                ]
+              ]
+            ],
+            "raises"
+          ]
+        ]
+      }
+    ],
+    "removed_at": []
+  },
+  "astropy__astropy.b0db0daa.test_compression_failures.48dc420b.lv1_S8": {
+    "domain": true,
+    "common": [
+      "implies",
+      [
+        "not",
+        "found"
+      ],
+      "used_default"
+    ],
+    "variables": [
+      {
+        "name": "found",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "default_is_none",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "used_default",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "used_default",
+        [
+          "not",
+          "found"
+        ]
+      ],
+      [
+        "=",
+        "used_default",
+        [
+          "and",
+          [
+            "not",
+            "found"
+          ],
+          [
+            "not",
+            "default_is_none"
+          ]
+        ]
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "implies",
+          [
+            "and",
+            [
+              "not",
+              "found"
+            ],
+            [
+              "not",
+              "default_is_none"
+            ]
+          ],
+          "used_default"
+        ]
+      }
+    ],
+    "removed_at": [
+      {
+        "found": "False",
+        "default_is_none": "True"
+      }
+    ]
+  },
+  "mlflow__mlflow.93dab383.test_client_webhooks.75e39b52.lv1_S1": {
+    "domain": true,
+    "common": true,
+    "variables": [
+      {
+        "name": "accepts_string_event",
+        "role": "out",
+        "type": "bool"
+      },
+      {
+        "name": "accepts_enum_event",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "and",
+        "accepts_string_event",
+        "accepts_enum_event"
+      ],
+      [
+        "and",
+        [
+          "not",
+          "accepts_string_event"
+        ],
+        "accepts_enum_event"
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "and",
+          "accepts_string_event",
+          "accepts_enum_event"
+        ]
+      },
+      {
+        "source": "doc2",
+        "constraint": [
+          "and",
+          "accepts_string_event",
+          "accepts_enum_event"
+        ]
+      }
+    ],
+    "removed_at": [
+      {}
+    ]
+  },
+  "mlflow__mlflow.93dab383.test_client_webhooks.75e39b52.lv1_S9": {
+    "domain": [
+      "and",
+      [
+        "<=",
+        "secret_arg",
+        2
+      ],
+      [
+        ">=",
+        "secret_arg",
+        0
+      ]
+    ],
+    "common": [
+      "implies",
+      [
+        "=",
+        "secret_arg",
+        1
+      ],
+      [
+        "not",
+        "secret_present_after"
+      ]
+    ],
+    "variables": [
+      {
+        "name": "secret_arg",
+        "role": "in",
+        "type": "int"
+      },
+      {
+        "name": "secret_present_before",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "secret_present_after",
+        "role": "out",
+        "type": "bool"
+      },
+      {
+        "name": "secret_value_preserved",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "secret_present_after",
+        [
+          "if",
+          [
+            "=",
+            "secret_arg",
+            1
+          ],
+          false,
+          [
+            "if",
+            [
+              "=",
+              "secret_arg",
+              0
+            ],
+            "secret_present_before",
+            true
+          ]
+        ]
+      ],
+      [
+        "=",
+        "secret_present_after",
+        [
+          "if",
+          [
+            "=",
+            "secret_arg",
+            1
+          ],
+          "secret_present_before",
+          [
+            "if",
+            [
+              "=",
+              "secret_arg",
+              0
+            ],
+            "secret_present_before",
+            true
+          ]
+        ]
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "implies",
+          [
+            "and",
+            [
+              "=",
+              "secret_arg",
+              1
+            ],
+            "secret_present_before"
+          ],
+          [
+            "and",
+            [
+              "=",
+              "secret_present_after",
+              false
+            ],
+            [
+              "=",
+              "secret_value_preserved",
+              false
+            ]
+          ]
+        ]
+      }
+    ],
+    "removed_at": [
+      {
+        "secret_arg": "1",
+        "secret_present_before": "True"
+      }
+    ]
+  },
+  "mlflow__mlflow.93dab383.test_databricks.cbc54e8c.lv1_S26": {
+    "domain": true,
+    "common": [
+      "implies",
+      [
+        "and",
+        "credentials_present",
+        "supported_credentials"
+      ],
+      "auth_applied"
+    ],
+    "variables": [
+      {
+        "name": "credentials_present",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "supported_credentials",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "auth_applied",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "implies",
+        "credentials_present",
+        "auth_applied"
+      ],
+      [
+        "implies",
+        [
+          "and",
+          "credentials_present",
+          "supported_credentials"
+        ],
+        "auth_applied"
+      ]
+    ],
+    "facts": [],
+    "removed_at": []
+  },
+  "mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1_S20": {
+    "domain": true,
+    "common": [
+      "implies",
+      [
+        "=",
+        "supplied_prompt",
+        true
+      ],
+      [
+        "=",
+        "returns_metric",
+        true
+      ]
+    ],
+    "variables": [
+      {
+        "name": "supplied_prompt",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "system_prompt_used",
+        "role": "out",
+        "type": "bool"
+      },
+      {
+        "name": "returns_metric",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "system_prompt_used",
+        false
+      ],
+      [
+        "=",
+        "system_prompt_used",
+        true
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "implies",
+          "supplied_prompt",
+          [
+            "and",
+            [
+              "=",
+              "system_prompt_used",
+              false
+            ],
+            [
+              "=",
+              "returns_metric",
+              true
+            ]
+          ]
+        ]
+      }
+    ],
+    "removed_at": [
+      {
+        "supplied_prompt": "True"
+      }
+    ]
+  },
+  "mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1_S23": {
+    "domain": true,
+    "common": [
+      "implies",
+      [
+        "or",
+        "scoring_issue",
+        "invalid_parameters",
+        "missing_variables"
+      ],
+      "raises"
+    ],
+    "variables": [
+      {
+        "name": "scoring_issue",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "invalid_parameters",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "missing_variables",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "raises",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "raises",
+        [
+          "or",
+          "scoring_issue",
+          "invalid_parameters",
+          "missing_variables"
+        ]
+      ],
+      [
+        "implies",
+        [
+          "or",
+          "scoring_issue",
+          "invalid_parameters",
+          "missing_variables"
+        ],
+        "raises"
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "implies",
+          [
+            "or",
+            "scoring_issue",
+            "invalid_parameters",
+            "missing_variables"
+          ],
+          "raises"
+        ]
+      }
+    ],
+    "removed_at": []
+  },
+  "mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S65": {
+    "domain": true,
+    "common": [
+      "implies",
+      "changed",
+      "same_state"
+    ],
+    "variables": [
+      {
+        "name": "changed",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "same_state",
+        "role": "out",
+        "type": "bool"
+      },
+      {
+        "name": "is_copy",
+        "role": "out",
+        "type": "bool"
+      },
+      {
+        "name": "returns_plot",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "is_copy",
+        true
+      ],
+      [
+        "=",
+        "is_copy",
+        "changed"
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "and",
+          "same_state",
+          [
+            "implies",
+            "changed",
+            [
+              "and",
+              "is_copy",
+              "returns_plot"
+            ]
+          ]
+        ]
+      },
+      {
+        "source": "signature1",
+        "constraint": "returns_plot"
+      }
+    ],
+    "removed_at": []
+  },
+  "mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S79": {
+    "domain": true,
+    "common": true,
+    "variables": [
+      {
+        "name": "title_provided",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "faceted",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "title_applied",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "title_applied",
+        "title_provided"
+      ],
+      [
+        "=",
+        "title_applied",
+        [
+          "and",
+          "title_provided",
+          "faceted"
+        ]
+      ]
+    ],
+    "facts": [
+      {
+        "source": "doc1",
+        "constraint": [
+          "implies",
+          [
+            "and",
+            "title_provided",
+            "faceted"
+          ],
+          "title_applied"
+        ]
+      },
+      {
+        "source": "doc1",
+        "constraint": [
+          "implies",
+          [
+            "and",
+            "title_provided",
+            [
+              "not",
+              "faceted"
+            ]
+          ],
+          "title_applied"
+        ]
+      }
+    ],
+    "removed_at": [
+      {
+        "title_provided": "True",
+        "faceted": "False"
+      }
+    ]
+  },
+  "mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S85": {
+    "domain": [
+      "and",
+      [
+        ">",
+        "width",
+        0
+      ],
+      [
+        ">=",
+        "legend_width",
+        0
+      ]
+    ],
+    "common": true,
+    "variables": [
+      {
+        "name": "pyplot",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "width",
+        "role": "in",
+        "type": "real"
+      },
+      {
+        "name": "legend_width",
+        "role": "in",
+        "type": "real"
+      },
+      {
+        "name": "figure_width",
+        "role": "out",
+        "type": "real"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "figure_width",
+        "width"
+      ],
+      [
+        "=",
+        "figure_width",
+        [
+          "+",
+          "width",
+          "legend_width"
+        ]
+      ]
+    ],
+    "facts": [],
+    "removed_at": []
+  },
+  "mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S87": {
+    "domain": true,
+    "common": true,
+    "variables": [
+      {
+        "name": "engine_none",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "extent_includes_decorations",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "extent_includes_decorations",
+        [
+          "not",
+          "engine_none"
+        ]
+      ],
+      [
+        "=",
+        "extent_includes_decorations",
+        true
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "if",
+          "engine_none",
+          [
+            "not",
+            "extent_includes_decorations"
+          ],
+          "extent_includes_decorations"
+        ]
+      }
+    ],
+    "removed_at": [
+      {
+        "engine_none": "True"
+      }
+    ]
+  },
+  "pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S2": {
+    "domain": true,
+    "common": true,
+    "variables": [
+      {
+        "name": "keys_present",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "ignore_index",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "hierarchical",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "implies",
+        [
+          "not",
+          "keys_present"
+        ],
+        [
+          "not",
+          "hierarchical"
+        ]
+      ],
+      [
+        "implies",
+        [
+          "and",
+          [
+            "not",
+            "keys_present"
+          ],
+          "ignore_index"
+        ],
+        [
+          "not",
+          "hierarchical"
+        ]
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "implies",
+          [
+            "not",
+            "keys_present"
+          ],
+          [
+            "not",
+            "hierarchical"
+          ]
+        ]
+      }
+    ],
+    "removed_at": []
+  },
+  "pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S31": {
+    "domain": true,
+    "common": true,
+    "variables": [
+      {
+        "name": "present",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "valid",
+        "role": "out",
+        "type": "bool"
+      },
+      {
+        "name": "raises",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "valid",
+        [
+          "not",
+          "present"
+        ]
+      ],
+      [
+        "=",
+        "raises",
+        "present"
+      ]
+    ],
+    "facts": [],
+    "removed_at": []
+  },
+  "pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S5": {
+    "domain": true,
+    "common": [
+      "implies",
+      [
+        "and",
+        "copy_false",
+        "possible"
+      ],
+      "avoids_copy"
+    ],
+    "variables": [
+      {
+        "name": "copy_false",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "possible",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "avoids_copy",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "avoids_copy",
+        [
+          "and",
+          "copy_false",
+          "possible"
+        ]
+      ],
+      [
+        "implies",
+        [
+          "and",
+          "copy_false",
+          "possible"
+        ],
+        "avoids_copy"
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "implies",
+          [
+            "and",
+            "copy_false",
+            "possible"
+          ],
+          "avoids_copy"
+        ]
+      }
+    ],
+    "removed_at": []
+  },
+  "pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S7": {
+    "domain": true,
+    "common": true,
+    "variables": [
+      {
+        "name": "how",
+        "role": "in",
+        "type": "int"
+      },
+      {
+        "name": "result_how",
+        "role": "out",
+        "type": "int"
+      },
+      {
+        "name": "valid",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "valid",
+        [
+          "or",
+          [
+            "<=",
+            0,
+            "how"
+          ],
+          [
+            "and",
+            [
+              ">=",
+              "how",
+              0
+            ],
+            [
+              "<=",
+              6,
+              "how"
+            ]
+          ],
+          [
+            "=",
+            "how",
+            7
+          ]
+        ]
+      ],
+      [
+        "=",
+        "valid",
+        [
+          "and",
+          [
+            ">=",
+            "how",
+            0
+          ],
+          [
+            "<=",
+            6,
+            "how"
+          ]
+        ]
+      ]
+    ],
+    "facts": [
+      {
+        "source": "signature1",
+        "constraint": [
+          "implies",
+          [
+            "or",
+            [
+              "=",
+              "how",
+              0
+            ],
+            [
+              "=",
+              "how",
+              1
+            ],
+            [
+              "=",
+              "how",
+              2
+            ],
+            [
+              "=",
+              "how",
+              3
+            ],
+            [
+              "=",
+              "how",
+              4
+            ],
+            [
+              "=",
+              "how",
+              5
+            ],
+            [
+              "=",
+              "how",
+              6
+            ],
+            [
+              "=",
+              "how",
+              7
+            ]
+          ],
+          "valid"
+        ]
+      },
+      {
+        "source": "doc1",
+        "constraint": [
+          "implies",
+          [
+            "or",
+            [
+              "=",
+              "how",
+              0
+            ],
+            [
+              "=",
+              "how",
+              1
+            ],
+            [
+              "=",
+              "how",
+              2
+            ],
+            [
+              "=",
+              "how",
+              3
+            ],
+            [
+              "=",
+              "how",
+              4
+            ],
+            [
+              "=",
+              "how",
+              5
+            ],
+            [
+              "=",
+              "how",
+              6
+            ],
+            [
+              "=",
+              "how",
+              7
+            ]
+          ],
+          [
+            "=",
+            "result_how",
+            [
+              "if",
+              [
+                "or",
+                [
+                  "=",
+                  "how",
+                  5
+                ],
+                [
+                  "=",
+                  "how",
+                  6
+                ]
+              ],
+              3,
+              "how"
+            ]
+          ]
+        ]
+      }
+    ],
+    "removed_at": [
+      {
+        "how": "3"
+      }
+    ]
+  },
+  "pydantic__pydantic.e1dcaf9e.test_pipeline.c9b08962.lv1_S36": {
+    "domain": true,
+    "common": [
+      "implies",
+      "ends_with",
+      "matched"
+    ],
+    "variables": [
+      {
+        "name": "ends_with",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "matched",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "matched",
+        true
+      ],
+      [
+        "=",
+        "matched",
+        false
+      ]
+    ],
+    "facts": [
+      {
+        "source": "related_S38",
+        "constraint": [
+          "implies",
+          [
+            "and",
+            "ends_with",
+            [
+              "not",
+              "matched"
+            ]
+          ],
+          false
+        ]
+      }
+    ],
+    "removed_at": [
+      {
+        "ends_with": "True"
+      }
+    ]
+  },
+  "pydantic__pydantic.e1dcaf9e.test_titles.e806bda8.lv1_S16": {
+    "domain": true,
+    "common": true,
+    "variables": [
+      {
+        "name": "provided",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "matches_doc",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "uses_supplied",
+        "role": "out",
+        "type": "bool"
+      },
+      {
+        "name": "uses_docstring",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "uses_supplied",
+        "provided"
+      ],
+      [
+        "=",
+        "uses_supplied",
+        [
+          "and",
+          "provided",
+          [
+            "not",
+            [
+              "=",
+              "matches_doc",
+              false
+            ]
+          ]
+        ]
+      ]
+    ],
+    "facts": [],
+    "removed_at": []
+  },
+  "pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S23": {
+    "domain": true,
+    "common": [
+      "implies",
+      [
+        "not",
+        "valid"
+      ],
+      "error"
+    ],
+    "variables": [
+      {
+        "name": "valid",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "error",
+        "role": "out",
+        "type": "bool"
+      },
+      {
+        "name": "detailed",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "implies",
+        "error",
+        "detailed"
+      ],
+      true
+    ],
+    "facts": [],
+    "removed_at": []
+  },
+  "pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S34": {
+    "domain": true,
+    "common": [
+      "implies",
+      [
+        "or",
+        "location_is_file",
+        "is_isolated"
+      ],
+      "directories_determined"
+    ],
+    "variables": [
+      {
+        "name": "location_is_file",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "is_isolated",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "directories_determined",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "directories_determined",
+        [
+          "or",
+          "location_is_file",
+          "is_isolated"
+        ]
+      ],
+      [
+        "=",
+        "directories_determined",
+        [
+          "and",
+          "location_is_file",
+          "is_isolated"
+        ]
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "implies",
+          [
+            "or",
+            "location_is_file",
+            "is_isolated"
+          ],
+          "directories_determined"
+        ]
+      }
+    ],
+    "removed_at": [
+      {
+        "location_is_file": "True",
+        "is_isolated": "False"
+      }
+    ]
+  },
+  "pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S4": {
+    "domain": true,
+    "common": [
+      "implies",
+      [
+        "and",
+        "prefixed",
+        "error"
+      ],
+      "continued"
+    ],
+    "variables": [
+      {
+        "name": "prefixed",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "error",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "force_continue",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "continued",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "implies",
+        [
+          "and",
+          "prefixed",
+          "error"
+        ],
+        "continued"
+      ],
+      [
+        "=",
+        "continued",
+        [
+          "implies",
+          [
+            "and",
+            "prefixed",
+            "error"
+          ],
+          [
+            "not",
+            "force_continue"
+          ]
+        ]
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "implies",
+          [
+            "and",
+            "prefixed",
+            "error"
+          ],
+          "continued"
+        ]
+      }
+    ],
+    "removed_at": [
+      {
+        "prefixed": "True",
+        "error": "True",
+        "force_continue": "True"
+      }
+    ]
+  },
+  "pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S48": {
+    "domain": true,
+    "common": [
+      "implies",
+      [
+        "not",
+        "project_found"
+      ],
+      "fallback"
+    ],
+    "variables": [
+      {
+        "name": "project_found",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "proper_file",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "fallback",
+        "role": "out",
+        "type": "bool"
+      },
+      {
+        "name": "env_mode",
+        "role": "out",
+        "type": "bool"
+      },
+      {
+        "name": "raw_dict",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "fallback",
+        [
+          "not",
+          "project_found"
+        ]
+      ],
+      [
+        "=",
+        "fallback",
+        [
+          "or",
+          [
+            "not",
+            "project_found"
+          ],
+          [
+            "not",
+            "proper_file"
+          ]
+        ]
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "implies",
+          [
+            "not",
+            "project_found"
+          ],
+          "fallback"
+        ]
+      },
+      {
+        "source": "target",
+        "constraint": [
+          "implies",
+          [
+            "not",
+            "project_found"
+          ],
+          "raw_dict"
+        ]
+      },
+      {
+        "source": "target",
+        "constraint": [
+          "implies",
+          [
+            "not",
+            "proper_file"
+          ],
+          "env_mode"
+        ]
+      }
+    ],
+    "removed_at": []
+  },
+  "pytest-dev__pytest.68016f0e.raises_group.c28bf36a.lv1_S4": {
+    "domain": true,
+    "common": true,
+    "variables": [
+      {
+        "name": "escaped_metacharacter",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "escaped_nonmetacharacter",
+        "role": "in",
+        "type": "bool"
+      },
+      {
+        "name": "removed",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "removed",
+        [
+          "and",
+          "escaped_metacharacter",
+          [
+            "not",
+            "escaped_nonmetacharacter"
+          ]
+        ]
+      ],
+      [
+        "=",
+        "removed",
+        [
+          "or",
+          "escaped_metacharacter",
+          "escaped_nonmetacharacter"
+        ]
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "implies",
+          "escaped_metacharacter",
+          "removed"
+        ]
+      }
+    ],
+    "removed_at": [
+      {
+        "escaped_metacharacter": "True",
+        "escaped_nonmetacharacter": "True"
+      }
+    ]
+  },
+  "scikit-learn__scikit-learn.5741bac9.test_predict_error_display.11cc0c3a.lv1_S11": {
+    "domain": true,
+    "common": true,
+    "variables": [
+      {
+        "name": "kind",
+        "role": "in",
+        "type": "int"
+      },
+      {
+        "name": "y_true",
+        "role": "in",
+        "type": "real"
+      },
+      {
+        "name": "y_pred",
+        "role": "in",
+        "type": "real"
+      },
+      {
+        "name": "ticks5",
+        "role": "out",
+        "type": "bool"
+      }
+    ],
+    "options": [
+      [
+        "=",
+        "ticks5",
+        true
+      ],
+      [
+        "=",
+        "ticks5",
+        false
+      ]
+    ],
+    "facts": [
+      {
+        "source": "target",
+        "constraint": [
+          "implies",
+          [
+            "=",
+            "kind",
+            0
+          ],
+          "ticks5"
+        ]
+      }
+    ],
+    "removed_at": [
+      {
+        "kind": "0",
+        "y_true": "0",
+        "y_pred": "0"
+      }
+    ]
+  }
+}
