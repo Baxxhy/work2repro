@@ -1,0 +1,101 @@
+﻿旧配对行,规格ID,项目,直出排查项,直出,行为差异版,原流程,事实前空缺,事实前共同域,加事实后空缺,加事实后共同域,原直出记录,原配对备注
+0,Netflix__metaflow.b390a8d4.test_stub_generator.7bf08c98.lv1_S10,metaflow,达标,S,S,单候选,,,,,,
+1,Netflix__metaflow.b390a8d4.test_stub_generator.7bf08c98.lv1_S24,metaflow,入口,-,-,回退,,,,,应检验 StubGenerator._generate_class_stub 输出的装饰器，实际把类交给 typechecked，未检查生成的桩文本。,
+2,Netflix__metaflow.b390a8d4.test_stub_generator.7bf08c98.lv1_S32,metaflow,达标,S,S,回退,,,,,,
+3,Netflix__metaflow.b390a8d4.test_stub_generator.7bf08c98.lv1_S6,metaflow,达标,S,S,单候选,,,,,,
+4,Netflix__metaflow.b390a8d4.test_stub_generator.7bf08c98.lv1_S9,metaflow,达标,S,S,单候选,,,,,,
+5,astropy__astropy.b0db0daa.test_comparison.445d81a3.lv1_S12,astropy,预期,F,-,回退,,,,,首败在第 4 个用例，跨类比较且 allow_equivalent=False。测试自行比较参数集，未完整使用对象相等语义。日志无具体断言行。,
+6,astropy__astropy.b0db0daa.test_comparison.445d81a3.lv1_S3,astropy,预期,F,F,回退,,,,,正确版第 6 例跨类比较失败，测试直接调用 __eq__ 并硬性要求布尔返回。直接调用和双等号协议存在差异。变异版第 2 例改名已失败。,
+7,astropy__astropy.b0db0daa.test_compression_failures.48dc420b.lv1_S15,astropy,预期,F,F,仍有分歧,0,存在互斥输入,0,存在互斥输入,测试自行重建格式解析与默认宽度精度表。正确版首败是 F8，变异版首败是 A10。需分开排查省略精度和非浮点格式。,严格模式是否要求非浮点精度。分歧未决，正确版和目标版均触发，未形成新检出。
+8,astropy__astropy.b0db0daa.test_compression_failures.48dc420b.lv1_S8,astropy,输入,-,-,恒真亦删除,1,共同域等价,1,共同域等价,16 例中已有值为 None 时默认值也为 None，缺失键才传不同默认值。缺少键存在、值为空、默认值非空的组合。,聚焦默认值为 None。公共约束已规定缺键时必须使用默认值。变异却处理键存在且值为 None 的情形，仍漏检。
+9,astropy__astropy.b0db0daa.test_realizations.5b9cf523.lv1_S1,astropy,观测,-,-,单候选,,,,,只断言返回 dict，删掉 _long_names 后仍为字典。原文只泛称状态，具体应保留的字段还需证据。,
+10,astropy__astropy.b0db0daa.test_realizations.5b9cf523.lv1_S16,astropy,达标,S,S,单候选,,,,,,
+11,astropy__astropy.b0db0daa.test_realizations.5b9cf523.lv1_S3,astropy,达标,S,S,单候选,,,,,,
+12,astropy__astropy.b0db0daa.test_table.48eef659.lv1_S38,astropy,达标,S,S,回退,,,,,,
+13,astropy__astropy.b0db0daa.test_table.48eef659.lv1_S44,astropy,达标,S,S,回退,,,,,,
+14,astropy__astropy.b0db0daa.test_tilde_path.383d7c0c.lv1_S11,astropy,入口,-,S,回退,,,,,把追加逻辑测成 Header.insert，布尔值和空白卡片的组合未命中 Header.append 变异。,回退。入口从 Header.insert 改为 Header.append，命中变异并达标。
+15,astropy__astropy.b0db0daa.test_tilde_path.383d7c0c.lv1_S22,astropy,入口,-,-,回退,,,,,用 Header.__getitem__ 查不存在的键，实际要测 Header.count 的缺键分支。两者都可能抛 KeyError。,
+16,astropy__astropy.b0db0daa.test_tilde_path.383d7c0c.lv1_S29,astropy,入口,-,-,单候选,,,,,用 WCS 打开临时 FITS 文件，实际变异在 HeaderFormatter 构造器。监视了不同模块。,
+17,matplotlib__matplotlib.86a476d2.test_backend_registry.872ba384.lv1_S41,matplotlib,达标,S,-,单候选,,,,,,单解释。正确版观察到的样例从 5 个缩为 1 个，只有普通无效名称，遗漏触发变异的空字符串。
+18,mlflow__mlflow.93dab383.test_client_webhooks.75e39b52.lv1_S1,mlflow,待查,-,F,据内容删除,0,存在互斥输入,1,无共同可行输入,测试看似传入 description 且断言 name。覆盖记录仅命中条件行，未命中改名语句。须核实加载文件及实际参数，不能直接归因模型。,文档支持两种事件表示，但变异修改带描述的名称。两版都在首例创建 webhook 时失败，测试将任意异常包装成断言，原始异常未保留。
+19,mlflow__mlflow.93dab383.test_client_webhooks.75e39b52.lv1_S12,mlflow,入口,-,-,单候选,,,,,调的是 delete_webhook，目标是 update_webhook 对参数和事件的检查。,
+20,mlflow__mlflow.93dab383.test_client_webhooks.75e39b52.lv1_S9,mlflow,入口,-,-,恒真亦删除,1,共同域等价,1,共同域等价,直接操作 SqlAlchemyStore 绕过客户端更新逻辑，默认状态也选成了 ACTIVE。,焦点为空密钥，公共约束已预设删除密钥。测试仍直接调存储层更新方法，未覆盖客户端未传状态时的逻辑。
+21,mlflow__mlflow.93dab383.test_databricks.cbc54e8c.lv1_S23,mlflow,达标,S,-,单候选,,,,,,单解释。原测试模拟请求的 InvalidURL 并检查异常转换。本轮除了特定异常外直接返回，无法排除错误异常类型。
+22,mlflow__mlflow.93dab383.test_databricks.cbc54e8c.lv1_S26,mlflow,达标,S,S,仍有分歧,0,甲更严,0,甲更严,,自动认证适用范围未决。仍检查令牌分支的请求头，两轮都达标。
+23,mlflow__mlflow.93dab383.test_databricks.cbc54e8c.lv1_S33,mlflow,观测,-,-,单候选,,,,,已给 retry_timeout_seconds=None，但只关心抛异常。变异产生额外 warning，正常返回仍通过。,
+24,mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1_S11,mlflow,观测,-,-,单候选,,,,,仅显式传参时比对 greater_is_better，没有核对省略时的默认值。默认值变异得以通过。,
+25,mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1_S14,mlflow,入口,-,S,单候选,,,,,测了模型加载器的错误版本 URI，目标是构建 make_genai_metric 时如何处理不支持的版本。,单解释。测试入口从加载器改为 make_genai_metric，目标变异行从零覆盖到全覆盖，达标。
+26,mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1_S20,mlflow,观测,-,F,据内容删除,0,存在互斥输入,1,存在互斥输入,只检查提示仍含若干原句、score 与 justification，额外插入的大段指令仍满足断言。何谓最小包装需独立界定。,焦点是系统提示。测试对内部元数据和细节字段加入精确限制，两个版本均首例失败。没有具体失败行，尚不能断定是哪条断言。
+27,mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1_S23,mlflow,夹具,F,-,仍有分歧,0,甲更严,0,甲更严,生成的评价函数调用把多种占位符作为自定义参数，捕获任意异常并转为失败。第 1 例就失败，原异常未保留。,异常列表是否完备仍未定。原误报消失，目标版也通过，没有转成有效检出。
+28,mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1_S32,mlflow,入口,-,-,等价,,,,,直接测 score_model_on_payload，绕过上游评价函数向它转发 extra_headers 的链路。,
+29,mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1_S5,mlflow,预期,F,S,等价,,,,,把两个关键词不区分大小写的规范化，限定成第一次 re.sub 同时完成。正确版按顺序分两次，第二个用例即被误判。,候选等价。正确版不再触发，目标版仍触发，达标。
+30,mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1_S8,mlflow,夹具,F,F,单候选,,,,,同时传入空列、空映射和整数 0，任何异常都转为断言。正确版首例失败。官方区分用例保持评价数据非空，未能恢复原始异常。,
+31,mlflow__mlflow.93dab383.test_presigned_url_artifact_repo.8d57288e.lv1_S17,mlflow,达标,S,S,单候选,,,,,,
+32,mlflow__mlflow.93dab383.test_trace_manager.bb95fbcd.lv1_S17,mlflow,入口,-,S,单候选,,,,,用 LiveSpan.from_immutable_span 处理丢失的 trace_id，未覆盖 InMemoryTraceManager.register_prompt 的缺失分支。,单解释。入口从 LiveSpan.from_immutable_span 改为 InMemoryTraceManager.register_prompt，变异行从零覆盖到全覆盖，达标。
+33,mlflow__mlflow.93dab383.test_trace_manager.bb95fbcd.lv1_S33,mlflow,达标,S,S,回退,,,,,,
+34,mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S11,seaborn,达标,S,S,回退,,,,,,
+35,mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S25,seaborn,输入,-,-,单候选,,,,,切换了 legend 开关，未设置 label，漏掉指定标签且关闭图例的组合。,
+36,mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S41,seaborn,输入,-,-,单候选,,,,,仅覆盖长度相同或相差 1。变异将不等改成只差 1。需要 cross=False 且两列列表长度差至少 2。,
+37,mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S65,seaborn,达标,S,S,仍有分歧,0,存在互斥输入,0,存在互斥输入,,是否总返回新对象未决。测试验证共享设置和链式调用，两轮都达标。
+38,mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S79,seaborn,签名,-,-,据内容删除,0,存在互斥输入,1,共同域等价,变异只把 title 参数注解从允许 None 改成 str。测试检查标签值和正常返回，未观察注解。,接口文档解决单图能否设置标题。测试检查标签值，目标仅修改类型注解，仍漏检并在对照触发。
+39,mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S85,seaborn,输入,-,-,仍有分歧,0,存在互斥输入,0,存在互斥输入,四例都只传 size，遗漏同时传 extent 的分支。覆盖记录为 2/3。,聚焦图例宽度的解释。变异条件为同时指定 extent 和 size。两轮均漏检。
+40,mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S87,seaborn,达标,S,S,据内容删除,0,存在互斥输入,1,共同域等价,,针对布局引擎与装饰边界，原文已能排除相反解释。两轮均达标。
+41,mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S9,seaborn,达标,S,F,回退,,,,,,回退。HTML 检查在正确版首例触发，空断言消息不足以定位具体限制。
+42,mwaskom__seaborn.7001ebe7.test_statistics.0f2ae277.lv1_S20,seaborn,达标,S,-,回退,,,,,,回退。原测试直接检查分箱参数，本轮通过 histplot 检查图形是否生成，列表与元组的区别没有得到验证。
+43,mwaskom__seaborn.7001ebe7.test_statistics.0f2ae277.lv1_S21,seaborn,达标,S,-,单候选,,,,,,单解释。Histogram._define_bin_edges 换到 Hist._define_bin_edges，变异行命中比例由 0.4 降到 0。
+44,pandas-dev__pandas.82fa2715.test_concat.ebe5de39.lv1_S10,pandas,达标,S,S,等价,,,,,,
+45,pandas-dev__pandas.82fa2715.test_formats.05080a4e.lv1_S9,pandas,预期,F,S,回退,,,,,监视内部推断调用，额外检查传参对象身份和参数位置。首例失败但消息为空，不能断定具体哪条断言有误。,回退。正确版原误报消失，保留目标检出。
+46,pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S17,pandas,达标,S,S,回退,,,,,,
+47,pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S19,pandas,达标,S,-,单候选,,,,,,单解释。生成 36 例，但仅在已有异常时核验异常类型，缺少应抛未抛时的失败检查。
+48,pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S2,pandas,入口,-,-,事实下等价,0,甲更严,0,共同域等价,直接测 _get_concat_axis_dataframe，跳过 new_axes 向它传递 verify_integrity 的逻辑。,目标原文使两个保留候选在证据条件下等价。测试直接调轴辅助函数，绕过上层 verify_integrity 参数传递，仍漏检。
+49,pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S25,pandas,观测,-,F,单候选,,,,,双轴重排仍用原轴标签，断言只比较轴，不比较单元值。变异只处理一轴也能通过，另一规格 S22 控制变异却在第 6 例触发。,单解释。正确版出现不支持 copy 关键字的 TypeError，不能把目标触发当作检错成功。
+50,pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S26,pandas,输入,-,-,回退,,,,,每例均传两个 manager，漏掉单 manager 且目标索引不同的路径。,
+51,pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S31,pandas,观测,-,-,仍有分歧,0,交叠且互不包含,0,交叠且互不包含,只有空列表输入，捕获 BaseException 后直接通过，没有观察任何差异。规格还涉及前置条件以外的内部检查。,调用者责任与校验责任未决，空列表输入且捕获异常后放行，两轮都漏检。
+52,pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S34,pandas,错位误报,F,F,单候选,,,,,把必须抛 TypeError 的约束施加到 pandas_dtype，实际目标是 astype_array_safe，首例即误报。,
+53,pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S5,pandas,达标,S,-,仍有分歧,0,甲更严,0,甲更严,,不确定何时可避免复制。生成代码捕获所有 Exception 后返回，关键字 copy 改名引发的错误也被放行。
+54,pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S7,pandas,待查,-,F,据内容删除,0,存在互斥输入,1,共同域等价,测试通过 pd.merge 传入 cross，官方见证直接调用 _validate_how。删除行没有可用覆盖，尚不能断定内部是否收到 cross。,讨论 asof。编码把上界写成 6≤how，排除见证却为 3（inner）。目标删掉 cross，测试还附加反连接返回元组要求。正确版首次失败于 left_anti，变异版首次失败于 cross，未测试 asof。
+55,pandas-dev__pandas.82fa2715.test_struct_accessor.3b465152.lv1_S1,pandas,入口,-,-,单候选,,,,,测试 isna 的缺失检测，与 ArrowAccessor._validate 的类型校验不是同一行为。,
+56,pandas-dev__pandas.82fa2715.test_struct_accessor.3b465152.lv1_S15,pandas,待查,-,S,单候选,,,,,调用 ArrowDtype._get_common_dtype，官方见证直接调用 to_pyarrow_type。输入也从 object 换为复数，无覆盖证据确认传播到目标。,单解释。由上层类型推断改为直接调用 to_pyarrow_type，达标。
+57,pandas-dev__pandas.82fa2715.test_struct_accessor.3b465152.lv1_S3,pandas,入口,-,S,单候选,,,,,测 DataFrame.iterrows，目标是 StructAccessor.dtypes 的单字段索引。,单解释。DataFrame.iterrows 换为 StructAccessor.dtypes，正确触达目标，达标。
+58,pandas-dev__pandas.82fa2715.test_struct_accessor.3b465152.lv1_S5,pandas,入口,-,-,回退,,,,,测 StringMethods.extract，目标是 StructAccessor.explode 的索引保持。测试所用索引也没有覆盖典型的乱序场景。,
+59,pandas-dev__pandas.82fa2715.test_struct_accessor.3b465152.lv1_S8,pandas,达标,S,B,回退,,,,,,回退。测试构造调用 PyArrow Expression.alias，当前对象无此方法，两版均为 infra_error。
+60,pydantic__pydantic.e1dcaf9e.test_deprecated_fields.40a2ec54.lv1_S15,pydantic,达标,S,S,回退,,,,,,
+61,pydantic__pydantic.e1dcaf9e.test_deprecated_fields.40a2ec54.lv1_S18,pydantic,达标,S,S,单候选,,,,,,
+62,pydantic__pydantic.e1dcaf9e.test_deprecated_fields.40a2ec54.lv1_S3,pydantic,达标,S,S,回退,,,,,,
+63,pydantic__pydantic.e1dcaf9e.test_deprecated_fields.40a2ec54.lv1_S9,pydantic,达标,S,S,单候选,,,,,,
+64,pydantic__pydantic.e1dcaf9e.test_experimental_arguments_schema.00dc2dd4.lv1_S4,pydantic,输入,-,-,单候选,,,,,测试了标题、严格模式和别名生成器等组合，缺少 validate_by_name=True 与有别名参数的配合。,
+65,pydantic__pydantic.e1dcaf9e.test_pipeline.c9b08962.lv1_S20,pydantic,签名,-,S,等价,,,,,检查运行时值不等约束，变异仅将 not_eq 的参数注解由 _OutT 改为 Any。,候选等价。目标只修改注解。本轮正确版通过、变异版触发，达标。
+66,pydantic__pydantic.e1dcaf9e.test_pipeline.c9b08962.lv1_S36,pydantic,达标,S,C,恒真亦删除,1,存在互斥输入,1,存在互斥输入,,讨论空后缀但变量没有表示是否为空。仅引用关联条款中区分大小写的句子，恒真对照仍删掉同一候选。新增空后缀检查触发 S38 控制变异，原有 Sound 丢失。
+67,pydantic__pydantic.e1dcaf9e.test_pipeline.c9b08962.lv1_S38,pydantic,达标,S,F,单候选,,,,,,单解释。访问不存在的 result.steps，正确版与变异版均因 AttributeError 触发。
+68,pydantic__pydantic.e1dcaf9e.test_titles.e806bda8.lv1_S16,pydantic,达标,S,S,仍有分歧,0,存在互斥输入,0,存在互斥输入,,空描述是否回退到文档字符串仍未决，测试接受两种结果。显式和默认描述仍能检验，两轮都达标。
+69,pydantic__pydantic.e1dcaf9e.test_titles.e806bda8.lv1_S4,pydantic,预期,F,F,回退,,,,,对 repr、kw_only 和描述存储位置逐一作精确断言。正确版 8 例有 7 例失败，无具体断言行，字段默认语义与版本支持待核实。,
+70,pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S11,hatch,观测,-,-,等价,,,,,检查 hook_config 是字典，未验证自定义钩子仍在其中。删掉 hooks 后空字典同样过关。,
+71,pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S13,hatch,达标,S,S,单候选,,,,,,
+72,pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S16,hatch,夹具,F,F,单候选,,,,,简化的 ProjectConfig 直接读取 envs 时抛异常，被统一转成断言。正确版 6 例全败，未命中变异行。官方见证另构造插件管理器。,
+73,pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S18,hatch,夹具,F,S,单候选,,,,,自建精简管理器，读取 matrices 时任意异常都视作失败。正确版 3 例全败，原异常未知。,单解释。正确版从误报变为通过，仍触发变异，达标。
+74,pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S23,hatch,入口,-,-,仍有分歧,0,甲更严,0,甲更严,验证 CoreMetadata.validate_fields，变异在环境矩阵重复值检查 ProjectConfig.envs。,详细错误消息的判据未决。测试检查消息非空，目标改变矩阵重复值校验，仍漏检。
+75,pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S25,hatch,入口,-,-,单候选,,,,,配置读的是 RootConfig.publish，目标是 ProjectConfig.publish。虽构造多个发布器，未覆盖变异行。,
+76,pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S34,hatch,入口,-,-,恒真亦删除,1,共同域等价,1,共同域等价,直接构造 VirtualEnvironment，绕开 Project.get_environment 的目录选择。,文件与隔离条件的或关系已写入公共约束。测试仅检查虚拟环境路径非空，未触达项目层目录选择变异。
+77,pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S39,hatch,达标,S,S,回退,,,,,,
+78,pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S4,hatch,夹具,F,-,恒真亦删除,1,乙更严,1,乙更严,用绕过初始化的 Application 和最小环境执行命令，任意异常都判失败。正确版两例全败，未直接记录第二条命令是否执行。,前缀覆盖 force_continue 已写入公共约束。测试只检查命令解析标志，未执行后续命令，原误报转漏检。
+79,pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S44,hatch,夹具,F,F,回退,,,,,临时环境只提供少量属性和命令方法，prepare_environment 的异常被统一转成断言。正确版 3 例全败，未命中变异行。,
+80,pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S46,hatch,入口,-,F,等价,,,,,直接测 update_dependency_hash，绕过 prepare_environment 中决定何时调用更新的逻辑。,候选等价。环境准备异常被包装为断言，未命中目标变异行，新增误报。
+81,pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S48,hatch,达标,S,-,仍有分歧,0,存在互斥输入,0,存在互斥输入,,缺失和无效项目文件的区别未决。读取属性后才用缓存是否为空决定是否核验结果，可能跳过已填充缓存的核心断言。目标版通过，未记录具体分支。
+82,pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S65,hatch,签名,-,-,单候选,,,,,构造器形参从 env 改为 environment，测试只按位置传参并检查属性，未试关键字 env。,
+83,pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S8,hatch,达标,S,F,回退,,,,,,回退。原来直接调用 __init__，本轮调用类并要求返回 None，正确版构造出实例也会被拒绝。
+84,pytest-dev__pytest.68016f0e.raises_group.c28bf36a.lv1_S3,pytest,输入,-,-,单候选,,,,,执行 68 例，漏掉反斜杠加竖线的未列举字符，变异额外去除这一转义。是否按封闭列表理解仍需注明。,
+85,pytest-dev__pytest.68016f0e.raises_group.c28bf36a.lv1_S4,pytest,签名,-,F,据内容删除,0,存在互斥输入,1,存在互斥输入,仅按位置传参并检查转义结果。变异将形参 s 改名为 string，需检查签名或关键字调用。,用单个布尔量表示混合转义串是否去掉反斜杠。测试要求去掉竖线前的转义，正确版和目标版都在第 13 例失败。变异仅改了形参名。
+86,python__mypy.8e2ce962.testconstraints.db380fe7.lv1_S1,mypy,达标,S,S,单候选,,,,,,
+87,scikit-learn__scikit-learn.5741bac9.test_arff_parser.ecde431a.lv1_S20,scikit-learn,入口,-,F,单候选,,,,,测试 _load_arff_response，并直接用桩替换了实际被变异的 load_arff_from_gzip_file。桩已返回预设分类信息。,单解释。加载函数调用失败被包装为断言，正确版首例即失败。
+88,scikit-learn__scikit-learn.5741bac9.test_arff_parser.ecde431a.lv1_S6,scikit-learn,输入,-,-,单候选,,,,,测试空、单和多个不同目标列，遗漏重复目标列。按列表长度与去重后的长度在此才会不同。,
+89,scikit-learn__scikit-learn.5741bac9.test_arff_parser.ecde431a.lv1_S7,scikit-learn,观测,-,-,单候选,,,,,列不存在的用例已给出，但捕获任何 Exception 后直接通过，未区分异常类型、内容或时机。,
+90,scikit-learn__scikit-learn.5741bac9.test_predict_error_display.11cc0c3a.lv1_S11,scikit-learn,达标,S,S,据内容删除,0,存在互斥输入,1,存在互斥输入,,五个刻度和五个区间是不同解释，原文直接支持五个刻度。测试检查刻度数量和间隔，两轮都达标。
+91,scikit-learn__scikit-learn.5741bac9.test_predict_error_display.11cc0c3a.lv1_S15,scikit-learn,达标,S,F,回退,,,,,,回退。第一个样例在完成随机状态转换检查前已抛异常，包装为断言，底层错误未保留。
+92,scikit-learn__scikit-learn.5741bac9.test_predict_error_display.11cc0c3a.lv1_S19,scikit-learn,入口,-,-,单候选,,,,,把 PredictionErrorDisplay.plot 错认成 ConfusionMatrixDisplay.plot，后者也接受 ax=None。,
+93,scikit-learn__scikit-learn.5741bac9.test_predict_error_display.11cc0c3a.lv1_S20,scikit-learn,入口,-,-,回退,,,,,用 CalibrationDisplay.plot 验证返回自身，实际要求约束 PredictionErrorDisplay.plot。,
+94,scikit-learn__scikit-learn.5741bac9.test_predict_error_display.11cc0c3a.lv1_S4,scikit-learn,入口,-,F,回退,,,,,覆盖了浮点 1.0 的边界，却在 PartialDependenceDisplay.from_estimator 上测，实际目标为 PredictionErrorDisplay.from_predictions。,回退。绑定到 PartialDependenceDisplay.plot，未命中实际变异行，正确版误报。
+95,sphinx-doc__sphinx.e347e59c.test_command_line.039d53a2.lv1_S20,sphinx,达标,S,-,单候选,,,,,,单解释。入口由构建命令解析器改为另一解析器，目标变异行命中比例从 1 降至 0。
+96,sphinx-doc__sphinx.e347e59c.test_command_line.039d53a2.lv1_S24,sphinx,入口,-,-,单候选,,,,,导入 autosummary.generate.get_parser 而非 sphinx.cmd.build.get_parser。名称相同但模块不同。,
+97,sphinx-doc__sphinx.e347e59c.test_command_line.039d53a2.lv1_S5,sphinx,入口,-,-,回退,,,,,测 build_main 的普通构建，未触达 run_make_mode，且只检验退出码属于 0 或 1，无法识别成功失败对调。,
+98,sympy__sympy.c1097516.test_puiseux.cd575f09.lv1_S22,sympy,入口,-,-,回退,,,,,测普通表达式的 sstr，目标是 Puiseux 多项式的 __repr__ 指数格式。,
+99,sympy__sympy.c1097516.test_runtests_pytest.71d43c5f.lv1_S11,sympy,达标,S,S,单候选,,,,,,
