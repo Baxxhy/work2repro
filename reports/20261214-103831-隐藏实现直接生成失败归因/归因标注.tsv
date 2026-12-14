@@ -1,0 +1,60 @@
+0	入口	应检验 StubGenerator._generate_class_stub 输出的装饰器，实际把类交给 typechecked，未检查生成的桩文本。
+1	预期	首败在第 4 个用例，跨类比较且 allow_equivalent=False。测试自行比较参数集，未完整使用对象相等语义。日志无具体断言行。
+2	预期	正确版第 6 例跨类比较失败，测试直接调用 __eq__ 并硬性要求布尔返回。直接调用和双等号协议存在差异。变异版第 2 例改名已失败。
+3	预期	测试自行重建格式解析与默认宽度精度表。正确版首败是 F8，变异版首败是 A10。需分开排查省略精度和非浮点格式。
+4	输入	16 例中已有值为 None 时默认值也为 None，缺失键才传不同默认值。缺少键存在、值为空、默认值非空的组合。
+5	观测	只断言返回 dict，删掉 _long_names 后仍为字典。原文只泛称状态，具体应保留的字段还需证据。
+6	入口	把追加逻辑测成 Header.insert，布尔值和空白卡片的组合未命中 Header.append 变异。
+7	入口	用 Header.__getitem__ 查不存在的键，实际要测 Header.count 的缺键分支。两者都可能抛 KeyError。
+8	入口	用 WCS 打开临时 FITS 文件，实际变异在 HeaderFormatter 构造器。监视了不同模块。
+9	待查	测试看似传入 description 且断言 name。覆盖记录仅命中条件行，未命中改名语句。须核实加载文件及实际参数，不能直接归因模型。
+10	入口	调的是 delete_webhook，目标是 update_webhook 对参数和事件的检查。
+11	入口	直接操作 SqlAlchemyStore 绕过客户端更新逻辑，默认状态也选成了 ACTIVE。
+12	观测	已给 retry_timeout_seconds=None，但只关心抛异常。变异产生额外 warning，正常返回仍通过。
+13	观测	仅显式传参时比对 greater_is_better，没有核对省略时的默认值。默认值变异得以通过。
+14	入口	测了模型加载器的错误版本 URI，目标是构建 make_genai_metric 时如何处理不支持的版本。
+15	观测	只检查提示仍含若干原句、score 与 justification，额外插入的大段指令仍满足断言。何谓最小包装需独立界定。
+16	夹具	生成的评价函数调用把多种占位符作为自定义参数，捕获任意异常并转为失败。第 1 例就失败，原异常未保留。
+17	入口	直接测 score_model_on_payload，绕过上游评价函数向它转发 extra_headers 的链路。
+18	预期	把两个关键词不区分大小写的规范化，限定成第一次 re.sub 同时完成。正确版按顺序分两次，第二个用例即被误判。
+19	夹具	同时传入空列、空映射和整数 0，任何异常都转为断言。正确版首例失败。官方区分用例保持评价数据非空，未能恢复原始异常。
+20	入口	用 LiveSpan.from_immutable_span 处理丢失的 trace_id，未覆盖 InMemoryTraceManager.register_prompt 的缺失分支。
+21	输入	切换了 legend 开关，未设置 label，漏掉指定标签且关闭图例的组合。
+22	输入	仅覆盖长度相同或相差 1。变异将不等改成只差 1。需要 cross=False 且两列列表长度差至少 2。
+23	签名	变异只把 title 参数注解从允许 None 改成 str。测试检查标签值和正常返回，未观察注解。
+24	输入	四例都只传 size，遗漏同时传 extent 的分支。覆盖记录为 2/3。
+25	预期	监视内部推断调用，额外检查传参对象身份和参数位置。首例失败但消息为空，不能断定具体哪条断言有误。
+26	入口	直接测 _get_concat_axis_dataframe，跳过 new_axes 向它传递 verify_integrity 的逻辑。
+27	观测	双轴重排仍用原轴标签，断言只比较轴，不比较单元值。变异只处理一轴也能通过，另一规格 S22 控制变异却在第 6 例触发。
+28	输入	每例均传两个 manager，漏掉单 manager 且目标索引不同的路径。
+29	观测	只有空列表输入，捕获 BaseException 后直接通过，没有观察任何差异。规格还涉及前置条件以外的内部检查。
+30	错位误报	把必须抛 TypeError 的约束施加到 pandas_dtype，实际目标是 astype_array_safe，首例即误报。
+31	待查	测试通过 pd.merge 传入 cross，官方见证直接调用 _validate_how。删除行没有可用覆盖，尚不能断定内部是否收到 cross。
+32	入口	测试 isna 的缺失检测，与 ArrowAccessor._validate 的类型校验不是同一行为。
+33	待查	调用 ArrowDtype._get_common_dtype，官方见证直接调用 to_pyarrow_type。输入也从 object 换为复数，无覆盖证据确认传播到目标。
+34	入口	测 DataFrame.iterrows，目标是 StructAccessor.dtypes 的单字段索引。
+35	入口	测 StringMethods.extract，目标是 StructAccessor.explode 的索引保持。测试所用索引也没有覆盖典型的乱序场景。
+36	输入	测试了标题、严格模式和别名生成器等组合，缺少 validate_by_name=True 与有别名参数的配合。
+37	签名	检查运行时值不等约束，变异仅将 not_eq 的参数注解由 _OutT 改为 Any。
+38	预期	对 repr、kw_only 和描述存储位置逐一作精确断言。正确版 8 例有 7 例失败，无具体断言行，字段默认语义与版本支持待核实。
+39	观测	检查 hook_config 是字典，未验证自定义钩子仍在其中。删掉 hooks 后空字典同样过关。
+40	夹具	简化的 ProjectConfig 直接读取 envs 时抛异常，被统一转成断言。正确版 6 例全败，未命中变异行。官方见证另构造插件管理器。
+41	夹具	自建精简管理器，读取 matrices 时任意异常都视作失败。正确版 3 例全败，原异常未知。
+42	入口	验证 CoreMetadata.validate_fields，变异在环境矩阵重复值检查 ProjectConfig.envs。
+43	入口	配置读的是 RootConfig.publish，目标是 ProjectConfig.publish。虽构造多个发布器，未覆盖变异行。
+44	入口	直接构造 VirtualEnvironment，绕开 Project.get_environment 的目录选择。
+45	夹具	用绕过初始化的 Application 和最小环境执行命令，任意异常都判失败。正确版两例全败，未直接记录第二条命令是否执行。
+46	夹具	临时环境只提供少量属性和命令方法，prepare_environment 的异常被统一转成断言。正确版 3 例全败，未命中变异行。
+47	入口	直接测 update_dependency_hash，绕过 prepare_environment 中决定何时调用更新的逻辑。
+48	签名	构造器形参从 env 改为 environment，测试只按位置传参并检查属性，未试关键字 env。
+49	输入	执行 68 例，漏掉反斜杠加竖线的未列举字符，变异额外去除这一转义。是否按封闭列表理解仍需注明。
+50	签名	仅按位置传参并检查转义结果。变异将形参 s 改名为 string，需检查签名或关键字调用。
+51	入口	测试 _load_arff_response，并直接用桩替换了实际被变异的 load_arff_from_gzip_file。桩已返回预设分类信息。
+52	输入	测试空、单和多个不同目标列，遗漏重复目标列。按列表长度与去重后的长度在此才会不同。
+53	观测	列不存在的用例已给出，但捕获任何 Exception 后直接通过，未区分异常类型、内容或时机。
+54	入口	把 PredictionErrorDisplay.plot 错认成 ConfusionMatrixDisplay.plot，后者也接受 ax=None。
+55	入口	用 CalibrationDisplay.plot 验证返回自身，实际要求约束 PredictionErrorDisplay.plot。
+56	入口	覆盖了浮点 1.0 的边界，却在 PartialDependenceDisplay.from_estimator 上测，实际目标为 PredictionErrorDisplay.from_predictions。
+57	入口	导入 autosummary.generate.get_parser 而非 sphinx.cmd.build.get_parser。名称相同但模块不同。
+58	入口	测 build_main 的普通构建，未触达 run_make_mode，且只检验退出码属于 0 或 1，无法识别成功失败对调。
+59	入口	测普通表达式的 sstr，目标是 Puiseux 多项式的 __repr__ 指数格式。
