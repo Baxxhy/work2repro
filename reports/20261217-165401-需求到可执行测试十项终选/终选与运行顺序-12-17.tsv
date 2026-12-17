@@ -1,0 +1,11 @@
+编号	名称	来源	规模	输入输出	指标	注意事项	论文	工件
+1	RESTestBench	EASE 2026	3 个服务，106 对文本，228 个变异	需求、OpenAPI 和地址生成 pytest	需求级变异得分，补充正确服务通过率	固定接口与预算，对同一需求分别跑明确版与模糊版。详略变化也会造成信息缺失。	https://arxiv.org/html/2604.25862v1	https://github.com/casablancahotelsoftware/RESTestBench
+2	SpecGuardBench	arXiv 2026.10	13 个仓库，30 个功能，291 条规格	单条规格生成场景和可执行检查	Detection、False alarm、Faithfulness	合法替代实现也参与误报判定。官方给参考实现，沿用已有隐藏版时标明改动。	https://arxiv.org/abs/2610.16870	https://github.com/coxhin/SpecGuardBench
+3	Req2Test-Bench	arXiv 2026.10	8 个项目，正式评测 2,051 条	开发者 Gherkin 场景和隐藏目标实现的仓库生成可执行测试	Pass@1、KillComplete@1、变异检出召回率	按 eval 核算，5,086 是全库映射数。另报未生成、编译失败和未评分。	https://arxiv.org/abs/2610.36584	https://github.com/code-philia/Req2Test-Bench
+4	TestSuiteBench	arXiv 2026.10	165 个命令行应用	仅用完整行为规格生成黑盒测试套件	有效率、有效测试的变异得分	按应用成对比较。规格来自参考测试，适合评估多条需求覆盖。	https://arxiv.org/html/2610.13065v1	https://github.com/eth-sri/testsuitebench
+5	SpecEngineeringBench Task 1	arXiv 2026.11	78 个仓库，100 个实例，531 次缺陷记录	产品需求文档和仓库生成整套测试，入口自选	修复版通过率、按实例平均的失败转通过比例	提前核实 Hugging Face 访问权与 data.tar.gz。只使用测试生成任务。	https://arxiv.org/pdf/2611.32973	https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench
+6	TestExplora	ICML 2026	482 个仓库，1,552 个 PR，2,389 个生成任务	按自动生成的接口行为文档写测试	修复版通过率、至少一条测试失败转通过的 PR 占比	优先用黑盒设置，隔离补丁与已有测试。生成文档可能含实现线索。	https://proceedings.mlr.press/v306/liu26ct.html	https://huggingface.co/datasets/microsoft/TestExplora
+7	WebTestPilot Benchmark	FSE 2026	4 个 Web 应用，100 条任务	按自然语言操作和期望生成浏览器测试	任务完成率、缺陷检测精确率与召回率	官方为在线执行。若要求独立 Playwright 脚本，需适配生成与回放。只向模型提供 action 和 expectation 字段及交互环境。	https://doi.org/10.1145/3797115	https://github.com/code-philia/WebTestPilot-benchmark
+8	CASCADE	FSE 2026	16 个 Java 项目，885 对方法与文档	从 Javadoc 和类上下文生成单元测试	文档冲突检测的精确率、召回率、F1	先跑 71 组配对共 142 例。完整集有 71 例不一致、814 例一致。文档冲突不等同于代码缺陷。	https://arxiv.org/html/2604.19400v1	https://github.com/TobiasKiecker/CASCADE
+9	EvalAndMitigate	ISSTA 2026	17 个 Java 项目，233 个缺陷，318 个方法	按模型从代码生成的自然语言规约写单元测试	缺陷版与修复版的四种通过失败组合	运行规约组，记录生成规约时使用的代码版本，区分错误实现诱导和断言过严。	https://doi.org/10.1145/3832204	https://github.com/drixs2050/EvalAndMitigate
+10	LLMforTDD	JSS 2025	5 个 Java 项目，论文表 1 合计 7,050 条描述	从方法功能说明生成 JUnit	编译率、参考版本通过率、覆盖率、变异得分	方法级输入，在项目中执行。先恢复项目构建并按项目报告，避免大项目支配总分。	https://arxiv.org/pdf/2402.11910	https://github.com/LLMforTDD/LLMforTDD
