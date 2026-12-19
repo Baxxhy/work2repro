@@ -1,6 +1,6 @@
 ---
 name: research-evidence-workflow
-description: Use for problem-driven CS research and autoresearch, especially CCF-A software engineering. Analyze papers individually, map disagreements, turn realistic constraints into falsifiable questions, stress-test an idea as a reviewer, track new literature, and design diagnostic experiments with dataset and baseline evidence.
+description: 科研 Auto、自动科研、选题、文献调研、争议地图、动机实验、方法与基线设计、创新性核验、论文论证和模拟审稿时使用。默认联用 InsightPro 和原始证据，尤其适合 CCF-A 软件工程研究。Use for problem-driven CS research and autoresearch.
 ---
 
 # 证据驱动科研工作流
@@ -8,6 +8,8 @@ description: Use for problem-driven CS research and autoresearch, especially CCF
 先确认研究当前在哪个阶段，再选择能减少关键不确定性的任务。默认顺序为现象、研究问题、可证伪假设、动机实验、方法设计、正式实验和写作。可根据证据回到任一前置阶段。用户明确限制在选题或动机阶段时，保持该边界。
 
 ## 科研 Auto 的融合入口
+
+默认使用 [InsightPro 检索与核验流程](references/科研自动检索与核验-12-20.md)。新课题或需要新增文献判断时，主动读取插件的 `SKILL.md` 并用[调用脚本](scripts/insightpro.py)实际检索。将结果用于选题、争议地图、跨领域机制、基线和创新性核验。核对原论文及近期工作后再更新判断。接续同一任务先查已有记录，按缺口增量检索。每轮说明查了什么或复用了哪份证据、哪些仍缺失、下一项对照如何变化。仅复跑、排障、排版或用户限定离线时遵守任务范围。
 
 以[融合工作指南](references/问题驱动科研工作指南-12-06.md)的六阶段为主线，在对应阶段调用[五种 Auto 操作与交付模板](references/科研Auto五步流程-12-06.md)。已有成果先复核，发现新材料再更新相应产物。由问题推导候选 Idea；在选定实现前，依次核验现象、竞争解释和最小干预。模拟审稿在选题阶段用于安排补证，在投稿前用实测结果重新判断。选题雷达贯穿各阶段。
 
