@@ -90,6 +90,35 @@ def main():
   final=Counter((r['ds'],'target_transition' if r['category']=='network_dependent' else r['category']) for r in data)
   check(final=={('tdd','target_transition'):447,('swt','target_transition'):257,('swt','partial_prepassed'):18,('swt','system_check_before'):1,('tdd','import_before'):2},host,'live totals')
   check(sum(r['after']=='0' for r in data)==724 and live['after']['exit']==0,host,'after')
+  gate=read(folder/'automatic.json')
+  check(gate['host']==host and gate['positive']==copies*725 and gate['copies']==copies,host,'active checks')
+  check(gate['negative']=={k:copies*2 for k in ('base_commit','commit','duplicate_task','image','missing_task','missing_wheel','patch','same_size_restored_mtime','test_patch')},host,'negative tests')
+  check(gate['generation']==(1 if host=='local' else 3),host,'generation scripts')
+  for ds in ('tdd','swt'):
+   check(len({x[0] for x in gate['cli'] if x[1:]==[ds,'rejected']})==gate['generation'],host,'CLI',ds)
+  check(gate['tdd_config']==[449]*(1 if host=='qmx' else 2),host,'TDD configs')
+  check(gate['swt_config']==[276]*len(revision['commands']),host,'SWT configs')
+  raw=gate['raw']
+  current=gate['live']
+  check(current['preflight']==pre and current['host']==host and current['status']=='target_transition',host,'last preflight')
+  check(current['manifest_sha256']==raw['manifest_sha256']==gate['manifest_sha256'],host,'last manifest')
+  check(current['image']==live['image'] and current['hashes']==live['hashes'],host,'pinned image')
+  for phase in ('before','after'):
+   check(current[phase]['tests']==live[phase]['tests'] and current[phase]['exit']==live[phase]['exit'],host,phase)
+  pairs={}
+  for row in data:
+   k=row['ds']+'_'+row['id']
+   digests=[current[t]['sha256'] if k=='tdd_sphinx-doc__sphinx-7985' else row['hash_'+t] for t in ('before','after')]
+   pairs[k]=[row['image'],{n:row[n+'_sha256'] for n in ('base_commit','patch','test_patch')},digests]
+  check(raw['logs']==1450 and raw['pairs']==725 and hashlib.sha256(json.dumps(pairs,sort_keys=True).encode()).hexdigest()==raw['pair_digest'],host,'raw verification')
+  t=gate['samples']['tdd']
+  check(t['resolved'] and t['total_changed']==15 and t['total_missed']==1,host,'final TDD')
+  check(set(t['test_before_patch'].values())=={'FAILED'} and set(t['test_after_patch'].values())=={'PASSED'},host,'TDD result')
+  sw=gate['samples']['named_output']
+  check(sw['resolved'] and sw['tests_pred']['FAIL_TO_PASS']==[target] and len(sw['states'])==6,host,'final SWT')
+  for k,v in named['states'].items():
+   check(all(sw['states'][k][n]==v[n] for n in ('failed','passed')),host,k,'final SWT counts')
   print(host,'offline',dict(counts),'with live 7985: 725/725 after, 704 strict, 18 partial, 3 setup')
  print('verified 2175 records and 36 dependency probes, 8700 simulated matches, 48 rejections and 3 named SWT reports')
+ print('verified 4350 raw log digests, 216 simulated errors, 14 CLI rejections and 6 final sample reports')
 if __name__=='__main__':main()
