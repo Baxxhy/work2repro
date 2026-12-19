@@ -70,6 +70,26 @@ def main():
   check(original==cases,host,'cross-host case mismatch')
   probes=read(folder/'deployment.json')
   check(len(probes)==12 and all(k in cases and v['status']=='target_transition' and v['matched'] for k,v in probes.items()),host,'deployed probes')
-  print(host,len(cases),dict(counts))
+  live=read(folder/'live.json')
+  check(live['preflight']==pre and live['manifest_sha256']==revision['manifest_sha256'],host,'final preflight')
+  check(live['host']==host and live['ds']=='tdd' and live['id']=='sphinx-doc__sphinx-7985',host,'live identity')
+  check(live['status']=='target_transition' and live['unresolved_reference_warning'],host,'live status')
+  r=next(r for r in data if r['ds']=='tdd' and r['id']==live['id'])
+  check(live['image']==r['image'] and live['tag']==r['tag'] and live['offline_after_sha256']==r['hash_after'],host,'live source')
+  for field in ('base_commit','patch','test_patch'):
+   check(live['hashes'][field]==r[field+'_sha256'],host,field)
+  for name in (['live_worker.py','check_all.sh','live_pair.py','link_live.py'] if host=='local' else ['live_worker.py']):
+   check(live['deployed'][name]==hashlib.sha256((root/'scripts/live7985'/name).read_bytes()).hexdigest(),host,name)
+  expected=targets['tdd_'+live['id']]['expected']
+  for trial in (live['initial_live'],live):
+   for phase in ('before','after'):
+    obs=trial[phase]
+    check(re.fullmatch('[0-9a-f]{64}',obs['sha256']) and obs['exit']==int(phase=='before'),host,phase)
+    check(obs['tests']=={n:'FAILED' if phase=='before' and n!='test_defaults_json' else 'PASSED' for n in expected},host,phase)
+   check(sum(v=='FAILED' for v in trial['before']['tests'].values())==2,host,'two targets')
+  final=Counter((r['ds'],'target_transition' if r['category']=='network_dependent' else r['category']) for r in data)
+  check(final=={('tdd','target_transition'):447,('swt','target_transition'):257,('swt','partial_prepassed'):18,('swt','system_check_before'):1,('tdd','import_before'):2},host,'live totals')
+  check(sum(r['after']=='0' for r in data)==724 and live['after']['exit']==0,host,'after')
+  print(host,'offline',dict(counts),'with live 7985: 725/725 after, 704 strict, 18 partial, 3 setup')
  print('verified 2175 records and 36 dependency probes, 8700 simulated matches, 48 rejections and 3 named SWT reports')
 if __name__=='__main__':main()
