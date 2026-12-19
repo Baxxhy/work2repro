@@ -56,3 +56,13 @@ for p in Path('.').glob('*'):
     if p.suffix=='.py':compile(text,p.name,'exec')
     assert not re.search(r'(?:sk-[a-zA-Z0-9_-]{24,}|gh[pousr]_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY|https?://[^/\s:]+:[^/\s@]+@)',text),p
 print('全部脚本编译、相对链接和凭据模式检查通过。')
+z=rows('本机容器复用核对')
+y=rows('本机SWT容器核对')
+assert len(z)==449 and len(y)==276
+old=[r for r in z if r['registry']=='TDD' and r['compare_tdd']=='different']
+assert len(old)==101 and all(r['same_tag']==r['would_pass']==r['pre_rebuild']==r['rebuilt']=='1' and r['container_state']=='exited' and r['image_id']!=r['container_image'] for r in old)
+assert Counter(r['id'].split('__')[0] for r in old)=={'sympy':59,'pytest-dev':13,'sphinx-doc':29}
+assert len({r['id'] for r in old}&{r['id'] for r in t if r['rebuild'] and r['prior']!=r['rebuild']})==36
+assert sum(r['compare_tdd']=='match' and r['registry']=='TDD' for r in z)==274
+assert sum(r['registry']=='SWT' for r in y)==sum(r['compare_swt']=='match' and r['registry']=='SWT' for r in y)==204
+print('本机补查通过。TDD 重建 124 项中 101 个旧容器符合复用条件。SWT 同基准登记 204 项均匹配。')
