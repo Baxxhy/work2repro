@@ -5,3 +5,5 @@
 每台机器有独立的 [本机](evidence/local/)、[QMX](evidence/qmx/) 和 [4×3090](evidence/4x3090/) 证据目录。每个目录的 cases.csv 按任务列出镜像、提交、补丁及日志摘要，targets.json 保存目标测试与实际翻转条目，verification.json 记录预检和正式评分样本，deployment.json 记录最终依赖复验。
 
 在本目录执行 `python3 verify_archive.py` 可离线检查归档一致性。完整实验日志留在原服务器。
+
+[正式入口复核](运行入口复核-12-20.md) 记录全量验证之后的镜像校验、Sphinx 评分误判修复和外链检查。各机最新的预检和评分样本见对应目录的 entry_revision.json。
