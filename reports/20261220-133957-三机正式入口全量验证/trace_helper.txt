@@ -1,0 +1,23 @@
+def _prepare_coverage_tracer(source: Path, destination: Path) -> Path:
+    """Keep tracing invisible to tested stdout and preserve child-process counts.
+
+    Work on an auditable runtime copy; leave the vendored collector and grading
+    untouched. Children may change cwd or delete temporary working directories.
+    """
+    text = source.read_text(encoding="utf-8")
+    old = "    print(args)\n"
+    replacement = """    # Anchor the shared counts file before a tested child changes cwd.
+    opts.coverdir = os.path.abspath(opts.coverdir) if opts.coverdir else None
+    for index, arg in enumerate(args):
+        if arg in ("-C", "--coverdir") and index + 1 < len(args):
+            args[index + 1] = os.path.abspath(args[index + 1])
+"""
+    if text.count(old) != 1:
+        raise ValueError("Unsupported official coverage tracer: expected one debug print")
+    # Reproduce python -m import semantics before loading the target.
+    marker = "            module_name = opts.progname"
+    if text.count(marker) != 1:
+        raise ValueError("Unsupported module launcher")
+    text = text.replace(marker, "            sys.path[0] = os.getcwd()\n" + marker)
+    destination.write_text(text.replace(old, replacement), encoding="utf-8")
+    return destination
