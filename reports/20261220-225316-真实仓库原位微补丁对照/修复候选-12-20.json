@@ -1,0 +1,357 @@
+{
+ "test_deprecated_fields_S15": {
+  "meta": {
+   "context": "Pydantic v2. deprecated fields module. Python 3.11.",
+   "text": "description: Description to use when including this computed field in JSON Schema, defaults to the function's docstring",
+   "file": "pydantic/fields.py",
+   "target": "computed_field",
+   "owner": "",
+   "args": "func: PropertyT | None=None, /, *, alias: str | None=None, alias_priority: int | None=None, title: str | None=None, field_title_generator: Callable[[str, ComputedFieldInfo], str] | None=None, description: str | None=None, deprecated: Deprecated | str | bool | None=None, examples: list[Any] | None=None, json_schema_extra: JsonDict | Callable[[JsonDict], None] | None=None, repr: bool | None=None, return_type: Any=PydanticUndefined",
+   "public": {
+    "ComputedFieldInfo": [
+     "decorator_repr",
+     "wrapped_property",
+     "return_type",
+     "alias",
+     "alias_priority",
+     "title",
+     "field_title_generator",
+     "description",
+     "deprecated",
+     "examples",
+     "json_schema_extra",
+     "repr"
+    ],
+    "computed_field": {
+     "args": "func: PropertyT | None=None, /, *, alias: str | None=None, alias_priority: int | None=None, title: str | None=None, field_title_generator: Callable[[str, ComputedFieldInfo], str] | None=None, description: str | None=None, deprecated: Deprecated | str | bool | None=None, examples: list[Any] | None=None, json_schema_extra: JsonDict | Callable[[JsonDict], None] | None=None, repr: bool | None=None, return_type: Any=PydanticUndefined",
+     "line": 1641,
+     "end": 1838
+    },
+    "PydanticDescriptorProxy": [
+     "wrapped",
+     "decorator_info",
+     "shim"
+    ],
+    "unwrap_wrapped_function": {
+     "args": "func: Any, *, unwrap_partial: bool=True, unwrap_class_static_method: bool=True",
+     "line": 728,
+     "end": 765
+    }
+   }
+  },
+  "choices": "p1 preserves descriptions via getattr; p2 reads the getter docstring directly; n1 drops docstrings; n2 overrides explicit descriptions.",
+  "bodies": {
+   "p1": "from pydantic._internal._decorators import PydanticDescriptorProxy, Decorator\n\ndef decorate(func):\n    wrapped = func\n    if isinstance(wrapped, (classmethod, staticmethod)):\n        wrapped = wrapped.__func__\n    target = wrapped.fget if isinstance(wrapped, property) else wrapped\n    if not isinstance(wrapped, property):\n        wrapped = property(wrapped)\n    doc = getattr(target, '__doc__', None) if 'p1' != 'p2' else target.__doc__\n    desc = description if 'p1' in ('p1', 'p2') else None if 'p1' == 'n1' else doc\n    if desc is None and 'p1' != 'n2':\n        desc = doc\n    info = ComputedFieldInfo(wrapped, return_type, alias, alias_priority, title, field_title_generator, desc, deprecated, examples, json_schema_extra, True if repr is None else repr)\n    return PydanticDescriptorProxy(wrapped, info, Decorator)\nreturn decorate(func) if func is not None else decorate",
+   "p2": "from pydantic._internal._decorators import PydanticDescriptorProxy, Decorator\n\ndef decorate(func):\n    wrapped = func\n    if isinstance(wrapped, (classmethod, staticmethod)):\n        wrapped = wrapped.__func__\n    target = wrapped.fget if isinstance(wrapped, property) else wrapped\n    if not isinstance(wrapped, property):\n        wrapped = property(wrapped)\n    doc = getattr(target, '__doc__', None) if 'p2' != 'p2' else target.__doc__\n    desc = description if 'p2' in ('p1', 'p2') else None if 'p2' == 'n1' else doc\n    if desc is None and 'p2' != 'n2':\n        desc = doc\n    info = ComputedFieldInfo(wrapped, return_type, alias, alias_priority, title, field_title_generator, desc, deprecated, examples, json_schema_extra, True if repr is None else repr)\n    return PydanticDescriptorProxy(wrapped, info, Decorator)\nreturn decorate(func) if func is not None else decorate",
+   "n1": "from pydantic._internal._decorators import PydanticDescriptorProxy, Decorator\n\ndef decorate(func):\n    wrapped = func\n    if isinstance(wrapped, (classmethod, staticmethod)):\n        wrapped = wrapped.__func__\n    target = wrapped.fget if isinstance(wrapped, property) else wrapped\n    if not isinstance(wrapped, property):\n        wrapped = property(wrapped)\n    doc = getattr(target, '__doc__', None) if 'n1' != 'p2' else target.__doc__\n    desc = description if 'n1' in ('p1', 'p2') else None if 'n1' == 'n1' else doc\n    if desc is None and 'n1' != 'n2':\n        desc = doc\n    info = ComputedFieldInfo(wrapped, return_type, alias, alias_priority, title, field_title_generator, desc, deprecated, examples, json_schema_extra, True if repr is None else repr)\n    return PydanticDescriptorProxy(wrapped, info, Decorator)\nreturn decorate(func) if func is not None else decorate",
+   "n2": "from pydantic._internal._decorators import PydanticDescriptorProxy, Decorator\n\ndef decorate(func):\n    wrapped = func\n    if isinstance(wrapped, (classmethod, staticmethod)):\n        wrapped = wrapped.__func__\n    target = wrapped.fget if isinstance(wrapped, property) else wrapped\n    if not isinstance(wrapped, property):\n        wrapped = property(wrapped)\n    doc = getattr(target, '__doc__', None) if 'n2' != 'p2' else target.__doc__\n    desc = description if 'n2' in ('p1', 'p2') else None if 'n2' == 'n1' else doc\n    if desc is None and 'n2' != 'n2':\n        desc = doc\n    info = ComputedFieldInfo(wrapped, return_type, alias, alias_priority, title, field_title_generator, desc, deprecated, examples, json_schema_extra, True if repr is None else repr)\n    return PydanticDescriptorProxy(wrapped, info, Decorator)\nreturn decorate(func) if func is not None else decorate"
+  }
+ },
+ "test_deprecated_fields_S17": {
+  "meta": {
+   "context": "Pydantic v2. deprecated fields module. Python 3.11.",
+   "text": "repr: whether to include this computed field in model repr. Default is `False` for private properties and `True` for public properties. Private properties decorated with `@computed_field` have `repr=False` by default. `@computed_field(alias='the magic number', repr=False) def random_number(self) -> int` — `random_number` does not appear in representation: `Square(width=1.3, area=1.69)`; `Model(foo=1)`.",
+   "file": "pydantic/fields.py",
+   "target": "computed_field",
+   "owner": "",
+   "args": "func: PropertyT | None=None, /, *, alias: str | None=None, alias_priority: int | None=None, title: str | None=None, field_title_generator: Callable[[str, ComputedFieldInfo], str] | None=None, description: str | None=None, deprecated: Deprecated | str | bool | None=None, examples: list[Any] | None=None, json_schema_extra: JsonDict | Callable[[JsonDict], None] | None=None, repr: bool | None=None, return_type: Any=PydanticUndefined",
+   "public": {
+    "ComputedFieldInfo": [
+     "decorator_repr",
+     "wrapped_property",
+     "return_type",
+     "alias",
+     "alias_priority",
+     "title",
+     "field_title_generator",
+     "description",
+     "deprecated",
+     "examples",
+     "json_schema_extra",
+     "repr"
+    ],
+    "computed_field": {
+     "args": "func: PropertyT | None=None, /, *, alias: str | None=None, alias_priority: int | None=None, title: str | None=None, field_title_generator: Callable[[str, ComputedFieldInfo], str] | None=None, description: str | None=None, deprecated: Deprecated | str | bool | None=None, examples: list[Any] | None=None, json_schema_extra: JsonDict | Callable[[JsonDict], None] | None=None, repr: bool | None=None, return_type: Any=PydanticUndefined",
+     "line": 1641,
+     "end": 1838
+    },
+    "PydanticDescriptorProxy": [
+     "wrapped",
+     "decorator_info",
+     "shim"
+    ],
+    "unwrap_wrapped_function": {
+     "args": "func: Any, *, unwrap_partial: bool=True, unwrap_class_static_method: bool=True",
+     "line": 728,
+     "end": 765
+    }
+   }
+  },
+  "choices": "p1 uses properties; p2 preserves cached properties; n1 includes private fields; n2 ignores repr=False.",
+  "bodies": {
+   "p1": "from pydantic.fields import ComputedFieldInfo\nfrom pydantic._internal._decorators import PydanticDescriptorProxy\nimport functools\n\ndef decorate(f):\n    alias_value = alias if alias is not None else f.__name__\n    include_repr = repr if repr is not None else not f.__name__.startswith('_')\n    if 'p1' == 'n1':\n        include_repr = True\n    elif 'p1' == 'n2':\n        include_repr = not f.__name__.startswith('_')\n    wrapped = f if isinstance(f, (property, functools.cached_property)) else property(f)\n    if 'p1' == 'p1' and isinstance(wrapped, functools.cached_property):\n        wrapped = property(wrapped.func)\n    info = ComputedFieldInfo(wrapped, return_type, alias_value, alias_priority, title, field_title_generator, description, deprecated, examples, json_schema_extra, include_repr)\n    return PydanticDescriptorProxy(wrapped, info, None)\nreturn decorate(func) if func is not None else decorate",
+   "p2": "from pydantic.fields import ComputedFieldInfo\nfrom pydantic._internal._decorators import PydanticDescriptorProxy\nimport functools\n\ndef decorate(f):\n    alias_value = alias if alias is not None else f.__name__\n    include_repr = repr if repr is not None else not f.__name__.startswith('_')\n    if 'p2' == 'n1':\n        include_repr = True\n    elif 'p2' == 'n2':\n        include_repr = not f.__name__.startswith('_')\n    wrapped = f if isinstance(f, (property, functools.cached_property)) else property(f)\n    if 'p2' == 'p1' and isinstance(wrapped, functools.cached_property):\n        wrapped = property(wrapped.func)\n    info = ComputedFieldInfo(wrapped, return_type, alias_value, alias_priority, title, field_title_generator, description, deprecated, examples, json_schema_extra, include_repr)\n    return PydanticDescriptorProxy(wrapped, info, None)\nreturn decorate(func) if func is not None else decorate",
+   "n1": "from pydantic.fields import ComputedFieldInfo\nfrom pydantic._internal._decorators import PydanticDescriptorProxy\nimport functools\n\ndef decorate(f):\n    alias_value = alias if alias is not None else f.__name__\n    include_repr = repr if repr is not None else not f.__name__.startswith('_')\n    if 'n1' == 'n1':\n        include_repr = True\n    elif 'n1' == 'n2':\n        include_repr = not f.__name__.startswith('_')\n    wrapped = f if isinstance(f, (property, functools.cached_property)) else property(f)\n    if 'n1' == 'p1' and isinstance(wrapped, functools.cached_property):\n        wrapped = property(wrapped.func)\n    info = ComputedFieldInfo(wrapped, return_type, alias_value, alias_priority, title, field_title_generator, description, deprecated, examples, json_schema_extra, include_repr)\n    return PydanticDescriptorProxy(wrapped, info, None)\nreturn decorate(func) if func is not None else decorate",
+   "n2": "from pydantic.fields import ComputedFieldInfo\nfrom pydantic._internal._decorators import PydanticDescriptorProxy\nimport functools\n\ndef decorate(f):\n    alias_value = alias if alias is not None else f.__name__\n    include_repr = repr if repr is not None else not f.__name__.startswith('_')\n    if 'n2' == 'n1':\n        include_repr = True\n    elif 'n2' == 'n2':\n        include_repr = not f.__name__.startswith('_')\n    wrapped = f if isinstance(f, (property, functools.cached_property)) else property(f)\n    if 'n2' == 'p1' and isinstance(wrapped, functools.cached_property):\n        wrapped = property(wrapped.func)\n    info = ComputedFieldInfo(wrapped, return_type, alias_value, alias_priority, title, field_title_generator, description, deprecated, examples, json_schema_extra, include_repr)\n    return PydanticDescriptorProxy(wrapped, info, None)\nreturn decorate(func) if func is not None else decorate"
+  }
+ },
+ "test_deprecated_fields_S18": {
+  "meta": {
+   "context": "Pydantic v2. deprecated fields module. Python 3.11.",
+   "text": "alias: alias to use when serializing this computed field, only used when `by_alias=True` — `print(square.model_dump_json(by_alias=True))` #> {\"width\":2.0,\"area\":4.0,\"the magic number\":3}",
+   "file": "pydantic/fields.py",
+   "target": "computed_field",
+   "owner": "",
+   "args": "func: PropertyT | None=None, /, *, alias: str | None=None, alias_priority: int | None=None, title: str | None=None, field_title_generator: Callable[[str, ComputedFieldInfo], str] | None=None, description: str | None=None, deprecated: Deprecated | str | bool | None=None, examples: list[Any] | None=None, json_schema_extra: JsonDict | Callable[[JsonDict], None] | None=None, repr: bool | None=None, return_type: Any=PydanticUndefined",
+   "public": {
+    "ComputedFieldInfo": [
+     "decorator_repr",
+     "wrapped_property",
+     "return_type",
+     "alias",
+     "alias_priority",
+     "title",
+     "field_title_generator",
+     "description",
+     "deprecated",
+     "examples",
+     "json_schema_extra",
+     "repr"
+    ],
+    "computed_field": {
+     "args": "func: PropertyT | None=None, /, *, alias: str | None=None, alias_priority: int | None=None, title: str | None=None, field_title_generator: Callable[[str, ComputedFieldInfo], str] | None=None, description: str | None=None, deprecated: Deprecated | str | bool | None=None, examples: list[Any] | None=None, json_schema_extra: JsonDict | Callable[[JsonDict], None] | None=None, repr: bool | None=None, return_type: Any=PydanticUndefined",
+     "line": 1641,
+     "end": 1838
+    },
+    "PydanticDescriptorProxy": [
+     "wrapped",
+     "decorator_info",
+     "shim"
+    ],
+    "unwrap_wrapped_function": {
+     "args": "func: Any, *, unwrap_partial: bool=True, unwrap_class_static_method: bool=True",
+     "line": 728,
+     "end": 765
+    }
+   }
+  },
+  "choices": "p1 wraps the property; p2 builds the descriptor proxy directly. n1 drops the alias; n2 ignores alias priority.",
+  "bodies": {
+   "p1": "from pydantic._internal._decorators import PydanticDescriptorProxy\nfrom pydantic._internal._fields import ComputedFieldInfo\n\ndef decorate(property_or_field):\n    wrapped = property_or_field if isinstance(property_or_field, property) else property(property_or_field)\n    actual_alias = None if 'p1' == 'n1' else alias\n    priority = None if 'p1' == 'n2' else alias_priority\n    info = ComputedFieldInfo(wrapped, return_type, actual_alias, priority, title, field_title_generator, description, deprecated, examples, json_schema_extra, repr)\n    return PydanticDescriptorProxy(wrapped, info, shim=None)\nif func is None:\n    return decorate\nreturn decorate(func)",
+   "p2": "from pydantic._internal._decorators import PydanticDescriptorProxy\nfrom pydantic._internal._fields import ComputedFieldInfo\n\ndef decorate(property_or_field):\n    wrapped = property_or_field if isinstance(property_or_field, property) else property(property_or_field)\n    actual_alias = None if 'p2' == 'n1' else alias\n    priority = None if 'p2' == 'n2' else alias_priority\n    info = ComputedFieldInfo(wrapped, return_type, actual_alias, priority, title, field_title_generator, description, deprecated, examples, json_schema_extra, repr)\n    return PydanticDescriptorProxy(wrapped, info, shim=None)\nif func is None:\n    return decorate\nreturn decorate(func)",
+   "n1": "from pydantic._internal._decorators import PydanticDescriptorProxy\nfrom pydantic._internal._fields import ComputedFieldInfo\n\ndef decorate(property_or_field):\n    wrapped = property_or_field if isinstance(property_or_field, property) else property(property_or_field)\n    actual_alias = None if 'n1' == 'n1' else alias\n    priority = None if 'n1' == 'n2' else alias_priority\n    info = ComputedFieldInfo(wrapped, return_type, actual_alias, priority, title, field_title_generator, description, deprecated, examples, json_schema_extra, repr)\n    return PydanticDescriptorProxy(wrapped, info, shim=None)\nif func is None:\n    return decorate\nreturn decorate(func)",
+   "n2": "from pydantic._internal._decorators import PydanticDescriptorProxy\nfrom pydantic._internal._fields import ComputedFieldInfo\n\ndef decorate(property_or_field):\n    wrapped = property_or_field if isinstance(property_or_field, property) else property(property_or_field)\n    actual_alias = None if 'n2' == 'n1' else alias\n    priority = None if 'n2' == 'n2' else alias_priority\n    info = ComputedFieldInfo(wrapped, return_type, actual_alias, priority, title, field_title_generator, description, deprecated, examples, json_schema_extra, repr)\n    return PydanticDescriptorProxy(wrapped, info, shim=None)\nif func is None:\n    return decorate\nreturn decorate(func)"
+  }
+ },
+ "test_deprecated_fields_S21": {
+  "meta": {
+   "context": "Pydantic v2. deprecated fields module. Python 3.11.",
+   "text": "examples: Example values to use when including this computed field in JSON Schema",
+   "file": "pydantic/fields.py",
+   "target": "computed_field",
+   "owner": "",
+   "args": "func: PropertyT | None=None, /, *, alias: str | None=None, alias_priority: int | None=None, title: str | None=None, field_title_generator: Callable[[str, ComputedFieldInfo], str] | None=None, description: str | None=None, deprecated: Deprecated | str | bool | None=None, examples: list[Any] | None=None, json_schema_extra: JsonDict | Callable[[JsonDict], None] | None=None, repr: bool | None=None, return_type: Any=PydanticUndefined",
+   "public": {
+    "ComputedFieldInfo": [
+     "decorator_repr",
+     "wrapped_property",
+     "return_type",
+     "alias",
+     "alias_priority",
+     "title",
+     "field_title_generator",
+     "description",
+     "deprecated",
+     "examples",
+     "json_schema_extra",
+     "repr"
+    ],
+    "computed_field": {
+     "args": "func: PropertyT | None=None, /, *, alias: str | None=None, alias_priority: int | None=None, title: str | None=None, field_title_generator: Callable[[str, ComputedFieldInfo], str] | None=None, description: str | None=None, deprecated: Deprecated | str | bool | None=None, examples: list[Any] | None=None, json_schema_extra: JsonDict | Callable[[JsonDict], None] | None=None, repr: bool | None=None, return_type: Any=PydanticUndefined",
+     "line": 1641,
+     "end": 1838
+    },
+    "PydanticDescriptorProxy": [
+     "wrapped",
+     "decorator_info",
+     "shim"
+    ],
+    "unwrap_wrapped_function": {
+     "args": "func: Any, *, unwrap_partial: bool=True, unwrap_class_static_method: bool=True",
+     "line": 728,
+     "end": 765
+    }
+   }
+  },
+  "choices": "p1 preserves examples; p2 copies them; n1 drops them; n2 invents an empty list.",
+  "bodies": {
+   "p1": "from pydantic._internal._decorators import PydanticDescriptorProxy, unwrap_wrapped_function\nfrom pydantic.fields import ComputedFieldInfo\nif func is None:\n    return lambda f: candidate_impl(f)\nwrapped = unwrap_wrapped_function(func)\ninfo = ComputedFieldInfo(wrapped_property=wrapped, return_type=return_type, alias=alias, alias_priority=alias_priority, title=title, field_title_generator=field_title_generator, description=description, deprecated=deprecated, examples=examples.copy() if 'p1' == 'p2' and examples is not None else None if 'p1' == 'n1' else [] if 'p1' == 'n2' and examples is None else examples, json_schema_extra=json_schema_extra, repr=repr)\nreturn PydanticDescriptorProxy(wrapped, info, shim=None)",
+   "p2": "from pydantic._internal._decorators import PydanticDescriptorProxy, unwrap_wrapped_function\nfrom pydantic.fields import ComputedFieldInfo\nif func is None:\n    return lambda f: candidate_impl(f)\nwrapped = unwrap_wrapped_function(func)\ninfo = ComputedFieldInfo(wrapped_property=wrapped, return_type=return_type, alias=alias, alias_priority=alias_priority, title=title, field_title_generator=field_title_generator, description=description, deprecated=deprecated, examples=examples.copy() if 'p2' == 'p2' and examples is not None else None if 'p2' == 'n1' else [] if 'p2' == 'n2' and examples is None else examples, json_schema_extra=json_schema_extra, repr=repr)\nreturn PydanticDescriptorProxy(wrapped, info, shim=None)",
+   "n1": "from pydantic._internal._decorators import PydanticDescriptorProxy, unwrap_wrapped_function\nfrom pydantic.fields import ComputedFieldInfo\nif func is None:\n    return lambda f: candidate_impl(f)\nwrapped = unwrap_wrapped_function(func)\ninfo = ComputedFieldInfo(wrapped_property=wrapped, return_type=return_type, alias=alias, alias_priority=alias_priority, title=title, field_title_generator=field_title_generator, description=description, deprecated=deprecated, examples=examples.copy() if 'n1' == 'p2' and examples is not None else None if 'n1' == 'n1' else [] if 'n1' == 'n2' and examples is None else examples, json_schema_extra=json_schema_extra, repr=repr)\nreturn PydanticDescriptorProxy(wrapped, info, shim=None)",
+   "n2": "from pydantic._internal._decorators import PydanticDescriptorProxy, unwrap_wrapped_function\nfrom pydantic.fields import ComputedFieldInfo\nif func is None:\n    return lambda f: candidate_impl(f)\nwrapped = unwrap_wrapped_function(func)\ninfo = ComputedFieldInfo(wrapped_property=wrapped, return_type=return_type, alias=alias, alias_priority=alias_priority, title=title, field_title_generator=field_title_generator, description=description, deprecated=deprecated, examples=examples.copy() if 'n2' == 'p2' and examples is not None else None if 'n2' == 'n1' else [] if 'n2' == 'n2' and examples is None else examples, json_schema_extra=json_schema_extra, repr=repr)\nreturn PydanticDescriptorProxy(wrapped, info, shim=None)"
+  }
+ },
+ "test_experimental_arguments_schema_S3": {
+  "meta": {
+   "context": "Pydantic v2. experimental arguments schema module. Python 3.11.",
+   "text": "support parameter filtering through callbacks; parameter exclusion capabilities. parameters_callback: Optional callback function that will be invoked for each parameter of the target function. The callback receives three arguments: - index (int): The zero-based index of the parameter - name (str): The name of the parameter - annotation (Any): The type annotation of the parameter, or Parameter.empty if not annotated. A callable that will be invoked for each parameter. The callback should take three required arguments: the index, the name and the type annotation (or Parameter.empty if not annotated) of the parameter.",
+   "file": "pydantic/experimental/arguments_schema.py",
+   "target": "generate_arguments_schema",
+   "owner": "",
+   "args": "func, schema_type=\"arguments-v3\", parameters_callback=None, config=None",
+   "public": {
+    "Callable": "()",
+    "Callable methods": [],
+    "Any": "(*args, **kwargs)",
+    "Any methods": [],
+    "Literal": "(*args, **kwds)",
+    "Literal methods": [],
+    "CoreSchema": "(*args, **kwargs)",
+    "CoreSchema methods": [],
+    "generate_arguments_schema": "(func: 'Callable[..., Any]', schema_type: \"Literal['arguments', 'arguments-v3']\" = 'arguments-v3', parameters_callback: \"Callable[[int, str, Any], Literal['skip'] | None] | None\" = None, config: 'ConfigDict | None' = None) -> 'CoreSchema'"
+   }
+  },
+  "choices": "p1 filters with the callback; p2 uses a separate signature traversal; n1 ignores callback skips; n2 reports shifted indices.",
+  "bodies": {
+   "p1": "import inspect\nfrom pydantic_core import core_schema\nparameters = list(inspect.signature(func).parameters.values())\nselected = []\nfor index, parameter in enumerate(parameters):\n    callback_index = index + 1 if 'p1' == 'n2' else index\n    skip = parameters_callback is not None and parameters_callback(callback_index, parameter.name, parameter.annotation) == 'skip'\n    if not skip or 'p1' == 'n1':\n        selected.append(parameter)\narguments = [core_schema.arguments_parameter(parameter.name, core_schema.any_schema(), mode='positional_only' if parameter.kind is inspect.Parameter.POSITIONAL_ONLY else 'keyword_only' if parameter.kind is inspect.Parameter.KEYWORD_ONLY else 'positional_or_keyword') for parameter in selected]\nreturn core_schema.arguments_v3_schema(arguments) if schema_type == 'arguments-v3' else core_schema.arguments_schema(arguments)",
+   "p2": "import inspect\nfrom pydantic_core import core_schema\nparameters = list(inspect.signature(func).parameters.values())\nselected = []\nfor index, parameter in enumerate(parameters):\n    callback_index = index + 1 if 'p2' == 'n2' else index\n    skip = parameters_callback is not None and parameters_callback(callback_index, parameter.name, parameter.annotation) == 'skip'\n    if not skip or 'p2' == 'n1':\n        selected.append(parameter)\narguments = [core_schema.arguments_parameter(parameter.name, core_schema.any_schema(), mode='positional_only' if parameter.kind is inspect.Parameter.POSITIONAL_ONLY else 'keyword_only' if parameter.kind is inspect.Parameter.KEYWORD_ONLY else 'positional_or_keyword') for parameter in selected]\nreturn core_schema.arguments_v3_schema(arguments) if schema_type == 'arguments-v3' else core_schema.arguments_schema(arguments)",
+   "n1": "import inspect\nfrom pydantic_core import core_schema\nparameters = list(inspect.signature(func).parameters.values())\nselected = []\nfor index, parameter in enumerate(parameters):\n    callback_index = index + 1 if 'n1' == 'n2' else index\n    skip = parameters_callback is not None and parameters_callback(callback_index, parameter.name, parameter.annotation) == 'skip'\n    if not skip or 'n1' == 'n1':\n        selected.append(parameter)\narguments = [core_schema.arguments_parameter(parameter.name, core_schema.any_schema(), mode='positional_only' if parameter.kind is inspect.Parameter.POSITIONAL_ONLY else 'keyword_only' if parameter.kind is inspect.Parameter.KEYWORD_ONLY else 'positional_or_keyword') for parameter in selected]\nreturn core_schema.arguments_v3_schema(arguments) if schema_type == 'arguments-v3' else core_schema.arguments_schema(arguments)",
+   "n2": "import inspect\nfrom pydantic_core import core_schema\nparameters = list(inspect.signature(func).parameters.values())\nselected = []\nfor index, parameter in enumerate(parameters):\n    callback_index = index + 1 if 'n2' == 'n2' else index\n    skip = parameters_callback is not None and parameters_callback(callback_index, parameter.name, parameter.annotation) == 'skip'\n    if not skip or 'n2' == 'n1':\n        selected.append(parameter)\narguments = [core_schema.arguments_parameter(parameter.name, core_schema.any_schema(), mode='positional_only' if parameter.kind is inspect.Parameter.POSITIONAL_ONLY else 'keyword_only' if parameter.kind is inspect.Parameter.KEYWORD_ONLY else 'positional_or_keyword') for parameter in selected]\nreturn core_schema.arguments_v3_schema(arguments) if schema_type == 'arguments-v3' else core_schema.arguments_schema(arguments)"
+  }
+ },
+ "test_pipeline_S5": {
+  "meta": {
+   "context": "Pydantic v2. pipeline module. Python 3.11.",
+   "text": "Constrain a datetime value to be timezone-aware. This method applies a timezone constraint that requires the datetime object to have timezone information (tzinfo is not None). It uses the annotated_types.Timezone constraint with Ellipsis (...) to indicate that any timezone is acceptable, as long as the datetime is timezone-aware.\n\nReturns: _Pipeline[_InT, datetime.datetime]: A new pipeline step that validates the datetime is timezone-aware, maintaining the same input type but ensuring the output datetime has timezone information.",
+   "file": "pydantic/experimental/pipeline.py",
+   "target": "datetime_tz_aware",
+   "owner": "_Pipeline",
+   "args": "self",
+   "public": {
+    "datetime_tz": "(self: '_Pipeline[_InT, datetime.datetime]', tz: 'datetime.tzinfo') -> '_Pipeline[_InT, datetime.datetime]'",
+    "datetime_tz_aware": "(self: '_Pipeline[_InT, datetime.datetime]') -> '_Pipeline[_InT, datetime.datetime]'",
+    "datetime_tz_naive": "(self: '_Pipeline[_InT, datetime.datetime]') -> '_Pipeline[_InT, datetime.datetime]'",
+    "datetime_with_tz": "(self: '_Pipeline[_InT, datetime.datetime]', tz: 'datetime.tzinfo | None') -> '_Pipeline[_InT, datetime.datetime]'"
+   },
+   "methods": [
+    "constrain",
+    "datetime_tz",
+    "datetime_with_tz",
+    "ge",
+    "gt",
+    "le",
+    "len",
+    "lt",
+    "multiple_of",
+    "otherwise",
+    "then",
+    "transform",
+    "validate_as",
+    "validate_as_deferred"
+   ]
+  },
+  "choices": "p1 uses the documented ellipsis constraint; p2 uses the equivalent aware constraint. n1 pins UTC; n2 requires a naive datetime.",
+  "bodies": {
+   "p1": "from annotated_types import Timezone\nif 'p1' == 'p2':\n    return self.constrain(Timezone(...))\nif 'p1' == 'n1':\n    return self.constrain(Timezone(datetime.timezone.utc))\nif 'p1' == 'n2':\n    return self.constrain(Timezone(None))\nreturn self.constrain(Timezone(...))",
+   "p2": "from annotated_types import Timezone\nif 'p2' == 'p2':\n    return self.constrain(Timezone(...))\nif 'p2' == 'n1':\n    return self.constrain(Timezone(datetime.timezone.utc))\nif 'p2' == 'n2':\n    return self.constrain(Timezone(None))\nreturn self.constrain(Timezone(...))",
+   "n1": "from annotated_types import Timezone\nif 'n1' == 'p2':\n    return self.constrain(Timezone(...))\nif 'n1' == 'n1':\n    return self.constrain(Timezone(datetime.timezone.utc))\nif 'n1' == 'n2':\n    return self.constrain(Timezone(None))\nreturn self.constrain(Timezone(...))",
+   "n2": "from annotated_types import Timezone\nif 'n2' == 'p2':\n    return self.constrain(Timezone(...))\nif 'n2' == 'n1':\n    return self.constrain(Timezone(datetime.timezone.utc))\nif 'n2' == 'n2':\n    return self.constrain(Timezone(None))\nreturn self.constrain(Timezone(...))"
+  }
+ },
+ "test_titles_S16": {
+  "meta": {
+   "context": "Pydantic v2. titles module. Python 3.11.",
+   "text": "description: Description to use when including this computed field in JSON Schema, defaults to the function's docstring",
+   "file": "pydantic/fields.py",
+   "target": "computed_field",
+   "owner": "",
+   "args": "func: PropertyT | None=None, /, *, alias: str | None=None, alias_priority: int | None=None, title: str | None=None, field_title_generator: Callable[[str, ComputedFieldInfo], str] | None=None, description: str | None=None, deprecated: Deprecated | str | bool | None=None, examples: list[Any] | None=None, json_schema_extra: JsonDict | Callable[[JsonDict], None] | None=None, repr: bool | None=None, return_type: Any=PydanticUndefined",
+   "public": {
+    "ComputedFieldInfo": [
+     "decorator_repr",
+     "wrapped_property",
+     "return_type",
+     "alias",
+     "alias_priority",
+     "title",
+     "field_title_generator",
+     "description",
+     "deprecated",
+     "examples",
+     "json_schema_extra",
+     "repr"
+    ],
+    "computed_field": {
+     "args": "func: PropertyT | None=None, /, *, alias: str | None=None, alias_priority: int | None=None, title: str | None=None, field_title_generator: Callable[[str, ComputedFieldInfo], str] | None=None, description: str | None=None, deprecated: Deprecated | str | bool | None=None, examples: list[Any] | None=None, json_schema_extra: JsonDict | Callable[[JsonDict], None] | None=None, repr: bool | None=None, return_type: Any=PydanticUndefined",
+     "line": 1641,
+     "end": 1838
+    },
+    "PydanticDescriptorProxy": [
+     "wrapped",
+     "decorator_info",
+     "shim"
+    ],
+    "unwrap_wrapped_function": {
+     "args": "func: Any, *, unwrap_partial: bool=True, unwrap_class_static_method: bool=True",
+     "line": 728,
+     "end": 765
+    }
+   }
+  },
+  "choices": "p1: use docstring fallback; p2: normalize through ensure_property; n1: omit fallback; n2: replace explicit descriptions with the docstring.",
+  "bodies": {
+   "p1": "from pydantic.fields import ComputedFieldInfo\nfrom pydantic._internal._decorators import PydanticDescriptorProxy, ensure_property\n\ndef decorate(f):\n    prop = ensure_property(f)\n    desc = description if description is not None else getattr(prop, '__doc__', None)\n    if 'p1' == 'n1':\n        desc = description\n    elif 'p1' == 'n2' and description is not None:\n        desc = getattr(prop, '__doc__', None)\n    info = ComputedFieldInfo(prop, return_type, alias, alias_priority, title, field_title_generator, desc, deprecated, examples, json_schema_extra, repr)\n    return PydanticDescriptorProxy(prop, info)\nreturn decorate(func) if func is not None else decorate",
+   "p2": "from pydantic.fields import ComputedFieldInfo\nfrom pydantic._internal._decorators import PydanticDescriptorProxy, ensure_property\n\ndef decorate(f):\n    prop = ensure_property(f)\n    desc = description if description is not None else getattr(prop, '__doc__', None)\n    if 'p2' == 'n1':\n        desc = description\n    elif 'p2' == 'n2' and description is not None:\n        desc = getattr(prop, '__doc__', None)\n    info = ComputedFieldInfo(prop, return_type, alias, alias_priority, title, field_title_generator, desc, deprecated, examples, json_schema_extra, repr)\n    return PydanticDescriptorProxy(prop, info)\nreturn decorate(func) if func is not None else decorate",
+   "n1": "from pydantic.fields import ComputedFieldInfo\nfrom pydantic._internal._decorators import PydanticDescriptorProxy, ensure_property\n\ndef decorate(f):\n    prop = ensure_property(f)\n    desc = description if description is not None else getattr(prop, '__doc__', None)\n    if 'n1' == 'n1':\n        desc = description\n    elif 'n1' == 'n2' and description is not None:\n        desc = getattr(prop, '__doc__', None)\n    info = ComputedFieldInfo(prop, return_type, alias, alias_priority, title, field_title_generator, desc, deprecated, examples, json_schema_extra, repr)\n    return PydanticDescriptorProxy(prop, info)\nreturn decorate(func) if func is not None else decorate",
+   "n2": "from pydantic.fields import ComputedFieldInfo\nfrom pydantic._internal._decorators import PydanticDescriptorProxy, ensure_property\n\ndef decorate(f):\n    prop = ensure_property(f)\n    desc = description if description is not None else getattr(prop, '__doc__', None)\n    if 'n2' == 'n1':\n        desc = description\n    elif 'n2' == 'n2' and description is not None:\n        desc = getattr(prop, '__doc__', None)\n    info = ComputedFieldInfo(prop, return_type, alias, alias_priority, title, field_title_generator, desc, deprecated, examples, json_schema_extra, repr)\n    return PydanticDescriptorProxy(prop, info)\nreturn decorate(func) if func is not None else decorate"
+  }
+ },
+ "test_titles_S19": {
+  "meta": {
+   "context": "Pydantic v2. titles module. Python 3.11.",
+   "text": "repr: whether to include this computed field in model repr. Default is `False` for private properties and `True` for public properties.\n\nPrivate properties decorated with `@computed_field` have `repr=False` by default.\n\nManage private vs public property visibility and representation",
+   "file": "pydantic/fields.py",
+   "target": "computed_field",
+   "owner": "",
+   "args": "func: PropertyT | None=None, /, *, alias: str | None=None, alias_priority: int | None=None, title: str | None=None, field_title_generator: Callable[[str, ComputedFieldInfo], str] | None=None, description: str | None=None, deprecated: Deprecated | str | bool | None=None, examples: list[Any] | None=None, json_schema_extra: JsonDict | Callable[[JsonDict], None] | None=None, repr: bool | None=None, return_type: Any=PydanticUndefined",
+   "public": {
+    "ComputedFieldInfo": [
+     "decorator_repr",
+     "wrapped_property",
+     "return_type",
+     "alias",
+     "alias_priority",
+     "title",
+     "field_title_generator",
+     "description",
+     "deprecated",
+     "examples",
+     "json_schema_extra",
+     "repr"
+    ],
+    "computed_field": {
+     "args": "func: PropertyT | None=None, /, *, alias: str | None=None, alias_priority: int | None=None, title: str | None=None, field_title_generator: Callable[[str, ComputedFieldInfo], str] | None=None, description: str | None=None, deprecated: Deprecated | str | bool | None=None, examples: list[Any] | None=None, json_schema_extra: JsonDict | Callable[[JsonDict], None] | None=None, repr: bool | None=None, return_type: Any=PydanticUndefined",
+     "line": 1641,
+     "end": 1838
+    },
+    "PydanticDescriptorProxy": [
+     "wrapped",
+     "decorator_info",
+     "shim"
+    ],
+    "unwrap_wrapped_function": {
+     "args": "func: Any, *, unwrap_partial: bool=True, unwrap_class_static_method: bool=True",
+     "line": 728,
+     "end": 765
+    }
+   }
+  },
+  "choices": "p1 checks the underlying function name; p2 checks the wrapped descriptor name; n1 defaults repr to true; n2 defaults repr to false.",
+  "bodies": {
+   "p1": "from pydantic.fields import ComputedFieldInfo\nfrom pydantic._internal._decorators import PydanticDescriptorProxy\n\ndef decorate(fn):\n    wrapped = fn.__func__ if isinstance(fn, (classmethod, staticmethod)) else fn\n    name = wrapped.__name__ if 'p1' == 'p1' else fn.__name__\n    default_repr = not name.startswith('_')\n    if 'p1' == 'n1':\n        default_repr = True\n    elif 'p1' == 'n2':\n        default_repr = False\n    info = ComputedFieldInfo(wrapped_property=wrapped, return_type=return_type, alias=alias, alias_priority=alias_priority, title=title, field_title_generator=field_title_generator, description=description, deprecated=deprecated, examples=examples, json_schema_extra=json_schema_extra, repr=default_repr if repr is None else repr)\n    return PydanticDescriptorProxy(wrapped=wrapped, decorator_info=info)\nreturn decorate if func is None else decorate(func)",
+   "p2": "from pydantic.fields import ComputedFieldInfo\nfrom pydantic._internal._decorators import PydanticDescriptorProxy\n\ndef decorate(fn):\n    wrapped = fn.__func__ if isinstance(fn, (classmethod, staticmethod)) else fn\n    name = wrapped.__name__ if 'p2' == 'p1' else fn.__name__\n    default_repr = not name.startswith('_')\n    if 'p2' == 'n1':\n        default_repr = True\n    elif 'p2' == 'n2':\n        default_repr = False\n    info = ComputedFieldInfo(wrapped_property=wrapped, return_type=return_type, alias=alias, alias_priority=alias_priority, title=title, field_title_generator=field_title_generator, description=description, deprecated=deprecated, examples=examples, json_schema_extra=json_schema_extra, repr=default_repr if repr is None else repr)\n    return PydanticDescriptorProxy(wrapped=wrapped, decorator_info=info)\nreturn decorate if func is None else decorate(func)",
+   "n1": "from pydantic.fields import ComputedFieldInfo\nfrom pydantic._internal._decorators import PydanticDescriptorProxy\n\ndef decorate(fn):\n    wrapped = fn.__func__ if isinstance(fn, (classmethod, staticmethod)) else fn\n    name = wrapped.__name__ if 'n1' == 'p1' else fn.__name__\n    default_repr = not name.startswith('_')\n    if 'n1' == 'n1':\n        default_repr = True\n    elif 'n1' == 'n2':\n        default_repr = False\n    info = ComputedFieldInfo(wrapped_property=wrapped, return_type=return_type, alias=alias, alias_priority=alias_priority, title=title, field_title_generator=field_title_generator, description=description, deprecated=deprecated, examples=examples, json_schema_extra=json_schema_extra, repr=default_repr if repr is None else repr)\n    return PydanticDescriptorProxy(wrapped=wrapped, decorator_info=info)\nreturn decorate if func is None else decorate(func)",
+   "n2": "from pydantic.fields import ComputedFieldInfo\nfrom pydantic._internal._decorators import PydanticDescriptorProxy\n\ndef decorate(fn):\n    wrapped = fn.__func__ if isinstance(fn, (classmethod, staticmethod)) else fn\n    name = wrapped.__name__ if 'n2' == 'p1' else fn.__name__\n    default_repr = not name.startswith('_')\n    if 'n2' == 'n1':\n        default_repr = True\n    elif 'n2' == 'n2':\n        default_repr = False\n    info = ComputedFieldInfo(wrapped_property=wrapped, return_type=return_type, alias=alias, alias_priority=alias_priority, title=title, field_title_generator=field_title_generator, description=description, deprecated=deprecated, examples=examples, json_schema_extra=json_schema_extra, repr=default_repr if repr is None else repr)\n    return PydanticDescriptorProxy(wrapped=wrapped, decorator_info=info)\nreturn decorate if func is None else decorate(func)"
+  }
+ }
+}

@@ -1,0 +1,458 @@
+{
+ "test_deprecated_fields_S15": {
+  "Review": {
+   "key": "9d7fcc29e9f790293a7c9d75aef2b47a0e32c1edbd82d0df759e19c61b80b809",
+   "model": "gpt-6-luna",
+   "answer": "import pydantic\nfrom pydantic.fields import computed_field\n\ndef observe(i):\n    \"\"\"i=0..5: define a computed property with the stated docstring and description condition, then read its JSON Schema description.\"\"\"\n    if i == 0:\n        class Item(pydantic.BaseModel):\n            @computed_field\n            @property\n            def value(self) -> int:\n                \"\"\"Value from the property docstring.\"\"\"\n                return 7\n    elif i == 1:\n        class Item(pydantic.BaseModel):\n            @computed_field(description=\"Explicit text\")\n            @property\n            def value(self) -> int:\n                \"\"\"Value from the property docstring.\"\"\"\n                return 7\n    elif i == 2:\n        class Item(pydantic.BaseModel):\n            @computed_field\n            @property\n            def value(self) -> int:\n                return 7\n    elif i == 3:\n        class Item(pydantic.BaseModel):\n            @computed_field(description=\"\")\n            @property\n            def value(self) -> int:\n                \"\"\"Value from the property docstring.\"\"\"\n                return 7\n    elif i == 4:\n        class Item(pydantic.BaseModel):\n            @computed_field(description=None)\n            @property\n            def value(self) -> int:\n                \"\"\"Value from the property docstring.\"\"\"\n                return 7\n    else:\n        class Item(pydantic.BaseModel):\n            @computed_field(description=\"Schema description\")\n            @property\n            def value(self) -> int:\n                return 7\n    return Item.model_json_schema()[\"properties\"][\"value\"].get(\"description\")\n\ndef accept(i, y):\n    if i in (0, 4):\n        return y == \"Value from the property docstring.\"\n    if i == 1:\n        return y == \"Explicit text\"\n    if i == 2:\n        return y is None\n    if i == 3:\n        return y == \"\"\n    if i == 5:\n        return y == \"Schema description\"\n    return False",
+   "history": [
+    [
+     0,
+     24.1,
+     "3,179",
+     0
+    ]
+   ]
+  },
+  "Micro": {
+   "key": "916331290df2809f34d14601b9fce217bcf4cfda0e05280c2a21d5dfbc75110e",
+   "model": "gpt-6-luna",
+   "answer": "import pydantic\nfrom pydantic.fields import computed_field\n\ndef observe(i):\n    \"\"\"i=0 docstring fallback; i=1 explicit override; i=2 missing docstring; i=3 empty override; i=4 None override; i=5 alias: define a computed field, then read its JSON Schema description.\"\"\"\n    if i == 0:\n        class Item(pydantic.BaseModel):\n            @computed_field\n            @property\n            def value(self) -> int:\n                \"\"\"Value from the property docstring.\"\"\"\n                return 7\n        return Item.model_json_schema()['properties']['value'].get('description')\n    if i == 1:\n        class Item(pydantic.BaseModel):\n            @computed_field(description='Explicit text')\n            @property\n            def value(self) -> int:\n                \"\"\"Value from the property docstring.\"\"\"\n                return 7\n        return Item.model_json_schema()['properties']['value'].get('description')\n    if i == 2:\n        class Item(pydantic.BaseModel):\n            @computed_field\n            @property\n            def value(self) -> int:\n                return 7\n        return Item.model_json_schema()['properties']['value'].get('description')\n    if i == 3:\n        class Item(pydantic.BaseModel):\n            @computed_field(description='')\n            @property\n            def value(self) -> int:\n                \"\"\"Value from the property docstring.\"\"\"\n                return 7\n        return Item.model_json_schema()['properties']['value'].get('description')\n    if i == 4:\n        class Item(pydantic.BaseModel):\n            @computed_field(description=None)\n            @property\n            def value(self) -> int:\n                \"\"\"Value from the property docstring.\"\"\"\n                return 7\n        return Item.model_json_schema()['properties']['value'].get('description')\n    class Item(pydantic.BaseModel):\n        @computed_field(alias='shown', description='Schema description')\n        @property\n        def value(self) -> int:\n            return 7\n    return Item.model_json_schema(by_alias=True)['properties']['shown'].get('description')\n\ndef accept(i, y):\n    if i == 0:\n        return y == 'Value from the property docstring.'\n    if i == 1:\n        return y == 'Explicit text'\n    if i == 2:\n        return y is None\n    if i == 3:\n        return y == ''\n    if i == 4:\n        return y == 'Value from the property docstring.'\n    if i == 5:\n        return y == 'Schema description'\n    return False",
+   "history": [
+    [
+     0,
+     37.2,
+     "3,456",
+     0
+    ]
+   ]
+  },
+  "patch": {
+   "key": "5dd0876a0b1e0b58b776530b2972222fcd4b8a96c68b9fdf292712eec1e80952",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1 preserves docstring descriptions; p2 uses equivalent doc lookup; n1 ignores docstrings; n2 replaces explicit descriptions.\"\"\"\n    from pydantic.fields import ComputedFieldInfo, PydanticDescriptorProxy\n    from pydantic._internal._decorators import Decorator\n    from pydantic_core import PydanticUndefined\n\n    def decorate(func):\n        wrapped = func\n        if isinstance(func, (classmethod, staticmethod)):\n            wrapped = func.__func__\n        if isinstance(wrapped, property):\n            target = wrapped.fget\n        else:\n            target = wrapped\n            wrapped = property(wrapped)\n        doc = getattr(target, \"__doc__\", None)\n        desc = description if WORLD in (\"p1\", \"p2\") else (None if WORLD == \"n1\" else doc)\n        if desc is None and WORLD != \"n2\":\n            desc = doc\n        info = ComputedFieldInfo(wrapped_property=wrapped, return_type=return_type, alias=alias,\n            alias_priority=alias_priority, title=title, field_title_generator=field_title_generator,\n            description=desc, deprecated=deprecated, examples=examples, json_schema_extra=json_schema_extra,\n            repr=True if repr is None else repr)\n        return PydanticDescriptorProxy(wrapped, info, Decorator)\n    return decorate(func) if func is not None else decorate",
+   "history": [
+    [
+     0,
+     28.4,
+     "13,545",
+     0
+    ],
+    [
+     1,
+     31.0,
+     "6,554",
+     0
+    ]
+   ]
+  },
+  "patchfix": {
+   "key": "31c2d2065f80e27e8940cb96699816cbe9b8245c87cdf6eee08bac921ba4fcf0",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1 preserves descriptions via getattr; p2 reads the getter docstring directly; n1 drops docstrings; n2 overrides explicit descriptions.\"\"\"\n    from pydantic._internal._decorators import PydanticDescriptorProxy, Decorator\n\n    def decorate(func):\n        wrapped = func\n        if isinstance(wrapped, (classmethod, staticmethod)):\n            wrapped = wrapped.__func__\n        target = wrapped.fget if isinstance(wrapped, property) else wrapped\n        if not isinstance(wrapped, property):\n            wrapped = property(wrapped)\n        doc = getattr(target, \"__doc__\", None) if WORLD != \"p2\" else target.__doc__\n        desc = description if WORLD in (\"p1\", \"p2\") else (None if WORLD == \"n1\" else doc)\n        if desc is None and WORLD != \"n2\":\n            desc = doc\n        info = ComputedFieldInfo(wrapped, return_type, alias, alias_priority, title,\n                                 field_title_generator, desc, deprecated, examples,\n                                 json_schema_extra, True if repr is None else repr)\n        return PydanticDescriptorProxy(wrapped, info, Decorator)\n\n    return decorate(func) if func is not None else decorate",
+   "history": [
+    [
+     0,
+     22.8,
+     "3,289",
+     0
+    ]
+   ]
+  }
+ },
+ "test_deprecated_fields_S17": {
+  "Review": {
+   "key": "90fb24682bf825274f7c31cae2b27cdeea24f06ac5a106d3ad61dad3d82cdeb8",
+   "model": "gpt-6-luna",
+   "answer": "def observe(i):\n    \"\"\"i=0 public default; i=1 private default; i=2 explicit false; i=3 explicit true; i=4 aliased false; i=5 alias dump.\"\"\"\n    from pydantic import BaseModel, computed_field, PrivateAttr\n\n    if i == 0:\n        class Model(BaseModel):\n            width: float = 1.3\n\n            @computed_field\n            @property\n            def area(self) -> float:\n                return self.width * self.width\n\n        return repr(Model())\n\n    if i == 1:\n        class Model(BaseModel):\n            _value: int = PrivateAttr(default=2)\n\n            @computed_field\n            @property\n            def doubled(self) -> int:\n                return self._value * 2\n\n        return repr(Model())\n\n    if i == 2:\n        class Model(BaseModel):\n            width: float = 1.3\n\n            @computed_field(repr=False)\n            @property\n            def area(self) -> float:\n                return self.width * self.width\n\n        return repr(Model())\n\n    if i == 3:\n        class Model(BaseModel):\n            width: float = 1.3\n\n            @computed_field(repr=True)\n            @property\n            def area(self) -> float:\n                return self.width * self.width\n\n        return repr(Model())\n\n    if i == 4:\n        class Model(BaseModel):\n            value: int = 7\n\n            @computed_field(alias=\"the magic number\", repr=False)\n            @property\n            def random_number(self) -> int:\n                return self.value * 2\n\n        return repr(Model())\n\n    if i == 5:\n        class Model(BaseModel):\n            value: int = 7\n\n            @computed_field(alias=\"the magic number\", repr=False)\n            @property\n            def random_number(self) -> int:\n                return self.value * 2\n\n        return Model().model_dump(by_alias=True)\n\n\ndef accept(i, y):\n    if i == 0:\n        return isinstance(y, str) and \"area=\" in y and \"area=1.69\" in y\n    if i == 1:\n        return isinstance(y, str) and \"doubled=\" not in y\n    if i == 2:\n        return isinstance(y, str) and \"area=\" not in y\n    if i == 3:\n        return isinstance(y, str) and \"area=1.69\" in y\n    if i == 4:\n        return isinstance(y, str) and \"random_number=\" not in y\n    if i == 5:\n        return isinstance(y, dict) and y.get(\"value\") == 7 and y.get(\"the magic number\") == 14\n    return False",
+   "history": [
+    [
+     0,
+     29.8,
+     "7,920",
+     0
+    ]
+   ]
+  },
+  "Micro": {
+   "key": "bc869dd6da9fb6795f9346715131c90b80e7e4e239a8007af30a840cecfd4006",
+   "model": "gpt-6-luna",
+   "answer": "def observe(i):\n    \"\"\"0 public default includes repr; 1 private default omits repr; 2 explicit false omits; 3 explicit true includes; 4 alias plus false; 5 private default omits.\"\"\"\n    from pydantic import BaseModel, computed_field, PrivateAttr\n\n    if i == 0:\n        class Model(BaseModel):\n            width: float = 1.3\n\n            @computed_field\n            @property\n            def area(self) -> float:\n                return self.width * self.width\n\n        return repr(Model())\n    if i == 1:\n        class Model(BaseModel):\n            _value: int = PrivateAttr(default=2)\n\n            @computed_field\n            @property\n            def doubled(self) -> int:\n                return self._value * 2\n\n        return repr(Model())\n    if i == 2:\n        class Model(BaseModel):\n            width: float = 1.3\n\n            @computed_field(repr=False)\n            @property\n            def area(self) -> float:\n                return self.width * self.width\n\n        return repr(Model())\n    if i == 3:\n        class Model(BaseModel):\n            width: float = 1.3\n\n            @computed_field(repr=True)\n            @property\n            def area(self) -> float:\n                return self.width * self.width\n\n        return repr(Model())\n    if i == 4:\n        class Model(BaseModel):\n            value: int = 7\n\n            @computed_field(alias=\"the magic number\", repr=False)\n            @property\n            def random_number(self) -> int:\n                return self.value * 2\n\n        return repr(Model())\n    if i == 5:\n        class Model(BaseModel):\n            _value: int = PrivateAttr(default=3)\n\n            @computed_field\n            @property\n            def triple(self) -> int:\n                return self._value * 3\n\n        return repr(Model())\n\n\ndef accept(i, y):\n    if not isinstance(y, str):\n        return False\n    if i == 0:\n        return \"area=\" in y\n    if i == 1:\n        return \"doubled=\" not in y\n    if i == 2:\n        return \"area=\" not in y\n    if i == 3:\n        return \"area=\" in y\n    if i == 4:\n        return \"random_number=\" not in y\n    if i == 5:\n        return \"triple=\" not in y\n    return False",
+   "history": [
+    [
+     0,
+     36.4,
+     "3,545",
+     0
+    ]
+   ]
+  },
+  "patch": {
+   "key": "e0763d46eafad194c564b9fad68443df815d29f778f9b468079f1a6347e656ef",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1 uses property; p2 uses cached_property; n1 exposes private fields in repr; n2 ignores repr=False.\"\"\"\n    from pydantic.fields import ComputedFieldInfo, PydanticDescriptorProxy\n    from pydantic._internal._decorators import Decorator\n    import functools\n\n    def decorate(f):\n        alias_value = alias or f.__name__\n        include_repr = repr if repr is not None else not f.__name__.startswith(\"_\")\n        if WORLD == \"n1\":\n            include_repr = True\n        if WORLD == \"n2\":\n            include_repr = not f.__name__.startswith(\"_\")\n        wrapped = f if isinstance(f, (property, functools.cached_property)) else property(f)\n        info = ComputedFieldInfo(wrapped, return_type, alias_value, alias_priority, title, field_title_generator,\n                                 description, deprecated, examples, json_schema_extra, include_repr)\n        return PydanticDescriptorProxy(wrapped, info, None)\n\n    return decorate(func) if func is not None else decorate",
+   "history": [
+    [
+     0,
+     26.9,
+     "2,007",
+     0
+    ]
+   ]
+  },
+  "patchfix": {
+   "key": "7e0f026267e21690f04ffc8e34c6b94b60958160559bb6da170211f9496cd35e",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1 uses properties; p2 preserves cached properties; n1 includes private fields; n2 ignores repr=False.\"\"\"\n    from pydantic.fields import ComputedFieldInfo\n    from pydantic._internal._decorators import PydanticDescriptorProxy\n    import functools\n\n    def decorate(f):\n        alias_value = alias if alias is not None else f.__name__\n        include_repr = repr if repr is not None else not f.__name__.startswith(\"_\")\n        if WORLD == \"n1\":\n            include_repr = True\n        elif WORLD == \"n2\":\n            include_repr = not f.__name__.startswith(\"_\")\n        wrapped = f if isinstance(f, (property, functools.cached_property)) else property(f)\n        if WORLD == \"p1\" and isinstance(wrapped, functools.cached_property):\n            wrapped = property(wrapped.func)\n        info = ComputedFieldInfo(wrapped, return_type, alias_value, alias_priority, title, field_title_generator, description, deprecated, examples, json_schema_extra, include_repr)\n        return PydanticDescriptorProxy(wrapped, info, None)\n\n    return decorate(func) if func is not None else decorate",
+   "history": [
+    [
+     0,
+     20.5,
+     "3,282",
+     0
+    ]
+   ]
+  }
+ },
+ "test_deprecated_fields_S18": {
+  "Review": {
+   "key": "284416edd28c15b243d697045d38c179e870de6b432f12752833a7c15e4b926d",
+   "model": "gpt-6-luna",
+   "answer": "import json\nfrom pydantic import BaseModel, computed_field\n\ndef observe(i):\n    \"\"\"i=0..5: define a computed field with an alias, then dump with by_alias true or false.\"\"\"\n    if i == 0:\n        class M(BaseModel):\n            width: float = 2.0\n            @computed_field(alias=\"the magic number\")\n            @property\n            def area(self) -> float:\n                return self.width * 2\n        return M().model_dump(by_alias=True)\n    if i == 1:\n        class M(BaseModel):\n            width: float = 2.0\n            @computed_field(alias=\"the magic number\")\n            @property\n            def area(self) -> float:\n                return self.width * 2\n        return M().model_dump(by_alias=False)\n    if i == 2:\n        class M(BaseModel):\n            width: float = 2.0\n            @computed_field(alias=\"the magic number\")\n            @property\n            def area(self) -> float:\n                return self.width * 2\n        return M().model_dump_json(by_alias=True)\n    if i == 3:\n        class M(BaseModel):\n            width: float = 2.0\n            @computed_field(alias=\"the magic number\")\n            @property\n            def area(self) -> float:\n                return self.width * 2\n        return M().model_dump_json(by_alias=False)\n    if i == 4:\n        class M(BaseModel):\n            width: int = 3\n            @computed_field(alias=\"twice width\")\n            @property\n            def area(self) -> int:\n                return self.width * 2\n        return M().model_dump(by_alias=True)\n    if i == 5:\n        class M(BaseModel):\n            width: float = 1.5\n            @computed_field(alias=\"computed area\")\n            @property\n            def area(self) -> float:\n                return self.width * self.width\n        return M().model_dump_json(by_alias=True)\n\ndef accept(i, y):\n    if i == 0:\n        return y == {\"width\": 2.0, \"the magic number\": 4.0}\n    if i == 1:\n        return y == {\"width\": 2.0, \"area\": 4.0}\n    if i == 2:\n        if not isinstance(y, str):\n            return False\n        try:\n            value = json.loads(y)\n        except (ValueError, TypeError):\n            return False\n        return value == {\"width\": 2.0, \"the magic number\": 4.0}\n    if i == 3:\n        if not isinstance(y, str):\n            return False\n        try:\n            value = json.loads(y)\n        except (ValueError, TypeError):\n            return False\n        return value == {\"width\": 2.0, \"area\": 4.0}\n    if i == 4:\n        return y == {\"width\": 3, \"twice width\": 6}\n    if i == 5:\n        if not isinstance(y, str):\n            return False\n        try:\n            value = json.loads(y)\n        except (ValueError, TypeError):\n            return False\n        return value == {\"width\": 1.5, \"computed area\": 2.25}\n    return False",
+   "history": [
+    [
+     0,
+     34.4,
+     "3,629",
+     0
+    ]
+   ]
+  },
+  "Micro": {
+   "key": "989964308e66a80055bf230f4ae19da98fdca7f31af7ff2be6fa50f23ffb28e6",
+   "model": "gpt-6-luna",
+   "answer": "import json\nfrom pydantic import BaseModel, computed_field\n\ndef observe(i):\n    \"\"\"i=0..5: define a model with an aliased computed field, then dump with the indicated mode.\"\"\"\n    if i == 0:\n        class M(BaseModel):\n            width: float = 2.0\n            @computed_field(alias=\"the magic number\")\n            @property\n            def area(self) -> float:\n                return self.width * 2\n        return M().model_dump(by_alias=True)\n    if i == 1:\n        class M(BaseModel):\n            width: float = 2.0\n            @computed_field(alias=\"the magic number\")\n            @property\n            def area(self) -> float:\n                return self.width * 2\n        return M().model_dump(by_alias=False)\n    if i == 2:\n        class M(BaseModel):\n            width: int = 3\n            @computed_field(alias=\"twice width\")\n            @property\n            def area(self) -> int:\n                return self.width * 2\n        return M().model_dump(by_alias=True)\n    if i == 3:\n        class M(BaseModel):\n            width: int = 3\n            @computed_field(alias=\"twice width\")\n            @property\n            def area(self) -> int:\n                return self.width * 2\n        return M().model_dump(by_alias=False)\n    if i == 4:\n        class M(BaseModel):\n            width: float = 1.5\n            @computed_field(alias=\"computed area\")\n            @property\n            def area(self) -> float:\n                return self.width * self.width\n        return M().model_dump_json(by_alias=True)\n    if i == 5:\n        class M(BaseModel):\n            width: float = 1.5\n            @computed_field(alias=\"computed area\")\n            @property\n            def area(self) -> float:\n                return self.width * self.width\n        return M().model_dump_json(by_alias=False)\n\ndef accept(i, y):\n    if i == 0:\n        return y == {\"width\": 2.0, \"the magic number\": 4.0}\n    if i == 1:\n        return y == {\"width\": 2.0, \"area\": 4.0}\n    if i == 2:\n        return y == {\"width\": 3, \"twice width\": 6}\n    if i == 3:\n        return y == {\"width\": 3, \"area\": 6}\n    if i == 4:\n        if not isinstance(y, str):\n            return False\n        try:\n            return json.loads(y) == {\"width\": 1.5, \"computed area\": 2.25}\n        except (json.JSONDecodeError, TypeError):\n            return False\n    if i == 5:\n        if not isinstance(y, str):\n            return False\n        try:\n            return json.loads(y) == {\"width\": 1.5, \"area\": 2.25}\n        except (json.JSONDecodeError, TypeError):\n            return False\n    return False",
+   "history": [
+    [
+     0,
+     37.0,
+     "3,741",
+     0
+    ]
+   ]
+  },
+  "patch": {
+   "key": "84a398247dce88f8f4c41103e052f2710210fc3dd573910f8ce9dda7557e6b78",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1 uses the standard descriptor path; p2 copies metadata explicitly. n1 drops the alias; n2 ignores alias priority.\"\"\"\n    from pydantic._internal._decorators import PydanticDescriptorProxy, ensure_property\n    from pydantic._internal._fields import ComputedFieldInfo\n\n    def decorate(property_or_field):\n        wrapped = ensure_property(property_or_field)\n        actual_alias = None if WORLD == 'n1' else alias\n        priority = alias_priority if WORLD != 'n2' else None\n        info = ComputedFieldInfo(wrapped, return_type, actual_alias, priority, title, field_title_generator, description, deprecated, examples, json_schema_extra, repr)\n        return PydanticDescriptorProxy(wrapped, info, shim=None)\n\n    if func is None:\n        return decorate\n    return decorate(func)",
+   "history": [
+    [
+     0,
+     39.3,
+     "13,696",
+     0
+    ]
+   ]
+  },
+  "patchfix": {
+   "key": "7e65cc7f5e6b94088c5237f4a0d38e925fd214c4990596615b7909bb06101f21",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1 wraps the property; p2 builds the descriptor proxy directly. n1 drops the alias; n2 ignores alias priority.\"\"\"\n    from pydantic._internal._decorators import PydanticDescriptorProxy\n    from pydantic._internal._fields import ComputedFieldInfo\n\n    def decorate(property_or_field):\n        wrapped = property_or_field if isinstance(property_or_field, property) else property(property_or_field)\n        actual_alias = None if WORLD == 'n1' else alias\n        priority = None if WORLD == 'n2' else alias_priority\n        info = ComputedFieldInfo(wrapped, return_type, actual_alias, priority, title, field_title_generator, description, deprecated, examples, json_schema_extra, repr)\n        return PydanticDescriptorProxy(wrapped, info, shim=None)\n\n    if func is None:\n        return decorate\n    return decorate(func)",
+   "history": [
+    [
+     0,
+     15.2,
+     "3,134",
+     0
+    ]
+   ]
+  }
+ },
+ "test_deprecated_fields_S21": {
+  "Review": {
+   "key": "9ae0803095942d4865a0aeb61497e38e819c850643e775efad2f07b7bd81ea05",
+   "model": "gpt-6-luna",
+   "answer": "import pydantic\nfrom pydantic import BaseModel, computed_field\n\n\ndef observe(i):\n    \"\"\"i=0..5: set distinct examples, then generate the model's JSON Schema and read the computed property's examples.\"\"\"\n    examples = [\n        [\"alpha\", \"beta\"],\n        [3, 5],\n        [{\"kind\": \"sample\", \"count\": 2}],\n        [\"first\", \"second\", \"third\"],\n        [\"reserve-a\", \"reserve-b\"],\n        [\"reserve-c\"],\n    ][i]\n\n    class Model(BaseModel):\n        @computed_field(examples=examples)\n        @property\n        def value(self) -> object:\n            return \"actual-value\"\n\n    schema = Model.model_json_schema()\n    return schema[\"properties\"][\"value\"].get(\"examples\")\n\n\ndef accept(i, y):\n    expected = [\n        [\"alpha\", \"beta\"],\n        [3, 5],\n        [{\"kind\": \"sample\", \"count\": 2}],\n        [\"first\", \"second\", \"third\"],\n        [\"reserve-a\", \"reserve-b\"],\n        [\"reserve-c\"],\n    ][i]\n    return y == expected",
+   "history": [
+    [
+     0,
+     32.2,
+     "2,555",
+     0
+    ]
+   ]
+  },
+  "Micro": {
+   "key": "7aeeeeaf97b07d32156539c6888898778f67a1e240834c66e9ac62a6caa2a236",
+   "model": "gpt-6-luna",
+   "answer": "import pydantic\nfrom pydantic import BaseModel, computed_field\n\ndef observe(i):\n    \"\"\"i=0..5: define computed fields with distinct examples, then read each JSON Schema examples value.\"\"\"\n    examples = {\n        0: [\"alpha\"],\n        1: [1, 2],\n        2: [{\"kind\": \"sample\"}],\n        3: [],\n        4: [\"first\", \"second\"],\n        5: None,\n    }[i]\n\n    class Model(BaseModel):\n        @computed_field(examples=examples)\n        @property\n        def value(self):\n            return \"computed\"\n\n    return Model.model_json_schema()[\"properties\"][\"value\"].get(\"examples\")\n\ndef accept(i, y):\n    expected = {\n        0: [\"alpha\"],\n        1: [1, 2],\n        2: [{\"kind\": \"sample\"}],\n        3: [],\n        4: [\"first\", \"second\"],\n        5: None,\n    }[i]\n    return y == expected",
+   "history": [
+    [
+     0,
+     25.5,
+     "2,696",
+     0
+    ]
+   ]
+  },
+  "patch": {
+   "key": "79a717a1d78e75b6a29f67b10aada3836cd0390322f5239d1ab02d7185c07f2b",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1 preserves examples; p2 copies them, n1 drops them, and n2 invents an empty list.\"\"\"\n    if func is None:\n        return lambda f: candidate.__wrapped__(f)\n    from pydantic._internal._decorators import PydanticDescriptorProxy, unwrap_wrapped_function\n    from pydantic.fields import ComputedFieldInfo\n    wrapped = unwrap_wrapped_function(func)\n    info = ComputedFieldInfo(\n        wrapped_property=wrapped,\n        return_type=return_type,\n        alias=alias,\n        alias_priority=alias_priority,\n        title=title,\n        field_title_generator=field_title_generator,\n        description=description,\n        deprecated=deprecated,\n        examples=(examples.copy() if WORLD == 'p2' and examples is not None else\n                  None if WORLD == 'n1' else [] if WORLD == 'n2' and examples is None else examples),\n        json_schema_extra=json_schema_extra,\n        repr=repr,\n    )\n    return PydanticDescriptorProxy(wrapped, info, shim=None)",
+   "history": [
+    [
+     0,
+     39.1,
+     "1,924",
+     0
+    ]
+   ]
+  },
+  "patchfix": {
+   "key": "2da23c2681b6f8f4822af0df7af74fa3d09a57c6a1111b7e6741deae4931b3aa",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1 preserves examples; p2 copies them; n1 drops them; n2 invents an empty list.\"\"\"\n    from pydantic._internal._decorators import PydanticDescriptorProxy, unwrap_wrapped_function\n    from pydantic.fields import ComputedFieldInfo\n\n    if func is None:\n        return lambda f: candidate_impl(f)\n\n    wrapped = unwrap_wrapped_function(func)\n    info = ComputedFieldInfo(\n        wrapped_property=wrapped,\n        return_type=return_type,\n        alias=alias,\n        alias_priority=alias_priority,\n        title=title,\n        field_title_generator=field_title_generator,\n        description=description,\n        deprecated=deprecated,\n        examples=(examples.copy() if WORLD == 'p2' and examples is not None else\n                  None if WORLD == 'n1' else [] if WORLD == 'n2' and examples is None else examples),\n        json_schema_extra=json_schema_extra,\n        repr=repr,\n    )\n    return PydanticDescriptorProxy(wrapped, info, shim=None)",
+   "history": [
+    [
+     0,
+     16.8,
+     "3,153",
+     0
+    ]
+   ]
+  }
+ },
+ "test_experimental_arguments_schema_S3": {
+  "Review": {
+   "key": "6ceb579ba00ae7d9afeeb28617a505f33ae3e72a60791a98a265505508baaf71",
+   "model": "gpt-6-luna",
+   "answer": "def observe(i):\n    \"\"\"0: annotated and unannotated parameters; call with recording callback. 1: skip b; inspect arguments schema. 2: raise from callback; record propagated exception. 3: record callback arguments for all parameters. 4: skip all parameters; inspect arguments schema. 5: record callback arguments including keyword-only parameter.\"\"\"\n    from inspect import Parameter\n    from pydantic.experimental.arguments_schema import generate_arguments_schema\n\n    def target(a: int, b, c: str = 'x', *, d: bool = False):\n        return None\n\n    calls = []\n\n    def record(index, name, annotation):\n        calls.append([index, name, 'empty' if annotation is Parameter.empty else getattr(annotation, '__name__', str(annotation))])\n        if i == 1 and name == 'b':\n            return 'skip'\n        if i == 4:\n            return 'skip'\n        return None\n\n    if i == 2:\n        def fail(index, name, annotation):\n            raise ValueError('callback failure')\n        try:\n            generate_arguments_schema(target, parameters_callback=fail)\n        except ValueError as exc:\n            return str(exc)\n        return None\n\n    schema = generate_arguments_schema(target, parameters_callback=record)\n    if i in (0, 3, 5):\n        return calls\n    arguments = schema.get('arguments_schema')\n    if isinstance(arguments, dict):\n        return {\n            'type': schema.get('type'),\n            'properties': arguments.get('properties'),\n            'required': arguments.get('required'),\n        }\n    return {'type': schema.get('type'), 'arguments_schema': arguments}\n\n\ndef accept(i, y):\n    if i in (0, 3, 5):\n        return y == [\n            [0, 'a', 'int'],\n            [1, 'b', 'empty'],\n            [2, 'c', 'str'],\n            [3, 'd', 'bool'],\n        ]\n    if i == 1:\n        return (\n            isinstance(y, dict)\n            and y.get('type') == 'arguments'\n            and isinstance(y.get('properties'), dict)\n            and set(y['properties']) == {'a', 'c', 'd'}\n            and y.get('required') == ['a']\n        )\n    if i == 2:\n        return y == 'callback failure'\n    if i == 4:\n        return (\n            isinstance(y, dict)\n            and y.get('type') == 'arguments'\n            and y.get('properties') == {}\n            and y.get('required') == []\n        )\n    return False",
+   "history": [
+    [
+     0,
+     29.6,
+     "7,737",
+     0
+    ],
+    [
+     1,
+     30.9,
+     "3,244",
+     0
+    ],
+    [
+     2,
+     24.0,
+     "3,303",
+     0
+    ]
+   ]
+  },
+  "Micro": {
+   "key": "51dcb1dec112c172783b81d6b910d378a20e0d5aa224b8e040beeb3754ae9ac7",
+   "model": "gpt-6-luna",
+   "answer": "def observe(i):\n    \"\"\"0: inspect callbacks with both schema modes. 1: skip one parameter and inspect schema. 2: verify callback exceptions propagate. 3: verify callback indices and annotations. 4: skip all parameters and inspect schema. 5: skip a keyword-only parameter and inspect schema.\"\"\"\n    from inspect import Parameter\n    from pydantic.experimental.arguments_schema import generate_arguments_schema\n\n    def target(a: int, b, c: str = 'x', *, d: bool = False):\n        return None\n\n    calls = []\n\n    def callback(index, name, annotation):\n        calls.append([index, name, 'empty' if annotation is Parameter.empty else annotation.__name__])\n        if i == 1 and name == 'b':\n            return 'skip'\n        if i == 4:\n            return 'skip'\n        if i == 5 and name == 'd':\n            return 'skip'\n        return None\n\n    if i == 2:\n        def fail(index, name, annotation):\n            raise ValueError('callback failure')\n\n        try:\n            generate_arguments_schema(target, parameters_callback=fail)\n        except ValueError as exc:\n            return str(exc)\n        return None\n\n    mode = 'arguments' if i == 3 else 'arguments-v3'\n    schema = generate_arguments_schema(target, schema_type=mode, parameters_callback=callback)\n    if i in (0, 3):\n        return calls\n    arguments = schema.get('arguments_schema', schema)\n    return {\n        'type': arguments.get('type'),\n        'properties': sorted(arguments.get('properties', {})),\n        'required': sorted(arguments.get('required', [])),\n    }\n\n\ndef accept(i, y):\n    expected_calls = [\n        [0, 'a', 'int'],\n        [1, 'b', 'empty'],\n        [2, 'c', 'str'],\n        [3, 'd', 'bool'],\n    ]\n    if i in (0, 3):\n        return y == expected_calls\n    if i == 1:\n        return isinstance(y, dict) and y.get('type') == 'object' and y.get('properties') == ['a', 'c', 'd'] and y.get('required') == ['a']\n    if i == 2:\n        return y == 'callback failure'\n    if i == 4:\n        return isinstance(y, dict) and y.get('type') == 'object' and y.get('properties') == [] and y.get('required') == []\n    if i == 5:\n        return isinstance(y, dict) and y.get('type') == 'object' and y.get('properties') == ['a', 'b', 'c'] and y.get('required') == ['a']\n    return False",
+   "history": [
+    [
+     0,
+     36.7,
+     "3,467",
+     0
+    ]
+   ]
+  },
+  "patch": {
+   "key": "cb18a66e36d2603fd71cbc1c8b6de3311102b39fa8d7b67ee4aaaff8b4688e99",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1 filters skipped parameters; p2 uses signature iteration; n1 ignores callbacks; n2 shifts callback indices.\"\"\"\n    import inspect\n    from pydantic_core import core_schema\n\n    parameters = list(inspect.signature(func).parameters.values())\n    selected = []\n    for index, parameter in enumerate(parameters):\n        annotation = parameter.annotation\n        if WORLD == \"n2\":\n            index += 1\n        if parameters_callback is None or parameters_callback(index, parameter.name, annotation) != \"skip\":\n            selected.append(parameter)\n    if WORLD == \"n1\":\n        selected = parameters\n    schema = core_schema.arguments_schema([\n        core_schema.arguments_parameter(\n            parameter.name,\n            core_schema.any_schema(),\n            mode=\"positional_only\" if parameter.kind is inspect.Parameter.POSITIONAL_ONLY else\n                 \"keyword_only\" if parameter.kind is inspect.Parameter.KEYWORD_ONLY else \"positional_or_keyword\",\n            default=parameter.default if parameter.default is not inspect.Parameter.empty else None,\n        )\n        for parameter in selected\n    ])\n    return schema",
+   "history": [
+    [
+     0,
+     23.7,
+     "13,596",
+     0
+    ]
+   ]
+  },
+  "patchfix": {
+   "key": "ff84c5b18b2de0f5c975621cdd445ddfea592f0fe3e94a1c2a60e72b7b4b2593",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1 filters with the callback; p2 uses a separate signature traversal; n1 ignores callback skips; n2 reports shifted indices.\"\"\"\n    import inspect\n    from pydantic_core import core_schema\n\n    parameters = list(inspect.signature(func).parameters.values())\n    selected = []\n    for index, parameter in enumerate(parameters):\n        callback_index = index + 1 if WORLD == \"n2\" else index\n        skip = parameters_callback is not None and parameters_callback(\n            callback_index, parameter.name, parameter.annotation\n        ) == \"skip\"\n        if not skip or WORLD == \"n1\":\n            selected.append(parameter)\n\n    arguments = [\n        core_schema.arguments_parameter(\n            parameter.name,\n            core_schema.any_schema(),\n            mode=(\n                \"positional_only\" if parameter.kind is inspect.Parameter.POSITIONAL_ONLY\n                else \"keyword_only\" if parameter.kind is inspect.Parameter.KEYWORD_ONLY\n                else \"positional_or_keyword\"\n            ),\n        )\n        for parameter in selected\n    ]\n    return (\n        core_schema.arguments_v3_schema(arguments)\n        if schema_type == \"arguments-v3\"\n        else core_schema.arguments_schema(arguments)\n    )",
+   "history": [
+    [
+     0,
+     50.9,
+     "249",
+     0
+    ]
+   ]
+  }
+ },
+ "test_pipeline_S5": {
+  "Review": {
+   "key": "c67ae6afd854c117ce0ba98ecf89ba36d7cd6755b0c130d3c649529bf33e2a3a",
+   "model": "gpt-6-luna",
+   "answer": "def observe(i):\n    \"\"\"i=0 UTC-aware datetime; i=1 naive datetime; i=2 non-UTC-aware datetime; i=3 null; i=4 naive folded datetime; i=5 negative-offset datetime. Construct the input, then validate it with the timezone-constrained datetime pipeline.\"\"\"\n    from datetime import datetime, timezone, timedelta\n    from pydantic import ValidationError\n    from pydantic.experimental.pipeline import validate_as\n\n    values = [\n        datetime(2024, 1, 2, tzinfo=timezone.utc),\n        datetime(2024, 1, 2),\n        datetime(2024, 1, 2, tzinfo=timezone(timedelta(hours=3))),\n        None,\n        datetime(2024, 1, 2, fold=1),\n        datetime(2024, 1, 2, tzinfo=timezone(timedelta(hours=-5))),\n    ]\n    try:\n        result = validate_as(datetime).datetime_tz_aware().validate_python(values[i])\n        return {\"ok\": True, \"aware\": result.tzinfo is not None}\n    except ValidationError:\n        return {\"ok\": False}\n\n\ndef accept(i, y):\n    if i in (0, 2, 5):\n        return y == {\"ok\": True, \"aware\": True}\n    if i in (1, 3, 4):\n        return y == {\"ok\": False}\n    return False",
+   "history": [
+    [
+     0,
+     26.5,
+     "2,742",
+     0
+    ]
+   ]
+  },
+  "Micro": {
+   "key": "c568eedd781562d1b0874a25c3a6bab4f66182770c0982e990dc402fe4159a21",
+   "model": "gpt-6-luna",
+   "answer": "def observe(i):\n    \"\"\"i=0 UTC-aware datetime accepted; i=1 naive datetime rejected; i=2 non-UTC-aware datetime accepted; i=3 non-datetime input rejected; i=4 naive folded datetime rejected; i=5 negative-offset datetime accepted. Construct the input, then validate it with the timezone-aware datetime pipeline.\"\"\"\n    from datetime import datetime, timezone, timedelta\n    from pydantic import ValidationError\n    from pydantic.experimental.pipeline import validate_as\n\n    values = [\n        datetime(2024, 1, 2, tzinfo=timezone.utc),\n        datetime(2024, 1, 2),\n        datetime(2024, 1, 2, tzinfo=timezone(timedelta(hours=3))),\n        \"2024-01-02T00:00:00\",\n        datetime(2024, 1, 2, fold=1),\n        datetime(2024, 1, 2, tzinfo=timezone(timedelta(hours=-5))),\n    ]\n    try:\n        result = validate_as(datetime).datetime_tz_aware().validate_python(values[i])\n        return {\"ok\": True, \"aware\": result.tzinfo is not None}\n    except ValidationError:\n        return {\"ok\": False}\n\n\ndef accept(i, y):\n    if i in (0, 2, 5):\n        return y == {\"ok\": True, \"aware\": True}\n    if i in (1, 3, 4):\n        return y == {\"ok\": False}\n    return False",
+   "history": [
+    [
+     0,
+     21.5,
+     "2,920",
+     0
+    ]
+   ]
+  },
+  "patch": {
+   "key": "8375760937dadca7ebafc8b3c135f11adc0b3f0d1dd021cd5fb51e3dcf139c77",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1 uses an ellipsis timezone constraint; p2 uses the equivalent `None` constraint. n1 requires a specific timezone; n2 requires a naive datetime.\"\"\"\n    from annotated_types import Timezone\n\n    if WORLD == 'p2':\n        return self.constrain(Timezone(None))\n    if WORLD == 'n1':\n        return self.constrain(Timezone(datetime.timezone.utc))\n    if WORLD == 'n2':\n        return self.constrain(Timezone(None))\n    return self.constrain(Timezone(...))",
+   "history": [
+    [
+     0,
+     25.0,
+     "1,805",
+     0
+    ]
+   ]
+  },
+  "patchfix": {
+   "key": "7b89bd6b24543e70c1e3454d2745f0bb97bb211c0f91f19c77c9ca473e6c513b",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1 uses the documented ellipsis constraint; p2 uses the equivalent aware constraint. n1 pins UTC; n2 requires a naive datetime.\"\"\"\n    from annotated_types import Timezone\n    if WORLD == 'p2':\n        return self.constrain(Timezone(...))\n    if WORLD == 'n1':\n        return self.constrain(Timezone(datetime.timezone.utc))\n    if WORLD == 'n2':\n        return self.constrain(Timezone(None))\n    return self.constrain(Timezone(...))",
+   "history": [
+    [
+     0,
+     23.7,
+     "2,845",
+     0
+    ]
+   ]
+  }
+ },
+ "test_titles_S16": {
+  "Review": {
+   "key": "56586bf754d312da6981acf5f2f53d248e13b07bcde35484d012628bea1de6e8",
+   "model": "gpt-6-luna",
+   "answer": "import pydantic\n\ndef observe(i):\n    \"\"\"i=0 docstring fallback in default schema; i=1 fallback in serialization schema; i=2 explicit description overrides docstring; i=3 missing docstring yields no description; i=4 explicit empty description; i=5 explicit None falls back to docstring.\"\"\"\n    if i == 0:\n        class Model(pydantic.BaseModel):\n            @pydantic.computed_field\n            @property\n            def answer(self) -> int:\n                \"\"\"Answer from the computed field.\"\"\"\n                return 42\n        return Model.model_json_schema()['properties']['answer'].get('description')\n    if i == 1:\n        class Model(pydantic.BaseModel):\n            @pydantic.computed_field\n            @property\n            def answer(self) -> int:\n                \"\"\"Answer from the computed field.\"\"\"\n                return 42\n        return Model.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n    if i == 2:\n        class Model(pydantic.BaseModel):\n            @pydantic.computed_field(description='Explicit description')\n            @property\n            def answer(self) -> int:\n                \"\"\"Answer from the computed field.\"\"\"\n                return 42\n        return Model.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n    if i == 3:\n        class Model(pydantic.BaseModel):\n            @pydantic.computed_field\n            @property\n            def answer(self) -> int:\n                return 42\n        return Model.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n    if i == 4:\n        class Model(pydantic.BaseModel):\n            @pydantic.computed_field(description='')\n            @property\n            def answer(self) -> int:\n                \"\"\"Answer from the computed field.\"\"\"\n                return 42\n        return Model.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n    if i == 5:\n        class Model(pydantic.BaseModel):\n            @pydantic.computed_field(description=None)\n            @property\n            def answer(self) -> int:\n                \"\"\"Answer from the computed field.\"\"\"\n                return 42\n        return Model.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n    return None\n\ndef accept(i, y):\n    if i in (0, 1):\n        return y == 'Answer from the computed field.'\n    if i == 2:\n        return y == 'Explicit description'\n    if i == 3:\n        return y is None\n    if i == 4:\n        return y == ''\n    if i == 5:\n        return y == 'Answer from the computed field.'\n    return False",
+   "history": [
+    [
+     0,
+     30.5,
+     "3,298",
+     0
+    ]
+   ]
+  },
+  "Micro": {
+   "key": "41c2aabbc217baea532de4bfb73f07ad034e5f115e0e33873b3b75904f69c860",
+   "model": "gpt-6-luna",
+   "answer": "import pydantic\n\ndef observe(i):\n    \"\"\"i=0..5: define a computed property, generate serialization JSON Schema, read its description.\"\"\"\n    if i == 0:\n        class Model(pydantic.BaseModel):\n            @pydantic.computed_field\n            @property\n            def answer(self) -> int:\n                \"\"\"Answer from the computed field.\"\"\"\n                return 42\n        return Model.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n    if i == 1:\n        class Model(pydantic.BaseModel):\n            @pydantic.computed_field\n            @property\n            def answer(self) -> int:\n                \"\"\"First line.\n                \n                Second line.\"\"\"\n                return 42\n        return Model.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n    if i == 2:\n        class Model(pydantic.BaseModel):\n            @pydantic.computed_field(description='Explicit description')\n            @property\n            def answer(self) -> int:\n                \"\"\"Docstring description.\"\"\"\n                return 42\n        return Model.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n    if i == 3:\n        class Model(pydantic.BaseModel):\n            @pydantic.computed_field(description='Explicit description')\n            @property\n            def answer(self) -> int:\n                return 42\n        return Model.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n    if i == 4:\n        class Model(pydantic.BaseModel):\n            @pydantic.computed_field(description='')\n            @property\n            def answer(self) -> int:\n                \"\"\"Docstring description.\"\"\"\n                return 42\n        return Model.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n    if i == 5:\n        class Model(pydantic.BaseModel):\n            @pydantic.computed_field(description=None)\n            @property\n            def answer(self) -> int:\n                \"\"\"Docstring description.\"\"\"\n                return 42\n        return Model.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n\ndef accept(i, y):\n    if i == 0:\n        return y == 'Answer from the computed field.'\n    if i == 1:\n        return y == 'First line.\\nSecond line.'\n    if i == 2 or i == 3:\n        return y == 'Explicit description'\n    if i == 4:\n        return y == ''\n    if i == 5:\n        return y == 'Docstring description.'\n    return False",
+   "history": [
+    [
+     0,
+     26.2,
+     "3,429",
+     0
+    ]
+   ]
+  },
+  "patch": {
+   "key": "72e93ef769d0ca4d343d5f543e07bf2fad035d0a72b02ad093136f2f3b75c10e",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1: use docstring fallback; p2: preserve an explicitly empty description; n1: omit fallback; n2: replace explicit descriptions with the docstring.\"\"\"\n    from pydantic.fields import ComputedFieldInfo\n    from pydantic._internal._decorators import PydanticDescriptorProxy\n\n    def decorate(f):\n        desc = description if description is not None else getattr(f, '__doc__', None)\n        if WORLD == 'n1':\n            desc = description\n        elif WORLD == 'n2' and description is not None:\n            desc = getattr(f, '__doc__', None)\n        info = ComputedFieldInfo(f, return_type, alias, alias_priority, title, field_title_generator, desc, deprecated, examples, json_schema_extra, repr)\n        return PydanticDescriptorProxy(f, info)\n\n    return decorate(func) if func is not None else decorate",
+   "history": [
+    [
+     0,
+     24.4,
+     "1,967",
+     0
+    ]
+   ]
+  },
+  "patchfix": {
+   "key": "358817db9ec04b8ba17b51c580615064a6793d3a85b5f4e617225fdeb5cc06c8",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1: use docstring fallback; p2: normalize through ensure_property; n1: omit fallback; n2: replace explicit descriptions with the docstring.\"\"\"\n    from pydantic.fields import ComputedFieldInfo\n    from pydantic._internal._decorators import PydanticDescriptorProxy, ensure_property\n\n    def decorate(f):\n        prop = ensure_property(f)\n        desc = description if description is not None else getattr(prop, \"__doc__\", None)\n        if WORLD == \"n1\":\n            desc = description\n        elif WORLD == \"n2\" and description is not None:\n            desc = getattr(prop, \"__doc__\", None)\n        info = ComputedFieldInfo(prop, return_type, alias, alias_priority, title, field_title_generator, desc, deprecated, examples, json_schema_extra, repr)\n        return PydanticDescriptorProxy(prop, info)\n\n    return decorate(func) if func is not None else decorate",
+   "history": [
+    [
+     0,
+     24.7,
+     "3,107",
+     0
+    ]
+   ]
+  }
+ },
+ "test_titles_S19": {
+  "Review": {
+   "key": "dfe1a174cd5a1ecdac1d8072229faa8685c10d7876d774e24fe7eba4246acbd0",
+   "model": "gpt-6-luna",
+   "answer": "import pydantic\nfrom pydantic import BaseModel, computed_field, PrivateAttr\n\n\ndef observe(i):\n    \"\"\"i=0 public default repr; 1 private default; 2 private repr=True; 3 public repr=False; 4 private repr=False; 5 public repr=True.\"\"\"\n    if i == 0:\n        class M(BaseModel):\n            @computed_field\n            @property\n            def value(self) -> int:\n                return 7\n        return repr(M())\n    if i == 1:\n        class M(BaseModel):\n            _value = PrivateAttr(default=7)\n\n            @computed_field\n            @property\n            def _value_view(self) -> int:\n                return self._value\n        return repr(M())\n    if i == 2:\n        class M(BaseModel):\n            _value = PrivateAttr(default=7)\n\n            @computed_field(repr=True)\n            @property\n            def _value_view(self) -> int:\n                return self._value\n        return repr(M())\n    if i == 3:\n        class M(BaseModel):\n            @computed_field(repr=False)\n            @property\n            def value(self) -> int:\n                return 7\n        return repr(M())\n    if i == 4:\n        class M(BaseModel):\n            _value = PrivateAttr(default=7)\n\n            @computed_field(repr=False)\n            @property\n            def _value_view(self) -> int:\n                return self._value\n        return repr(M())\n    if i == 5:\n        class M(BaseModel):\n            @computed_field(repr=True)\n            @property\n            def value(self) -> int:\n                return 7\n        return repr(M())\n\n\ndef accept(i, y):\n    if type(y) is not str:\n        return False\n    if i in (0, 2, 5):\n        return \"value=7\" in y if i != 2 else \"_value_view=7\" in y\n    if i in (1, 3, 4):\n        return \"_value_view=\" not in y if i in (1, 4) else \"value=\" not in y\n    return False",
+   "history": [
+    [
+     0,
+     43.3,
+     "3,109",
+     0
+    ]
+   ]
+  },
+  "Micro": {
+   "key": "53146c7cadf4a409a52c27fb15a38e3989b5d682b8033b0fd5aa5ea8e9760115",
+   "model": "gpt-6-luna",
+   "answer": "import pydantic\nfrom pydantic import BaseModel, computed_field, PrivateAttr\n\ndef observe(i):\n    \"\"\"i=0 public default repr; 1 private default repr; 2 private explicit repr=True; 3 public explicit repr=False; 4 private explicit repr=False; 5 public explicit repr=True; build and inspect each model repr.\"\"\"\n    if i == 0:\n        class M(BaseModel):\n            @computed_field\n            @property\n            def value(self) -> int:\n                return 7\n        return repr(M())\n    if i == 1:\n        class M(BaseModel):\n            _value = PrivateAttr(default=7)\n            @computed_field\n            @property\n            def value(self) -> int:\n                return self._value\n        return repr(M())\n    if i == 2:\n        class M(BaseModel):\n            _value = PrivateAttr(default=7)\n            @computed_field(repr=True)\n            @property\n            def value(self) -> int:\n                return self._value\n        return repr(M())\n    if i == 3:\n        class M(BaseModel):\n            @computed_field(repr=False)\n            @property\n            def value(self) -> int:\n                return 7\n        return repr(M())\n    if i == 4:\n        class M(BaseModel):\n            _value = PrivateAttr(default=7)\n            @computed_field(repr=False)\n            @property\n            def value(self) -> int:\n                return self._value\n        return repr(M())\n    if i == 5:\n        class M(BaseModel):\n            @computed_field(repr=True)\n            @property\n            def value(self) -> int:\n                return 7\n        return repr(M())\n\ndef accept(i, y):\n    if type(y) is not str:\n        return False\n    if i in (0, 2, 5):\n        return \"value=7\" in y\n    if i in (1, 3, 4):\n        return \"value=\" not in y\n    return False",
+   "history": [
+    [
+     0,
+     31.1,
+     "3,239",
+     0
+    ]
+   ]
+  },
+  "patch": {
+   "key": "aa98ff4fcabe528229444c47f0e15ff11a8e07cbfcb5808a3e9fcee601818ebf",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1 uses function visibility; p2 uses the wrapped descriptor. n1 defaults repr to True; n2 defaults repr to False.\"\"\"\n    from pydantic.fields import ComputedFieldInfo, PydanticDescriptorProxy\n    from pydantic._internal._decorators import unwrap_wrapped_function\n\n    if func is None:\n        def dec(fn):\n            return candidate_impl(fn)\n        return dec\n\n    def candidate_impl(fn):\n        wrapped = fn\n        if isinstance(fn, (classmethod, staticmethod)):\n            wrapped = fn.__func__\n        is_private = (fn.__name__ if WORLD == 'p2' else wrapped.__name__).startswith('_')\n        default_repr = False if is_private else True\n        if WORLD == 'n1':\n            default_repr = True\n        elif WORLD == 'n2':\n            default_repr = False\n        info = ComputedFieldInfo(wrapped_property=wrapped, return_type=return_type, alias=alias, alias_priority=alias_priority, title=title, field_title_generator=field_title_generator, description=description, deprecated=deprecated, examples=examples, json_schema_extra=json_schema_extra, repr=default_repr if repr is None else repr)\n        return PydanticDescriptorProxy(wrapped=wrapped, decorator_info=info, shim=None)\n\n    return candidate_impl(func)",
+   "history": [
+    [
+     0,
+     30.6,
+     "2,090",
+     0
+    ]
+   ]
+  },
+  "patchfix": {
+   "key": "882a96516063d220dd6e9127cc70d35298d7be2397c76e38ebccd5f161463c60",
+   "model": "gpt-6-luna",
+   "answer": "def candidate():\n    \"\"\"p1 checks the underlying function name; p2 checks the wrapped descriptor name; n1 defaults repr to true; n2 defaults repr to false.\"\"\"\n    from pydantic.fields import ComputedFieldInfo\n    from pydantic._internal._decorators import PydanticDescriptorProxy\n\n    def decorate(fn):\n        wrapped = fn.__func__ if isinstance(fn, (classmethod, staticmethod)) else fn\n        name = wrapped.__name__ if WORLD == \"p1\" else fn.__name__\n        default_repr = not name.startswith(\"_\")\n        if WORLD == \"n1\":\n            default_repr = True\n        elif WORLD == \"n2\":\n            default_repr = False\n        info = ComputedFieldInfo(\n            wrapped_property=wrapped, return_type=return_type, alias=alias,\n            alias_priority=alias_priority, title=title,\n            field_title_generator=field_title_generator, description=description,\n            deprecated=deprecated, examples=examples,\n            json_schema_extra=json_schema_extra,\n            repr=default_repr if repr is None else repr,\n        )\n        return PydanticDescriptorProxy(wrapped=wrapped, decorator_info=info)\n\n    return decorate if func is None else decorate(func)",
+   "history": [
+    [
+     0,
+     25.1,
+     "3,308",
+     0
+    ],
+    [
+     1,
+     29.9,
+     "3,324",
+     0
+    ]
+   ]
+  }
+ }
+}
