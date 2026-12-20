@@ -1,0 +1,526 @@
+{
+ "test_deprecated_fields_S1": {
+  "quote": "ensure_property(f: Any) -> Any",
+  "binding": "yes",
+  "why": "The observation calls the requested function with both an existing property and a callable, then exposes whether the result is a property and the getter value; it matches the stated preservation and wrapping behavior.",
+  "pairs": [
+   "1???",
+   "?1??",
+   "??1?",
+   "???1"
+  ],
+  "basis": "Both existing-property scenarios must yield acceptable property-like results, and both callable scenarios must yield acceptable wrapped results; the target does not prescribe getter values, so changing inputs does not establish a required distinction between scenario outputs.",
+  "samples": []
+ },
+ "test_deprecated_fields_S3": {
+  "quote": "the function wraps the object in a `property`",
+  "binding": "no",
+  "why": "The observation never invokes the wrapping API and returns only protocol checks on the original input, so it cannot expose whether the required wrapping occurred; invoke the target API and inspect the returned object.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The target requires returning the original valid descriptor or wrapping other objects in a property, but the observation does neither. Without knowing what the scenarios represent, no cross-scenario exchanges can be determined.",
+  "samples": []
+ },
+ "test_deprecated_fields_S4": {
+  "quote": "The name of the field being deprecated.",
+  "binding": "yes",
+  "why": "The code constructs a Pydantic v2 model with deprecated fields and returns the warning’s `field_name` attribute, exposing the requested value.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The requirement identifies the attribute but gives no expected field names, scenario arrangement, or rules for exchanging outputs between scenarios, so acceptance and rejection cannot be determined.",
+  "samples": []
+ },
+ "test_deprecated_fields_S6": {
+  "quote": "It emits a deprecation warning before returning the actual field value.",
+  "binding": "yes",
+  "why": "The observation directly calls Deprecated.__get__ on a model instance and records both warning text and returned value; the declared message and instance value are identical across message scenarios, so vary messages to test the required warning behavior.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The target defines the behavior for each observation but does not say how outputs from different scenarios must be exchanged or accepted; without the assertion or scenario arrangement, cross-scenario judgments are unknown.",
+  "samples": []
+ },
+ "test_deprecated_fields_S9": {
+  "quote": "When accessed from the class (obj is None), only computed fields return a value.",
+  "binding": "yes",
+  "why": "The observation accesses each field on the model class, so obj is None; it distinguishes a regular deprecated field from a computed field by returning an attribute_error marker when AttributeError is raised, though the regular field name does not match the required computed-field condition.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The target requires rejection for a regular deprecated field and allows a value only for computed fields, but it does not specify the returned value or how these four scenarios correspond to those field types.",
+  "samples": []
+ },
+ "test_deprecated_fields_S15": {
+  "quote": "defaults to the function's docstring",
+  "binding": "no",
+  "why": "The observation applies Field to an ordinary model field, not a computed field, so its schema description does not exercise the required computed-field behavior; use a computed field and inspect its generated schema description.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The target specifies a description default for a computed field, but the observation creates only a regular field, so it does not establish which scenarios’ outputs must be accepted or rejected.",
+  "samples": []
+ },
+ "test_deprecated_fields_S17": {
+  "quote": "repr: whether to include this computed field in model repr.",
+  "binding": "yes",
+  "why": "`observe` varies `repr` and alias and returns whether `result` occurs in the model repr, directly exposing the requested inclusion behavior; however, `i < 2` means scenarios 0 and 1 set `repr=True` and 2 and 3 set it False.",
+  "pairs": [
+   "10??",
+   "?0??",
+   "??01",
+   "???1"
+  ],
+  "basis": "Only the same repr setting requires the same inclusion result; alias choices do not establish distinct outcomes under this obligation, so cross-setting exchanges must be rejected and same-setting exchanges accepted.",
+  "samples": [
+   [
+    0,
+    true,
+    "True"
+   ],
+   [
+    0,
+    false,
+    "False"
+   ],
+   [
+    1,
+    true,
+    "True"
+   ],
+   [
+    1,
+    false,
+    "False"
+   ],
+   [
+    2,
+    true,
+    "True"
+   ],
+   [
+    2,
+    false,
+    "False"
+   ],
+   [
+    3,
+    true,
+    "True"
+   ],
+   [
+    3,
+    false,
+    "False"
+   ]
+  ]
+ },
+ "test_deprecated_fields_S18": {
+  "quote": "only used when `by_alias=True`",
+  "binding": "yes",
+  "why": "The target requires the computed field’s alias to be used only when `by_alias=True`; observe serializes a computed field with a changing alias and exposes the JSON string, but the assertion is unavailable, so whether it checks that behavior cannot be confirmed.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The target gives only one example and no mapping or equivalence between scenarios; without the assertion or scenario arrangements, permitted and forbidden exchanges cannot be determined.",
+  "samples": []
+ },
+ "test_deprecated_fields_S20": {
+  "quote": "Title to use when including this computed field in JSON Schema",
+  "binding": "yes",
+  "why": "The code sets `computed_field(title=...)`, generates a serialization JSON Schema, and returns the computed field’s title, directly exposing the required value.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The requirement specifies how to title a computed field but gives no scenario definitions or mapping from scenarios to titles, so exchanges cannot be judged.",
+  "samples": []
+ },
+ "test_deprecated_fields_S21": {
+  "quote": "Example values to use when including this computed field in JSON Schema",
+  "binding": "yes",
+  "why": "Each invocation attaches Field(examples=...) to a model field and returns that field’s JSON Schema examples, exposing whether the supplied examples value is included.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The requirement specifies what the examples are for but no scenario mapping or acceptance criteria; it cannot determine whether outputs from any pair of scenarios must be accepted or rejected.",
+  "samples": []
+ },
+ "test_deprecated_fields_S22": {
+  "quote": "A dict or callable to provide extra JSON schema properties.",
+  "binding": "yes",
+  "why": "The observation invokes both supported json_schema_extra forms through model_json_schema() and returns the added property value, though it does not distinguish the forms in its output.",
+  "pairs": [
+   "1???",
+   "?1??",
+   "??1?",
+   "???1"
+  ],
+  "basis": "The target permits both dict and callable forms, and no requirement distinguishes the property values 1 and 2, so exchanges across forms or values cannot be judged from the obligation alone.",
+  "samples": [
+   [
+    0,
+    true,
+    1
+   ],
+   [
+    0,
+    true,
+    2
+   ],
+   [
+    1,
+    true,
+    1
+   ],
+   [
+    1,
+    true,
+    2
+   ],
+   [
+    2,
+    true,
+    1
+   ],
+   [
+    2,
+    true,
+    2
+   ],
+   [
+    3,
+    true,
+    1
+   ],
+   [
+    3,
+    true,
+    2
+   ]
+  ]
+ },
+ "test_experimental_arguments_schema_S3": {
+  "quote": "The callback should take three required arguments: the index, the name and the type annotation",
+  "binding": "yes",
+  "why": "The code invokes a three-argument callback for a target parameter and exposes whether its annotation argument is Parameter.empty; the requirement specifies the callback arguments but does not require any particular annotation value for these targets.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The scenarios differ only in annotation and target name, and the requirement does not say which parameter annotations are expected or require name invariance, so cross-scenario acceptance cannot be determined.",
+  "samples": []
+ },
+ "test_experimental_arguments_schema_S4": {
+  "quote": "config: Optional Pydantic configuration dictionary to customize schema generation behavior",
+  "binding": "no",
+  "why": "The invocation constructs GenerateJsonSchema() without config and only changes the model's ConfigDict, so the observed schema title does not exercise the requested generator config; pass config=... to GenerateJsonSchema and observe its effect.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The requirement specifies what config means but gives no scenario mapping or required title values, so no cross-scenario exchanges or sample outputs can be determined.",
+  "samples": []
+ },
+ "test_experimental_arguments_schema_S6": {
+  "quote": "respect the function's signature",
+  "binding": "yes",
+  "why": "Each invocation builds a function with a chosen signature and reads its generated core schema, but the exception fallback hides schema failures and the observation does not expose the parameter annotation or default.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The target establishes no particular schema representation or exact encoding for parameter kinds, requiredness, types, or defaults, so outputs across scenarios cannot be classified as interchangeable or necessarily rejected.",
+  "samples": []
+ },
+ "test_pipeline_S2": {
+  "quote": "This is used as the base type when field type markers are encountered in the pipeline steps.",
+  "binding": "no",
+  "why": "The observation tests a local Marker passed to TypeAdapter, not the pipeline, and returns only the validated result's type name or exception class, so it does not expose the pipeline's required source_type and handler behavior.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The target defines parameter roles but no scenario distinctions or required outputs, so exchanges between scenarios cannot be judged; neither permitted nor forbidden outcomes are specified.",
+  "samples": []
+ },
+ "test_pipeline_S5": {
+  "quote": "This method applies a timezone constraint",
+  "binding": "no",
+  "why": "The observation validates a plain datetime field with no timezone constraint, so its accept/reject result does not exercise the requested pipeline step; annotate the field with the timezone-aware constraint and return a value that exposes the result.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The required constrained pipeline behavior is absent, so the target gives no basis for comparing correct outputs across scenarios.",
+  "samples": []
+ },
+ "test_pipeline_S12": {
+  "quote": "The value that the pipeline output must be equal to.",
+  "binding": "no",
+  "why": "The requirement is about a pipeline output parameter, but observe only compares hard-coded integers with operator.eq and never invokes or exposes a pipeline output.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The target gives no scenarios or relationship among their outputs, so no cross-scenario exchanges can be classified; the observation does not produce the required value representation.",
+  "samples": []
+ },
+ "test_pipeline_S19": {
+  "quote": "This method adds a \"not equal\" constraint to the pipeline",
+  "binding": "unknown",
+  "why": "The observation checks Pydantic Field(ne=...) through TypeAdapter rather than identifying the pipeline method, so it may exercise the required behavior but does not establish that it tests that method; invoke the pipeline method and expose its validation result.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The target specifies a pipeline constraint and comparison mechanism but does not define the four scenarios or their relationship to observe indices, so cross-scenario acceptance cannot be determined.",
+  "samples": []
+ },
+ "test_pipeline_S20": {
+  "quote": "The value that the pipeline output must not be equal to.",
+  "binding": "no",
+  "why": "The observation returns Pydantic field metadata without invoking a pipeline or exposing whether its output differs from the supplied value; it should invoke the relevant pipeline comparison and return that observable.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The target only specifies a parameter’s meaning and type, not scenario relationships or pipeline outputs, so exchanges and example results cannot be determined.",
+  "samples": []
+ },
+ "test_pipeline_S21": {
+  "quote": "A new pipeline instance with the \"not equal\" constraint added.",
+  "binding": "yes",
+  "why": "The observation invokes `.not_equal(7)` and exposes acceptance or rejection, but the target also requires unchanged input and output types; its result does not reveal whether the returned pipeline preserves those types, so add a direct type-preservation check.",
+  "pairs": [
+   "1???",
+   "?1??",
+   "??1?",
+   "???1"
+  ],
+  "basis": "The target specifies the return type and constraint, but does not specify behavior for any scenario pairing or establish that any scenario’s output must be accepted or rejected.",
+  "samples": []
+ },
+ "test_pipeline_S36": {
+  "quote": "The suffix string to check for at the end of the input string.",
+  "binding": "unknown",
+  "why": "The requirement describes a suffix parameter, but the observation hardcodes `!` and tests only whether two constructed strings end in it, so it does not establish behavior for the supplied suffix parameter.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The target specifies the parameter’s meaning but gives no scenarios or permitted exchange rules; no cross-scenario acceptance relationship can be established.",
+  "samples": []
+ },
+ "test_pipeline_S38": {
+  "quote": "The suffix matching is case-sensitive.",
+  "binding": "unknown",
+  "why": "The call uses Pydantic string-pattern validation as a predicate, but the target does not establish that this is the pipeline method whose suffix behavior is required.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The observation’s two suffix spellings and prefixes do not establish the pipeline API or its required acceptance behavior; without that link, cross-scenario exchanges cannot be judged.",
+  "samples": []
+ },
+ "test_titles_S4": {
+  "quote": "preserves important field attributes like description, kw_only behavior, and repr settings",
+  "binding": "yes",
+  "why": "It invokes the Pydantic FieldInfo-to-dataclasses.Field conversion and observes the resulting stdlib Field.repr, which directly exposes the required repr setting.",
+  "pairs": [
+   "1???",
+   "?1??",
+   "??1?",
+   "???1"
+  ],
+  "basis": "The target requires repr preservation, so outputs from scenarios with the same repr value must be interchangeable regardless of description; scenarios with different repr values require different outputs, while descriptions impose no stated observable requirement.",
+  "samples": [
+   [
+    0,
+    true,
+    true
+   ],
+   [
+    0,
+    false,
+    false
+   ],
+   [
+    1,
+    true,
+    true
+   ],
+   [
+    1,
+    false,
+    false
+   ],
+   [
+    2,
+    true,
+    false
+   ],
+   [
+    2,
+    false,
+    true
+   ],
+   [
+    3,
+    true,
+    false
+   ],
+   [
+    3,
+    false,
+    true
+   ]
+  ]
+ },
+ "test_titles_S5": {
+  "quote": "The original pydantic_field is set as the default value of the dataclass field",
+  "binding": "yes",
+  "why": "The code sets `default=original` when creating the dataclass field and returns `field.default.default`, exposing the original `FieldInfo`’s default value.",
+  "pairs": [
+   "1???",
+   "?1??",
+   "??1?",
+   "???1"
+  ],
+  "basis": "Only the same scenario is guaranteed to have an acceptable matching result; the requirement does not constrain exchanges with other scenarios, so those are unknown.",
+  "samples": [
+   [
+    0,
+    true,
+    "alpha"
+   ],
+   [
+    1,
+    true,
+    "alpha"
+   ],
+   [
+    2,
+    true,
+    "beta"
+   ],
+   [
+    3,
+    true,
+    "beta"
+   ]
+  ]
+ },
+ "test_titles_S16": {
+  "quote": "defaults to the function's docstring",
+  "binding": "yes",
+  "why": "The observation checks `TypeAdapter` rather than the stated `Model.model_json_schema` interface, and returns only the computed field’s description; use the required API to expose that value for comparison.",
+  "pairs": [
+   "1???",
+   "?1??",
+   "??1?",
+   "???1"
+  ],
+  "basis": "The target requires absent descriptions to default to the function docstring, so only scenarios whose output is known to be the docstring can be accepted; explicit text and name changes do not define a different description source, but the scenario mapping is unspecified.",
+  "samples": []
+ },
+ "test_titles_S17": {
+  "quote": "A deprecation message (or an instance of `warnings.deprecated` or the `typing_extensions.deprecated` backport). to be emitted when accessing the field.",
+  "binding": "yes",
+  "why": "The observation accesses a Pydantic v2 field marked with a deprecation message and returns only its deprecation warnings, exposing the required behavior.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The requirement specifies what the field’s `deprecated` setting can be, but gives no scenarios or relation between them, so no cross-scenario exchange can be judged.",
+  "samples": [
+   [
+    0,
+    true,
+    "Use the replacement field."
+   ],
+   [
+    0,
+    false,
+    ""
+   ],
+   [
+    0,
+    false,
+    "some other warning"
+   ]
+  ]
+ },
+ "test_titles_S19": {
+  "quote": "Private properties decorated with `@computed_field` have `repr=False` by default.",
+  "binding": "no",
+  "why": "The requirement is about the default repr for private computed properties, but `observe` always passes an explicit `repr=include`, so it never exercises that default; omit the `repr` argument for the private case.",
+  "pairs": [
+   "????",
+   "????",
+   "????",
+   "????"
+  ],
+  "basis": "The target describes one default behavior and no scenarios or relationship between scenario indices; the observation’s explicit repr settings do not establish any scenario exchange as required or forbidden.",
+  "samples": []
+ },
+ "test_titles_S23": {
+  "quote": "including aliases, titles, descriptions, deprecation warnings, and JSON schema extras",
+  "binding": "no",
+  "why": "The observation checks only a computed field’s title in generated JSON schema, so it does not exercise aliases, descriptions as observables, deprecation warnings, or schema extras; include those metadata in the setup and return the relevant schema values or warnings.",
+  "pairs": [
+   "1???",
+   "?1??",
+   "??1?",
+   "???1"
+  ],
+  "basis": "The target specifies metadata handling but gives no scenario definitions or rules for accepting exchanges, so all pairwise judgments are unknown.",
+  "samples": []
+ }
+}
