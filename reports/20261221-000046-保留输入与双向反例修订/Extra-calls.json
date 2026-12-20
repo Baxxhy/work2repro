@@ -1,0 +1,841 @@
+{
+ "0665-001": {
+  "BlindFormal": {
+   "sha": "545a102daf2add897b2bd73024c81130973081491068e84a6544740a7d4a7dbc",
+   "seconds": 11.48,
+   "tokens": 3272,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "BlindList": {
+   "sha": "1f15a47a3b9c2450edb8d119ef082d989dbb9c12b5951e9862e43f869817ebee",
+   "seconds": 19.03,
+   "tokens": 3177,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "hidden": {
+   "sha": "cc9a35f34b6d739ca3986bd7dc2204186c7eb390d0c9bf44e0661ad14d22a960",
+   "seconds": 27.96,
+   "tokens": 2984,
+   "rc": 0,
+   "answer": "{\"review\":\"The documentation specifies validated email extraction from mailto: anchors and unique results. It does not specify output order or behavior for malformed or unusual mailto values. The supplied calls use the documented BeautifulSoup input.\",\"explore\":[],\"models\":[{\"line\":11,\"quote\":\"Extracts validated email addresses from anchor tags within a BeautifulSoup object.\",\"when\":\"The soup contains a mailto: anchor with a valid email address.\",\"vars\":{\"y\":\"parse_emails(soup)\"},\"sorts\":{\"y\":\"strings\"},\"req\":\"len(y) > 0\"},{\"line\":24,\"quote\":\"The function relies on a validator (validators.email) to confirm that each extracted string conforms to a valid email format before inclusion in the results.\",\"when\":\"The soup contains only non-mailto links and a mailto: link with an invalid email.\",\"vars\":{\"y\":\"parse_emails(soup)\"},\"sorts\":{\"y\":\"strings\"},\"req\":\"len(y) == 0\"},{\"line\":37,\"quote\":\"A list of unique email addresses extracted from the anchor tags.\",\"when\":\"The soup contains two distinct valid mailto: emails and one duplicate.\",\"vars\":{\"y\":\"set(parse_emails(soup))\"},\"sorts\":{\"y\":\"setstr\"},\"req\":\"len(y) == 2\"},{\"line\":38,\"quote\":\"The function returns unique emails using a set before converting them back to a list.\",\"when\":\"The soup contains two distinct valid mailto: emails and one duplicate.\",\"vars\":{\"y\":\"len(parse_emails(soup))\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y == 2\"},{\"line\":50,\"quote\":\"Searches through all anchor tags in the provided BeautifulSoup object to locate and extract email addresses embedded in 'mailto:' hyperlinks.\",\"when\":\"The soup has email text only outside mailto: href values.\",\"vars\":{\"y\":\"parse_emails(soup)\"},\"sorts\":{\"y\":\"strings\"},\"req\":\"len(y) == 0\"},{\"line\":56,\"quote\":\"A list of unique email addresses extracted from the anchor tags.\",\"when\":\"The soup is an empty document.\",\"vars\":{\"y\":\"parse_emails(soup)\"},\"sorts\":{\"y\":\"strings\"},\"req\":\"len(y) == 0\"}]}"
+  },
+  "hidden_alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 11,
+     "phi": "y == ['alice@example.com']",
+     "req": "len(y) > 0",
+     "witnesses": [
+      {
+       "line": 11,
+       "direction": "over",
+       "observations": {
+        "parse_emails(soup)": [
+         ""
+        ]
+       },
+       "assert_accepts": false,
+       "req_accepts": true
+      }
+     ],
+     "over": "sat",
+     "under": "unsat"
+    },
+    {
+     "line": 24,
+     "phi": "y == []",
+     "req": "len(y) == 0",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 37,
+     "phi": "y == {'alice@example.com', 'bob@example.org'}",
+     "req": "len(y) == 2",
+     "witnesses": [
+      {
+       "line": 37,
+       "direction": "over",
+       "observations": {
+        "set(parse_emails(soup))": [
+         "\\u{2fffe}a",
+         "\\u{2ffff}"
+        ]
+       },
+       "assert_accepts": false,
+       "req_accepts": true
+      }
+     ],
+     "over": "sat",
+     "under": "unsat"
+    },
+    {
+     "line": 38,
+     "phi": "y == 2",
+     "req": "y == 2",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 50,
+     "phi": "y == []",
+     "req": "len(y) == 0",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 56,
+     "phi": "y == []",
+     "req": "len(y) == 0",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    }
+   ],
+   "feedback": [
+    {
+     "line": 11,
+     "direction": "over",
+     "observations": {
+      "parse_emails(soup)": [
+       ""
+      ]
+     },
+     "assert_accepts": false,
+     "req_accepts": true
+    },
+    {
+     "line": 37,
+     "direction": "over",
+     "observations": {
+      "set(parse_emails(soup))": [
+       "\\u{2fffe}a",
+       "\\u{2ffff}"
+      ]
+     },
+     "assert_accepts": false,
+     "req_accepts": true
+    }
+   ]
+  }
+ },
+ "1295-006": {
+  "hidden": {
+   "sha": "b85c305e8270043f687889777365f9ce4e912b75195b55d6d846947dc3b21342",
+   "seconds": 26.45,
+   "tokens": 2909,
+   "rc": 0,
+   "answer": "{\"review\":\"The documentation requires a schema when input or output types can be parsed, and None when neither can be determined. It does not specify serialization contents or whether Optional[UserInput] and type(None) are parseable; those calls are uncertain and remain exploratory. The empty-parameters, unannotated-output case is documented as returning None.\",\"explore\":[{\"line\":40,\"quote\":\"If both input and output types cannot be determined (e.g., both are absent or not annotated), the function returns None\",\"when\":\"Optional[UserInput] and type(None) may or may not be parseable; the requirement does not settle this case.\"}],\"models\":[{\"line\":29,\"quote\":\"Returns None if neither the input nor output type can be parsed.\",\"when\":\"the input and output models are supplied\",\"vars\":{\"y\":\"schema\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y != None\"},{\"line\":30,\"quote\":\"Serialize the schema to a dictionary for OpenAPI spec generation\",\"when\":\"schema exists\",\"vars\":{\"y\":\"schema.serialize()\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y != None\"},{\"line\":48,\"quote\":\"Returns None if neither the input nor output type can be parsed.\",\"when\":\"input is unannotated and output model is supplied\",\"vars\":{\"y\":\"schema\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y != None\"},{\"line\":49,\"quote\":\"Serialize the schema to a dictionary for OpenAPI spec generation\",\"when\":\"schema exists\",\"vars\":{\"y\":\"schema.serialize()\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y != None\"},{\"line\":59,\"quote\":\"Returns None if neither the input nor output type can be parsed.\",\"when\":\"input model is supplied and output is unannotated\",\"vars\":{\"y\":\"schema\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y != None\"},{\"line\":60,\"quote\":\"Serialize the schema to a dictionary for OpenAPI spec generation\",\"when\":\"schema exists\",\"vars\":{\"y\":\"schema.serialize()\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y != None\"},{\"line\":68,\"quote\":\"If both input and output types cannot be determined (e.g., both are absent or not annotated), the function returns None\",\"when\":\"parameters are empty and output is unannotated\",\"vars\":{\"y\":\"schema\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y == None\"}]}"
+  },
+  "hidden_alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 29,
+     "error": "ValueError outside DSL"
+    },
+    {
+     "line": 30,
+     "error": "ValueError outside DSL"
+    },
+    {
+     "line": 48,
+     "error": "ValueError outside DSL"
+    },
+    {
+     "line": 49,
+     "error": "ValueError outside DSL"
+    },
+    {
+     "line": 59,
+     "error": "ValueError outside DSL"
+    },
+    {
+     "line": 60,
+     "error": "ValueError outside DSL"
+    },
+    {
+     "line": 68,
+     "error": "ValueError outside DSL"
+    }
+   ],
+   "feedback": []
+  }
+ },
+ "0488-000": {
+  "hidden": {
+   "sha": "20292a663086ed08cdcc4ad0b3537a6e8da48a3444434d6e4deacddb5d4ff042",
+   "seconds": 21.28,
+   "tokens": 2356,
+   "rc": 0,
+   "answer": "{\"review\":\"Documentation specifies read_geojson_config(geo_dir), returning the parsed JSON as a dictionary; missing world.geojson raises FileNotFoundError and invalid JSON raises json.JSONDecodeError. The documented API explicitly takes a directory argument, so these calls have the required argument. The supplied observables omit exception types, and the remaining contexts lack observable mappings. UTF-8 content and empty-object parsing are concrete documented-compatible cases, but their return values cannot be modeled with the available observable expressions. No order or exact output constraints beyond dictionary return are needed.\",\"explore\":[],\"models\":[{\"line\":22,\"quote\":\"A dictionary representing the geojson data loaded from the file.\",\"when\":\"The call reads the valid FeatureCollection JSON file.\",\"vars\":{\"y\":\"result\"},\"sorts\":{\"y\":\"dict\"},\"req\":\"True\"}]}"
+  },
+  "hidden_alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 22,
+     "error": "ValueError unbound name"
+    }
+   ],
+   "feedback": []
+  }
+ },
+ "0007-000": {
+  "hidden": {
+   "sha": "54957a08405abd83103bfbc39ac0e8df36a737c594533e7ec82678d27c5edfc0",
+   "seconds": 42.78,
+   "tokens": 6591,
+   "rc": 0,
+   "answer": "{\"review\":\"The documentation specifies the identity index, one-body example, term-space size, operator vector length and coefficients, constraint-matrix type and column dimension, and Hermitian output. It does not specify uniqueness across all generated terms, exact row counts or nonzero counts, rejection behavior for the supplied invalid inputs, or a particular result for the constrained operator.\",\"explore\":[],\"models\":[{\"line\":15,\"quote\":\"The identity operator, represented by an empty tuple, which returns index 0.\",\"when\":\"For the empty tuple input.\",\"vars\":{\"y\":\"linearize_term((), 5)\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y == 0\"},{\"line\":17,\"quote\":\"Given term = ((2, 1), (3, 0)) and n_orbitals = 5, the computed index is: index = 1 + 2 + 3 * 5 = 18.\",\"when\":\"For the documented one-body example.\",\"vars\":{\"y\":\"linearize_term(((2, 1), (3, 0)), 5)\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y == 18\"},{\"line\":64,\"quote\":\"The array length is determined by the expression 1 + n_orbitals**2 + n_orbitals**4\",\"when\":\"For the operator containing identity, one-body, and two-body terms.\",\"vars\":{\"y\":\"vector.shape\"},\"sorts\":{\"y\":\"unknown\"},\"req\":\"len(y) == 1\"},{\"line\":66,\"quote\":\"each element represents the coefficient of a fermionic operator term\",\"when\":\"At the identity term's linearized index.\",\"vars\":{\"y\":\"vector[linearize_term((), n_orbitals)]\"},\"sorts\":{\"y\":\"real\"},\"req\":\"y == 2.5\"},{\"line\":67,\"quote\":\"each element represents the coefficient of a fermionic operator term\",\"when\":\"At the one-body term's linearized index.\",\"vars\":{\"y\":\"vector[linearize_term(((1, 1), (0, 0)), n_orbitals)]\"},\"sorts\":{\"y\":\"real\"},\"req\":\"y == -3.0\"},{\"line\":68,\"quote\":\"each element represents the coefficient of a fermionic operator term\",\"when\":\"At the two-body term's linearized index.\",\"vars\":{\"y\":\"vector[linearize_term(((0, 1), (1, 1), (1, 0), (0, 0)), n_orbitals)]\"},\"sorts\":{\"y\":\"real\"},\"req\":\"y == 4.25\"},{\"line\":76,\"quote\":\"The array length is determined by the expression 1 + n_orbitals**2 + n_orbitals**4\",\"when\":\"For an empty operator, whose orbital count is inferred from it.\",\"vars\":{\"y\":\"vector.shape\"},\"sorts\":{\"y\":\"unknown\"},\"req\":\"len(y) == 1\"},{\"line\":103,\"quote\":\"The matrix dimensions are (n_constraints, 1 + n_orbitals**2 + n_orbitals**4)\",\"when\":\"For constraint_matrix(3, 1).\",\"vars\":{\"y\":\"matrix.shape[1]\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y == 91\"},{\"line\":102,\"quote\":\"a sparse matrix in Dictionary Of Keys (DOK) format\",\"when\":\"For constraint_matrix(3, 1).\",\"vars\":{\"y\":\"isinstance(matrix, dok_matrix)\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y == True\"},{\"line\":121,\"quote\":\"finally ensures the result is Hermitian\",\"when\":\"After apply_constraints returns the result.\",\"vars\":{\"y\":\"isinstance(result, FermionOperator)\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y == True\"},{\"line\":124,\"quote\":\"finally ensures the result is Hermitian\",\"when\":\"After subtracting the Hermitian conjugate and compressing.\",\"vars\":{\"y\":\"difference.terms\"},\"sorts\":{\"y\":\"dict\"},\"req\":\"len(y) == 0\"}]}"
+  },
+  "hidden_alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 15,
+     "phi": "y == 0",
+     "req": "y == 0",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 17,
+     "phi": "y == 18",
+     "req": "y == 18",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 64,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 66,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 67,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 68,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 76,
+     "error": "KeyError 'unknown'"
+    },
+    {
+     "line": 103,
+     "error": "ValueError unsupported expression"
+    },
+    {
+     "line": 102,
+     "error": "ValueError quote"
+    },
+    {
+     "line": 121,
+     "phi": "y",
+     "req": "y == True",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 124,
+     "error": "KeyError 'dict'"
+    }
+   ],
+   "feedback": []
+  }
+ },
+ "0913-000": {
+  "BlindFormal": {
+   "sha": "070977b460ae42fe070df800219f71e0b8acc866b683539e6993cbae5512dd0d",
+   "seconds": 15.09,
+   "tokens": 5262,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "BlindList": {
+   "sha": "a0b8b7c26b21df61dfaf21a704bb4f8b4c096fb478baf059095eb3a4e116f20d",
+   "seconds": 21.96,
+   "tokens": 5210,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "hidden": {
+   "sha": "031e2263cdadf8c33c10d0910b2b927730a1c5155ebc4ad6e634a1f70e9a1397",
+   "seconds": 26.08,
+   "tokens": 4624,
+   "rc": 0,
+   "answer": "{\"review\":\"Documented behavior supports expression evaluation with discovered parameters and independent variables, the exact repr format, nan policy values, constructor errors, and ModelResult serialization. The save/load docs do not specify restored fields or exact exception types. The missing and malformed file calls are documented as IOError cases. The prefix warning is documented, but no observable constraint on the returned model is specified. No unsupported or uncertain calls were removed.\",\"explore\":[],\"models\":[{\"line\":17,\"quote\":\"The ExpressionModel automatically distinguishes between independent variables and parameters in the provided expression\",\"when\":\"After constructing the model and calling make_params\",\"vars\":{\"y\":\"set(params)\"},\"sorts\":{\"y\":\"setstr\"},\"req\":\"'a' in y and 'b' in y\"},{\"line\":18,\"quote\":\"If omitted and 'x' is present in the expression, it defaults to ['x'].\",\"when\":\"ExpressionModel is constructed without independent_vars and its expression contains x\",\"vars\":{\"y\":\"model.independent_vars\"},\"sorts\":{\"y\":\"strings\"},\"req\":\"y == ['x']\"},{\"line\":29,\"quote\":\"The ExpressionModel automatically distinguishes between independent variables and parameters in the provided expression\",\"when\":\"After constructing the model with independent_vars=['time'] and calling make_params\",\"vars\":{\"y\":\"set(params)\"},\"sorts\":{\"y\":\"setstr\"},\"req\":\"'offset' in y and 'slope' in y\"},{\"line\":35,\"quote\":\"Returns:\\n    str: A formatted string in the form \\\"<lmfit.ExpressionModel('expression')>\\\", where 'expression' is replaced with the model's current expression.\",\"when\":\"After constructing the model with expression a*x + b\",\"vars\":{\"y\":\"repr(model)\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == \\\"<lmfit.ExpressionModel('a*x + b')>\\\"\"},{\"line\":51,\"quote\":\"Accepted values are 'raise' (default), 'propagate', or 'omit'.\",\"when\":\"For each constructed model in the policy loop\",\"vars\":{\"y\":\"model.nan_policy\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y in ['raise', 'propagate', 'omit']\"},{\"line\":84,\"quote\":\"Internally, it opens the target file in write mode and calls the dump method on the ModelResult to perform the serialization.\",\"when\":\"When save_modelresult is called with a valid ModelResult and writable filename\",\"vars\":{\"y\":\"save_modelresult(result, filename)\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y == None\"}]}"
+  },
+  "hidden_alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 17,
+     "phi": "y == {'a', 'b'}",
+     "req": "'a' in y and 'b' in y",
+     "witnesses": [
+      {
+       "line": 17,
+       "direction": "over",
+       "observations": {
+        "set(params)": [
+         "",
+         "!1!",
+         "\\u{2ffff}a",
+         "a",
+         "b"
+        ]
+       },
+       "assert_accepts": false,
+       "req_accepts": true
+      }
+     ],
+     "over": "sat",
+     "under": "unsat"
+    },
+    {
+     "line": 18,
+     "phi": "y == ['x']",
+     "req": "y == ['x']",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 29,
+     "phi": "y == {'offset', 'slope'}",
+     "req": "'offset' in y and 'slope' in y",
+     "witnesses": [
+      {
+       "line": 29,
+       "direction": "over",
+       "observations": {
+        "set(params)": [
+         "",
+         "\\u{2fffe}",
+         "\\u{2ffff}a",
+         "offset",
+         "slope"
+        ]
+       },
+       "assert_accepts": false,
+       "req_accepts": true
+      }
+     ],
+     "over": "sat",
+     "under": "unsat"
+    },
+    {
+     "line": 35,
+     "phi": "y == \"<lmfit.ExpressionModel('a*x + b')>\"",
+     "req": "y == \"<lmfit.ExpressionModel('a*x + b')>\"",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 51,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 84,
+     "error": "ValueError outside DSL"
+    }
+   ],
+   "feedback": [
+    {
+     "line": 17,
+     "direction": "over",
+     "observations": {
+      "set(params)": [
+       "",
+       "!1!",
+       "\\u{2ffff}a",
+       "a",
+       "b"
+      ]
+     },
+     "assert_accepts": false,
+     "req_accepts": true
+    },
+    {
+     "line": 29,
+     "direction": "over",
+     "observations": {
+      "set(params)": [
+       "",
+       "\\u{2fffe}",
+       "\\u{2ffff}a",
+       "offset",
+       "slope"
+      ]
+     },
+     "assert_accepts": false,
+     "req_accepts": true
+    }
+   ]
+  }
+ },
+ "0696-000": {
+  "hidden": {
+   "sha": "ff68f011f857ab9a2f48d2d36e62ea3602c35aa449aa59d8cf1dcec54362e2b7",
+   "seconds": 30.25,
+   "tokens": 4608,
+   "rc": 0,
+   "answer": "{\"review\":\"copy_tree is documented to copy the tree, return paths of newly copied files, and raise SafeCopyError for invalid source or destination directories. directory_hash returns a SHA256 hexadecimal representation based on file contents, names, and structure, processes files and structure in sorted order, supports binary files after Unicode decoding failure, and raises IOError for missing or non-directory paths and CompileError for other file-processing errors. The test inputs and call order are retained. Several exception observations and call expressions are omitted or unsupported by the supplied observable map, so they cannot be modeled. The paired hash comparisons needed to check change sensitivity, name/structure sensitivity, and creation-order independence are not observable here.\",\"explore\":[],\"models\":[{\"line\":28,\"quote\":\"Recursively copies all contents from the source directory to the destination directory.\",\"when\":\"After copying a source containing root.txt with contents root\",\"vars\":{\"y\":\"(dst / 'root.txt').read_text()\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'root'\"},{\"line\":29,\"quote\":\"Recursively copies all contents from the source directory to the destination directory.\",\"when\":\"After copying a source containing nested/child.txt with contents child\",\"vars\":{\"y\":\"(dst / 'nested' / 'child.txt').read_text()\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'child'\"},{\"line\":30,\"quote\":\"Recursively copies all contents from the source directory to the destination directory.\",\"when\":\"After copying when dst already contains existing.txt with contents keep\",\"vars\":{\"y\":\"(dst / 'existing.txt').read_text()\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'keep'\"},{\"line\":31,\"quote\":\"A list containing the paths of the files that were newly copied to the destination directory.\",\"when\":\"After copying root.txt and nested/child.txt while existing.txt was already in dst\",\"vars\":{\"y\":\"set(map(os.path.normpath, copied))\"},\"sorts\":{\"y\":\"setstr\"},\"req\":\"len(y) == 2\"},{\"line\":47,\"quote\":\"This function is designed to duplicate a directory tree by recursively copying all files and subdirectories\",\"when\":\"After copying src/same.txt over an existing dst/same.txt\",\"vars\":{\"y\":\"(dst / 'same.txt').read_text()\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'updated'\"},{\"line\":57,\"quote\":\"A list containing the paths of the files that were newly copied to the destination directory.\",\"when\":\"After copying an empty source directory to an empty destination directory\",\"vars\":{\"y\":\"copy_tree(str(src), str(dst))\"},\"sorts\":{\"y\":\"strings\"},\"req\":\"len(y) == 0\"},{\"line\":85,\"quote\":\"str: A hexadecimal representation of the SHA256 hash computed from the file contents of the directory.\",\"when\":\"After hashing the empty directory\",\"vars\":{\"y\":\"isinstance(first, str)\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y == True\"},{\"line\":86,\"quote\":\"str: A hexadecimal representation of the SHA256 hash computed from the file contents of the directory.\",\"when\":\"After hashing the empty directory\",\"vars\":{\"y\":\"len(first)\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y == 64\"},{\"line\":87,\"quote\":\"str: A hexadecimal representation of the SHA256 hash computed from the file contents of the directory.\",\"when\":\"After hashing the empty directory\",\"vars\":{\"y\":\"first\"},\"sorts\":{\"y\":\"str\"},\"req\":\"len(y) == 64\"},{\"line\":100,\"quote\":\"traversing a directory recursively, reading each file's content\",\"when\":\"After changing data.txt contents from before to after\",\"vars\":{\"y\":\"directory_hash(str(directory))\"},\"sorts\":{\"y\":\"str\"},\"req\":\"len(y) == 64\"},{\"line\":112,\"quote\":\"combining their SHA256 hashes into a single value\",\"when\":\"After hashing a directory containing a.txt with contents same\",\"vars\":{\"y\":\"directory_hash(str(left))\"},\"sorts\":{\"y\":\"str\"},\"req\":\"len(y) == 64\"},{\"line\":127,\"quote\":\"processing both the directory structure and file names in sorted order\",\"when\":\"After hashing the tree with z/two.txt and one.txt\",\"vars\":{\"y\":\"directory_hash(str(first))\"},\"sorts\":{\"y\":\"str\"},\"req\":\"len(y) == 64\"},{\"line\":137,\"quote\":\"str: A hexadecimal representation of the SHA256 hash computed from the file contents of the directory.\",\"when\":\"After hashing a directory containing a binary file\",\"vars\":{\"y\":\"isinstance(digest, str)\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y == True\"},{\"line\":138,\"quote\":\"str: A hexadecimal representation of the SHA256 hash computed from the file contents of the directory.\",\"when\":\"After hashing a directory containing a binary file\",\"vars\":{\"y\":\"len(digest)\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y == 64\"}]}"
+  },
+  "hidden_alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 28,
+     "phi": "y == 'root'",
+     "req": "y == 'root'",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 29,
+     "phi": "y == 'child'",
+     "req": "y == 'child'",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 30,
+     "phi": "y == 'keep'",
+     "req": "y == 'keep'",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 31,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 47,
+     "phi": "y == 'updated'",
+     "req": "y == 'updated'",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 57,
+     "phi": "y == []",
+     "req": "len(y) == 0",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 85,
+     "phi": "y",
+     "req": "y == True",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 86,
+     "phi": "y == 64",
+     "req": "y == 64",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 87,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 100,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 112,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 127,
+     "error": "ValueError unbound name"
+    }
+   ],
+   "feedback": []
+  }
+ },
+ "0538-000": {
+  "hidden": {
+   "sha": "c96bc70bcce5ed6b1554c3616c549ff2a85544356288e780951b548cad55b51f",
+   "seconds": 21.05,
+   "tokens": 3307,
+   "rc": 0,
+   "answer": "{\"review\":\"The documentation specifies EFI as the EMA-smoothed product of consecutive close-price changes and corresponding volume, with default span 13, a period-based label, and KeyError for missing required columns. Invalid period behavior is unspecified. The tests’ exact equality checks and rejection of invalid periods assume more than the docs state. The first-value missing check follows from consecutive differences; the index-alignment observation is unspecified. No observable supports a necessary predicate for the documented label alone.\",\"explore\":[\"period values 0, -1, 1.5, \\\"3\\\", and None: behavior is unspecified\"],\"models\":[{\"line\":49,\"quote\":\"multiplying the difference in consecutive close prices by the corresponding trading volume\",\"when\":\"constant close prices yield zero consecutive differences\",\"vars\":{\"y\":\"pd.isna(actual.iloc[0])\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"}]}"
+  },
+  "hidden_alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 49,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    }
+   ],
+   "feedback": []
+  }
+ },
+ "0711-002": {
+  "hidden": {
+   "sha": "d82bdcb55aeed86cc255523bffc35efd2794dd324b5392827ea16b976170cb28",
+   "seconds": 29.41,
+   "tokens": 3335,
+   "rc": 0,
+   "answer": "{\"review\":\"The documentation specifies that results are a mapping from unique module names to None, include discovered submodules, and apply ignore regexes to accumulated modules. It requires ValueError when no valid modules are found. It does not specify submodule enumeration order or the exact contents beyond those rules. The exception observations have no supplied expression, so they cannot be modeled here.\",\"explore\":[],\"models\":[{\"line\":11,\"quote\":\"If the module exists, its submodules are discovered recursively using walk_packages2.\",\"when\":\"xml.etree resolves and is found\",\"vars\":{\"y\":\"modules['xml.etree']\"},\"sorts\":{\"y\":\"None\"},\"req\":\"y == None\"},{\"line\":12,\"quote\":\"including submodules, ready for documentation\",\"when\":\"xml.etree resolves and is found\",\"vars\":{\"y\":\"modules\"},\"sorts\":{\"y\":\"setstr\"},\"req\":\"'xml.etree' in y\"},{\"line\":18,\"quote\":\"each key is a unique module name (including submodules) to be processed\",\"when\":\"both xml.etree specs resolve\",\"vars\":{\"y\":\"list(modules).count('xml.etree')\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y == 1\"},{\"line\":24,\"quote\":\"They also specify \\\\\"!\\\\\" as regular expression patterns to remove matching modules from the accumulated list.\",\"when\":\"the ignore pattern matches xml.etree.ElementTree\",\"vars\":{\"y\":\"modules\"},\"sorts\":{\"y\":\"setstr\"},\"req\":\"'xml.etree.ElementTree' not in y\"},{\"line\":25,\"quote\":\"They also specify \\\\\"!\\\\\" as regular expression patterns to remove matching modules from the accumulated list.\",\"when\":\"the ignore pattern matches xml.etree.ElementTree\",\"vars\":{\"y\":\"modules\"},\"sorts\":{\"y\":\"setstr\"},\"req\":\"'xml.etree.ElementTree' not in y\"},{\"line\":31,\"quote\":\"They also specify \\\\\"!\\\\\" as regular expression patterns to remove matching modules from the accumulated list.\",\"when\":\"the ignore pattern matches accumulated xml.etree modules\",\"vars\":{\"y\":\"any((name.startswith('xml.etree') for name in modules))\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y == False\"},{\"line\":49,\"quote\":\"Each element can be:\",\"when\":\"sample_pkg path resolves and is found\",\"vars\":{\"y\":\"modules\"},\"sorts\":{\"y\":\"setstr\"},\"req\":\"'sample_pkg' in y\"},{\"line\":50,\"quote\":\"If the module exists, its submodules are discovered recursively using walk_packages2.\",\"when\":\"sample_pkg path resolves and is found\",\"vars\":{\"y\":\"modules\"},\"sorts\":{\"y\":\"setstr\"},\"req\":\"'sample_pkg.child' in y\"},{\"line\":56,\"quote\":\"including submodules, ready for documentation\",\"when\":\"fractions resolves and is found\",\"vars\":{\"y\":\"modules\"},\"sorts\":{\"y\":\"setstr\"},\"req\":\"'fractions' in y\"}]}"
+  },
+  "hidden_alignment": {
+   "parse": false,
+   "checks": [],
+   "feedback": []
+  }
+ },
+ "1208-000": {
+  "hidden": {
+   "sha": "32e5961bc032740766731f8ef51b375462e3f35d838104379daf17096dce06cd",
+   "seconds": 36.64,
+   "tokens": 7701,
+   "rc": 0,
+   "answer": "{\"review\":\"The test calls use the documented Statement method and parse setup. The supplied requirement specifies uppercase DML/DDL classification after leading whitespace and comments, CTE classification via a subsequent DML keyword, and UNKNOWN for empty or unrecognized statements. The parameterized expected values are not part of the observations, so only predicates supported by the documentation are modeled. Cases involving later keywords or keywords inside string literals are consistent with classifying the first significant token. No exact behavior is specified for additional SQL forms.\",\"explore\":[],\"models\":[{\"line\":24,\"quote\":\"It returns the upper-cased string representation of the first DML (Data Manipulation Language) or DDL (Data Definition Language) keyword encountered.\",\"when\":\"For the listed DML and DDL statements, including those with leading whitespace or comments.\",\"vars\":{\"y\":\"statement.get_type()\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'SELECT' or y == 'UPDATE' or y == 'INSERT' or y == 'DELETE' or y == 'CREATE' or y == 'ALTER' or y == 'DROP'\"},{\"line\":49,\"quote\":\"If the first relevant token is a CTE (Common Table Expression) keyword (typically \\\"WITH\\\"), the method attempts to locate and validate the subsequent DML keyword.\",\"when\":\"For the listed CTE statements with a subsequent DML keyword.\",\"vars\":{\"y\":\"statement.get_type()\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'SELECT' or y == 'INSERT' or y == 'UPDATE' or y == 'DELETE'\"},{\"line\":67,\"quote\":\"or \\\"UNKNOWN\\\" if the statement is empty, contains only whitespace/comments, or does not conform to expected DML/DDL syntax.\",\"when\":\"For the listed empty, whitespace/comment-only, identifier, number, and CTE-only statements.\",\"vars\":{\"y\":\"statement.get_type()\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'UNKNOWN'\"},{\"line\":73,\"quote\":\"skipping any initial whitespace and comments, to identify the statement type.\",\"when\":\"For the leading comment and whitespace before SELECT.\",\"vars\":{\"y\":\"statement.get_type()\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'SELECT'\"},{\"line\":79,\"quote\":\"Returns:\\\\n    str: The upper-cased keyword representing the statement type if identified,\",\"when\":\"For SELECT followed by a string literal containing UPDATE.\",\"vars\":{\"y\":\"statement.get_type()\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'SELECT'\"},{\"line\":85,\"quote\":\"If the first relevant token is a CTE (Common Table Expression) keyword (typically \\\"WITH\\\"), the method attempts to locate and validate the subsequent DML keyword. In cases where no valid token is found or the expected token pattern does not conform to a valid DML/DDL structure, the method returns \\\"UNKNOWN\\\".\",\"when\":\"For EXPLAIN as the leading keyword in the supplied statement.\",\"vars\":{\"y\":\"statement.get_type()\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'UNKNOWN'\"}]}"
+  },
+  "hidden_alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 24,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 49,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 67,
+     "phi": "y == 'UNKNOWN'",
+     "req": "y == 'UNKNOWN'",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 73,
+     "phi": "y == 'SELECT'",
+     "req": "y == 'SELECT'",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 79,
+     "error": "ValueError quote"
+    },
+    {
+     "line": 85,
+     "error": "ValueError quote"
+    }
+   ],
+   "feedback": []
+  }
+ },
+ "0331-001": {
+  "BlindFormal": {
+   "sha": "7215184714e0cb99d17c5143ad564b64f68ed6b8010311e4f15f02677ec4ecd9",
+   "seconds": 17.38,
+   "tokens": 4187,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "BlindList": {
+   "sha": "4dff134ebadf874656b5e7d1f3780cdaa9f2dc30c4bcd602fb605248e869c816",
+   "seconds": 18.61,
+   "tokens": 3863,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "hidden": {
+   "sha": "8ae2c0082216240f56d8412306ae3047148c4d3d6be4f487ba48080a38335e06",
+   "seconds": 25.42,
+   "tokens": 3340,
+   "rc": 0,
+   "answer": "{\"review\":\"The documentation specifies comma-separated formatted time buckets spanning start through end, UTC normalization, hourly stepping when the format contains \\\"%H\\\" and daily stepping otherwise, and one extra preceding bucket when add_extra is enabled. It also specifies EAException for add_extra with a static index. It does not specify behavior for start after end. The static-index case observes only an omitted exception type, so it cannot be modeled using the allowed y expression.\",\"explore\":[{\"line\":75,\"reason\":\"The documentation does not specify behavior when start is after end.\"}],\"models\":[{\"line\":12,\"quote\":\"A comma-separated string of index segments representing all possible time buckets between start and end.\",\"when\":\"The call returns\",\"vars\":{\"y\":\"format_index('%Y.%m.%d-%H', start, end)\"},\"sorts\":{\"y\":\"str\"},\"req\":\"len(y) > 0\"},{\"line\":21,\"quote\":\"A comma-separated string of index segments representing all possible time buckets between start and end.\",\"when\":\"The call returns\",\"vars\":{\"y\":\"format_index('%Y.%m.%d', start, end)\"},\"sorts\":{\"y\":\"str\"},\"req\":\"len(y) > 0\"},{\"line\":31,\"quote\":\"It first converts the provided start and end times to UTC by subtracting their timezone offsets.\",\"when\":\"The call returns\",\"vars\":{\"y\":\"format_index('%Y.%m.%d-%H', start, end)\"},\"sorts\":{\"y\":\"str\"},\"req\":\"len(y) > 0\"},{\"line\":40,\"quote\":\"An optional flag (add_extra) allows the function to include an extra time bucket before the start time\",\"when\":\"The call returns\",\"vars\":{\"y\":\"format_index('%Y.%m.%d-%H', start, end, add_extra=True)\"},\"sorts\":{\"y\":\"str\"},\"req\":\"len(y) > 0\"},{\"line\":49,\"quote\":\"An optional flag (add_extra) allows the function to include an extra time bucket before the start time\",\"when\":\"The call returns\",\"vars\":{\"y\":\"format_index('%Y.%m.%d', start, end, add_extra=True)\"},\"sorts\":{\"y\":\"str\"},\"req\":\"len(y) > 0\"},{\"line\":58,\"quote\":\"A comma-separated string of index segments representing all possible time buckets between start and end.\",\"when\":\"The call returns\",\"vars\":{\"y\":\"format_index('%Y.%m.%d-%H', start, end)\"},\"sorts\":{\"y\":\"str\"},\"req\":\"len(y) > 0\"}]}"
+  },
+  "hidden_alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 12,
+     "phi": "y == '2023.10.31-23,2023.11.01-00,2023.11.01-01,2023.11.01-02'",
+     "req": "len(y) > 0",
+     "witnesses": [
+      {
+       "line": 12,
+       "direction": "over",
+       "observations": {
+        "format_index('%Y.%m.%d-%H', start, end)": "\\u{2ffff}"
+       },
+       "assert_accepts": false,
+       "req_accepts": true
+      }
+     ],
+     "over": "sat",
+     "under": "unsat"
+    },
+    {
+     "line": 21,
+     "phi": "y == '2023.10.30,2023.10.31,2023.11.01,2023.11.02'",
+     "req": "len(y) > 0",
+     "witnesses": [
+      {
+       "line": 21,
+       "direction": "over",
+       "observations": {
+        "format_index('%Y.%m.%d', start, end)": "\\u{2ffff}"
+       },
+       "assert_accepts": false,
+       "req_accepts": true
+      }
+     ],
+     "over": "sat",
+     "under": "unsat"
+    },
+    {
+     "line": 31,
+     "phi": "y == '2023.10.31-22,2023.10.31-23,2023.11.01-00'",
+     "req": "len(y) > 0",
+     "witnesses": [
+      {
+       "line": 31,
+       "direction": "over",
+       "observations": {
+        "format_index('%Y.%m.%d-%H', start, end)": "\\u{2ffff}"
+       },
+       "assert_accepts": false,
+       "req_accepts": true
+      }
+     ],
+     "over": "sat",
+     "under": "unsat"
+    },
+    {
+     "line": 40,
+     "phi": "y == '2023.11.01-00,2023.11.01-01,2023.11.01-02'",
+     "req": "len(y) > 0",
+     "witnesses": [
+      {
+       "line": 40,
+       "direction": "over",
+       "observations": {
+        "format_index('%Y.%m.%d-%H', start, end, add_extra=True)": "\\u{2ffff}"
+       },
+       "assert_accepts": false,
+       "req_accepts": true
+      }
+     ],
+     "over": "sat",
+     "under": "unsat"
+    },
+    {
+     "line": 49,
+     "phi": "y == '2023.10.31,2023.11.01,2023.11.02'",
+     "req": "len(y) > 0",
+     "witnesses": [
+      {
+       "line": 49,
+       "direction": "over",
+       "observations": {
+        "format_index('%Y.%m.%d', start, end, add_extra=True)": "\\u{2ffff}"
+       },
+       "assert_accepts": false,
+       "req_accepts": true
+      }
+     ],
+     "over": "sat",
+     "under": "unsat"
+    },
+    {
+     "line": 58,
+     "phi": "y == '2023.11.01-10'",
+     "req": "len(y) > 0",
+     "witnesses": [
+      {
+       "line": 58,
+       "direction": "over",
+       "observations": {
+        "format_index('%Y.%m.%d-%H', start, end)": "\\u{2ffff}"
+       },
+       "assert_accepts": false,
+       "req_accepts": true
+      }
+     ],
+     "over": "sat",
+     "under": "unsat"
+    }
+   ],
+   "feedback": [
+    {
+     "line": 12,
+     "direction": "over",
+     "observations": {
+      "format_index('%Y.%m.%d-%H', start, end)": "\\u{2ffff}"
+     },
+     "assert_accepts": false,
+     "req_accepts": true
+    },
+    {
+     "line": 21,
+     "direction": "over",
+     "observations": {
+      "format_index('%Y.%m.%d', start, end)": "\\u{2ffff}"
+     },
+     "assert_accepts": false,
+     "req_accepts": true
+    },
+    {
+     "line": 31,
+     "direction": "over",
+     "observations": {
+      "format_index('%Y.%m.%d-%H', start, end)": "\\u{2ffff}"
+     },
+     "assert_accepts": false,
+     "req_accepts": true
+    },
+    {
+     "line": 40,
+     "direction": "over",
+     "observations": {
+      "format_index('%Y.%m.%d-%H', start, end, add_extra=True)": "\\u{2ffff}"
+     },
+     "assert_accepts": false,
+     "req_accepts": true
+    },
+    {
+     "line": 49,
+     "direction": "over",
+     "observations": {
+      "format_index('%Y.%m.%d', start, end, add_extra=True)": "\\u{2ffff}"
+     },
+     "assert_accepts": false,
+     "req_accepts": true
+    },
+    {
+     "line": 58,
+     "direction": "over",
+     "observations": {
+      "format_index('%Y.%m.%d-%H', start, end)": "\\u{2ffff}"
+     },
+     "assert_accepts": false,
+     "req_accepts": true
+    }
+   ]
+  }
+ },
+ "0784-002": {
+  "BlindFormal": {
+   "sha": "be580415e4e83dfb76fc61e320b6c40a06571391ea5be8b40c4367d6a9e017aa",
+   "seconds": 20.82,
+   "tokens": 4997,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "BlindList": {
+   "sha": "a43ba5e3fd603da5b6f3ba781ea20e45c1dfd6ae8d6a6f4bd6f0477cedd0c564",
+   "seconds": 27.57,
+   "tokens": 4956,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "hidden": {
+   "sha": "ad1bdf17fcb3dda7a9b7271f66e7482b8ff78989a7581898e7172a27c74686e7",
+   "seconds": 31.56,
+   "tokens": 4480,
+   "rc": 0,
+   "answer": "{\"review\":\"The documentation specifies that `set_color` returns `None`, clears saved effects in clear mode, rejects invalid modes, clamps LED position and count, considers only the first three colors, supports `sync` and backward direction spellings, and avoids dispatch when the effect limit is exceeded. It does not specify command codes or payload layouts, exact clamp values, warning text, whether clearing sends commands, or how many commands sync uses. The documented over-limit case is not established by the fixture: it starts with eight saved effects, while the limit is typically eight and the test adds another effect; whether that exceeds the limit depends on unspecified counting details. Duplicate color observations are retained; no order or payload assumptions are added.\",\"explore\":[],\"models\":[{\"line\":38,\"quote\":\"Returns:\\\\n    None. This method sends commands directly to the device to update LED configurations.\",\"when\":\"fixed-color call completes\",\"vars\":{\"y\":\"result\"},\"sorts\":{\"y\":\"None\"},\"req\":\"y == None\"},{\"line\":54,\"quote\":\"A special mode (\\\\\\\"clear\\\\\\\") is available to reset any saved effects.\",\"when\":\"clear call completes\",\"vars\":{\"y\":\"commander._data.load('saved_effects')\"},\"sorts\":{\"y\":\"list[str]\"},\"req\":\"len(y) == 0\"},{\"line\":70,\"quote\":\"An invalid mode will raise a ValueError.\",\"when\":\"invalid mode is supplied and the exception is caught\",\"vars\":{\"y\":\"sent\"},\"sorts\":{\"y\":\"list[str]\"},\"req\":\"len(y) == 0\"},{\"line\":98,\"quote\":\"Only the first three tuples are considered for effect configuration.\",\"when\":\"color_shift call completes\",\"vars\":{\"y\":\"effect[-9:]\"},\"sorts\":{\"y\":\"list[str]\"},\"req\":\"len(y) == 9\"},{\"line\":99,\"quote\":\"Only the first three tuples are considered for effect configuration.\",\"when\":\"color_shift call completes\",\"vars\":{\"y\":\"effect[-9:]\"},\"sorts\":{\"y\":\"list[str]\"},\"req\":\"len(y) == 9\"},{\"line\":112,\"quote\":\"Use 'sync' to target all channels or a specific channel name as defined by the device.\",\"when\":\"sync rainbow call completes\",\"vars\":{\"y\":\"reset_channels\"},\"sorts\":{\"y\":\"list[str]\"},\"req\":\"len(y) > 0\"},{\"line\":124,\"quote\":\"Both US and UK spellings are supported.\",\"when\":\"sequential call uses the documented 'backwards' spelling variant\",\"vars\":{\"y\":\"effect[5]\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y >= 0\"}]}"
+  },
+  "hidden_alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 38,
+     "error": "ValueError quote"
+    },
+    {
+     "line": 54,
+     "error": "ValueError quote"
+    },
+    {
+     "line": 70,
+     "error": "KeyError 'list[str]'"
+    },
+    {
+     "line": 98,
+     "error": "KeyError 'list[str]'"
+    },
+    {
+     "line": 99,
+     "error": "KeyError 'list[str]'"
+    },
+    {
+     "line": 112,
+     "error": "KeyError 'list[str]'"
+    },
+    {
+     "line": 124,
+     "phi": "y == 0",
+     "req": "y >= 0",
+     "witnesses": [
+      {
+       "line": 124,
+       "direction": "over",
+       "observations": {
+        "effect[5]": 1
+       },
+       "assert_accepts": false,
+       "req_accepts": true
+      }
+     ],
+     "over": "sat",
+     "under": "unsat"
+    }
+   ],
+   "feedback": [
+    {
+     "line": 124,
+     "direction": "over",
+     "observations": {
+      "effect[5]": 1
+     },
+     "assert_accepts": false,
+     "req_accepts": true
+    }
+   ]
+  }
+ }
+}

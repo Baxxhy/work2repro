@@ -1,0 +1,806 @@
+{
+ "0665-001": {
+  "Checklist": {
+   "sha": "27bdb05d46a9df0c9d00eee5c555b7d5f0e7e8a5a6be1897835e1324bccb05fa",
+   "seconds": 18.71,
+   "tokens": 3244,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "88098b87f6eccfa9ac3d234c83925500db1b62de8b4aaf95c22db9deef9ee978",
+   "seconds": 23.03,
+   "tokens": 2817,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 11,
+     "phi": "y == ['alice@example.com']",
+     "req": "y == ['alice@example.com']",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 24,
+     "phi": "y == []",
+     "req": "y == []",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 37,
+     "phi": "y == {'alice@example.com', 'bob@example.org'}",
+     "req": "y == {'alice@example.com', 'bob@example.org'}",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 38,
+     "phi": "y == 2",
+     "req": "y == 2",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 50,
+     "phi": "y == []",
+     "req": "y == []",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 56,
+     "phi": "y == []",
+     "req": "y == []",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "b9c900857fcacc17397eac8272d4b5e46661f9d1d825a330c23df85ed358e117",
+   "seconds": 30.83,
+   "tokens": 3262,
+   "rc": 0,
+   "answer": "{\"review\":\"Line 11 checks extraction of a valid address from a mailto href. Lines 24, 50, and 56 check empty results for inputs with no valid mailto address. Line 37 checks membership and uniqueness of two extracted addresses. Line 38 repeats the call and checks the result count, though the documentation does not promise ordering or repeat-call behavior. The contract does not specify handling of mailto parameters, case normalization, or malformed href values.\",\"explore\":[],\"models\":[{\"line\":11,\"quote\":\"locate and extract email addresses embedded in 'mailto:' hyperlinks\",\"when\":\"The input is a parsed soup with one anchor whose href is mailto:alice@example.com.\",\"vars\":{\"y\":\"parse_emails(soup)\"},\"sorts\":{\"y\":\"strings (list of strings)\"},\"req\":\"y == ['alice@example.com']\"},{\"line\":24,\"quote\":\"Each email is validated to match standard formats.\",\"when\":\"The soup has no valid email in a mailto href; its links are a non-mailto URL, an invalid mailto value, and a tel URL.\",\"vars\":{\"y\":\"parse_emails(soup)\"},\"sorts\":{\"y\":\"strings (list of strings)\"},\"req\":\"y == []\"},{\"line\":37,\"quote\":\"A list of unique email addresses extracted from the anchor tags.\",\"when\":\"The soup has two distinct valid mailto addresses and repeats one of them.\",\"vars\":{\"y\":\"set(parse_emails(soup))\"},\"sorts\":{\"y\":\"setstr\"},\"req\":\"y == {'alice@example.com', 'bob@example.org'}\"},{\"line\":38,\"quote\":\"A list of unique email addresses extracted from the anchor tags.\",\"when\":\"The soup has two distinct valid mailto addresses and repeats one of them.\",\"vars\":{\"y\":\"len(parse_emails(soup))\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y == 2\"},{\"line\":50,\"quote\":\"Searches through all anchor tags in the provided BeautifulSoup object to locate and extract email addresses embedded in 'mailto:' hyperlinks.\",\"when\":\"The soup has anchors with email text but neither has a mailto href.\",\"vars\":{\"y\":\"parse_emails(soup)\"},\"sorts\":{\"y\":\"strings (list of strings)\"},\"req\":\"y == []\"},{\"line\":56,\"quote\":\"A list of unique email addresses extracted from the anchor tags.\",\"when\":\"The soup is empty and therefore contains no anchor tags.\",\"vars\":{\"y\":\"parse_emails(soup)\"},\"sorts\":{\"y\":\"strings (list of strings)\"},\"req\":\"y == []\"}]}"
+  },
+  "review": {
+   "sha": "11618c9b18a9041a8fb1afde1134ea63bdbe41c8d80bc4bef6ec6ecb401a4279",
+   "seconds": 26.19,
+   "tokens": 7191,
+   "rc": 0,
+   "answer": "The suite is largely aligned with the documented contract. It uses parsed BeautifulSoup inputs, checks extraction and rejection, and avoids assuming result order where uniqueness is documented.\n\n- **Lines 5–11:** Good valid-mailto case. Exact list equality is appropriate for a single result.\n- **Lines 14–24:** Good checks for unrelated schemes and an invalid email. The invalid-address case is within the documented validation behavior.\n- **Lines 27–38:** Checks multiple unique addresses. The set comparison correctly avoids assuming order. The repeated call at line 38 is unnecessary and could yield inconsistent evidence if the function has side effects; capture one result and check both properties. This is a repair, not a reason to drop the case.\n- **Lines 41–50:** Good discrimination between anchor text and `mailto:` href content.\n- **Lines 53–56:** Good empty-input boundary case.\n\n**Coverage gap:** The suite never tests a `mailto:` link with a query component, such as `?subject=...`. The documentation says addresses are embedded in `mailto:` hyperlinks but does not specify query handling, so classify that behavior as **unknown** and do not make it a required expected result without further specification.\n\n**Repair plan:** Keep all existing inputs and tests. In the uniqueness test, call `parse_emails` once, then check its set and length. Add no stronger assumptions about ordering or email syntax than the documentation provides. The suite has no excessive precision or unsupported setup/API assumptions apparent from the supplied requirement."
+  }
+ },
+ "1295-006": {
+  "Checklist": {
+   "sha": "39e13708d943a5ea3cdb15861ac0191b00c367d6715f3980abcab1675c1907dc",
+   "seconds": 17.88,
+   "tokens": 3129,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "142cfb9cbba30ce287f07755d564d409a18dc684a6099c8c0d0fe8ea21bdc64f",
+   "seconds": 23.3,
+   "tokens": 2864,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 29,
+     "error": "ValueError invalid observable"
+    },
+    {
+     "line": 30,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 48,
+     "error": "ValueError invalid observable"
+    },
+    {
+     "line": 49,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 59,
+     "error": "ValueError invalid observable"
+    },
+    {
+     "line": 60,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 68,
+     "error": "ValueError invalid observable"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "d8844a161aa38c151426f02d837679acb5ff8f25fcd9bbbb1f764f5a5d858686",
+   "seconds": 30.65,
+   "tokens": 3201,
+   "rc": 0,
+   "answer": "{\"review\":\"Lines 29, 48, and 59 check schema existence where the documented inputs support inferring a type. Lines 30, 49, and 60 only require a truthy serialization; the requirement gives no serialization shape or contents, so these checks are weakly specified. Line 40 assumes Optional[UserInput] and type(None) are both unsupported, but the documentation does not define how either annotation is parsed; leave this as an uncertain contract assumption. Line 68 checks the documented case where neither input nor output type is available. No definitely out-of-contract calls.\",\"explore\":[],\"models\":[{\"line\":29,\"quote\":\"A new TrussSchema instance populated with the parsed input and output type information.\",\"when\":\"Both arguments are annotated with Pydantic model types, so the documented parsing path applies.\",\"vars\":{\"y\":\"schema is not None\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":30,\"quote\":\"A new TrussSchema instance populated with the parsed input and output type information.\",\"when\":\"Both arguments are annotated with Pydantic model types; serialization details are unspecified.\",\"vars\":{\"y\":\"schema.serialize()\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":48,\"quote\":\"Returns None if neither the input nor output type can be parsed.\",\"when\":\"The input is unannotated and the output is a Pydantic model type, which is documented as parseable.\",\"vars\":{\"y\":\"schema is not None\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":49,\"quote\":\"A new TrussSchema instance populated with the parsed input and output type information.\",\"when\":\"The output annotation is a Pydantic model type; serialization details are unspecified.\",\"vars\":{\"y\":\"schema.serialize()\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":59,\"quote\":\"Returns None if neither the input nor output type can be parsed.\",\"when\":\"The input is a Pydantic model type and the output is unannotated, so the input can provide a parsed type.\",\"vars\":{\"y\":\"schema is not None\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":60,\"quote\":\"A new TrussSchema instance populated with the parsed input and output type information.\",\"when\":\"The input is a Pydantic model type; serialization details are unspecified.\",\"vars\":{\"y\":\"schema.serialize()\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":68,\"quote\":\"If both input and output types cannot be determined (e.g., both are absent or not annotated), the function returns None\",\"when\":\"The parameter mapping is empty and the output is unannotated.\",\"vars\":{\"y\":\"schema is None\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"}]}"
+  },
+  "review": {
+   "sha": "4b3711accc2a296f4f7242477bfbbfb935e09ee6fe404ebe6502326bd8e5b315",
+   "seconds": 27.61,
+   "tokens": 14404,
+   "rc": 0,
+   "answer": "**Independent review**\n\n- Lines 24–30 exercise supported-looking input and output annotations, but `assert schema.serialize()` only checks truthiness. It would miss incorrect or incomplete schema contents.\n- Lines 33–40 make an unsupported inference: the requirement says `Optional[UserInput]` should not yield a model, but does not define how optional input annotations are handled. `type(None)` is also not documented as the representation of an unannotated output. Keep this case and classify its expected `None` result as **unknown**.\n- Lines 43–49 and 52–60 check each one-sided inference path, but their truthiness checks have the same weakness. The test names call `inspect.Parameter.empty` and `inspect.Signature.empty` “unannotated”; that equivalence is plausible but not established by the supplied documentation.\n- Lines 63–68 check the documented no-inference case. The empty immutable mapping and `Signature.empty` are reasonable inputs, though the exact sentinel protocol is not specified. Keep them and classify the result as **unknown** if the implementation’s accepted sentinel is not otherwise documented.\n\n**Concrete repair plan**\n\n1. Preserve all five tests and every current input and call, including the optional annotation case. Do not treat unspecified behavior as a failure.\n2. For the supported-model cases, inspect serialized fields and compare them with the expected input/output model schema, using only guarantees the documentation establishes. Add discriminating assertions for parsed input and output type information and streaming metadata only where their expected values are specified.\n3. Retain the `None` assertion for the documented case where neither type can be parsed. Mark the optional-input and sentinel-protocol expectations unknown until a requirement specifies those behaviors.\n4. Review setup and API protocol against the stated signature. The mapping is immutable as required, and the parameter-like fixture exposes `annotation`. The documentation describes `input_parameters` as optional, while the signature says `MappingProxyType`; do not add `None` calls absent a clarified interface.\n5. Avoid requiring serialization to match an arbitrary exact representation. The current nonempty checks are too weak, but stricter assertions should be tied to documented schema guarantees."
+  }
+ },
+ "0488-000": {
+  "Checklist": {
+   "sha": "c1d464518776893d1fb865ae4fcdd13db04f63e592d2dcf1862f7a138fbbdfb8",
+   "seconds": 30.14,
+   "tokens": 2950,
+   "rc": 0,
+   "answer": "[[23,23,\"\"]]"
+  },
+  "Self": {
+   "sha": "aaa670500228da9582e97c086302c0269e91b8f1bf039dfc602b701b76d42bdf",
+   "seconds": 22.33,
+   "tokens": 2519,
+   "rc": 0,
+   "answer": "[[17,17,\"\"],[23,23,\"\"]]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 22,
+     "phi": "y == z",
+     "req": "y == z",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 23,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 32,
+     "phi": "y == z",
+     "req": "y == z",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 36,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 43,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 50,
+     "error": "ValueError unsupported expression"
+    },
+    {
+     "line": 56,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "de00df49b43747c390982f654debc480f4ae1d3ab96db755c39a9157d8c007fb",
+   "seconds": 30.86,
+   "tokens": 11022,
+   "rc": 0,
+   "answer": "{\"review\":\"Line 20 uses the documented directory argument. The contract requires a dictionary loaded from the specified directory’s world.geojson file. The return type is already implied by that requirement, so line 23 adds no distinct check. The contract specifies UTF-8 and JSON parsing, but does not explicitly require preservation of particular Unicode values, acceptance of an empty object, or rejection of differently named files when world.geojson is absent. No input is definitely out of contract.\",\"explore\":[],\"models\":[{\"line\":22,\"quote\":\"returns its contents as a dictionary\",\"when\":\"The test writes valid JSON to world.geojson in tmp_path and calls the documented API with that directory.\",\"vars\":{\"y\":\"result\",\"z\":\"expected\"},\"sorts\":{\"y\":\"str\",\"z\":\"str\"},\"req\":\"y == z\"},{\"line\":23,\"quote\":\"returns its contents as a dictionary\",\"when\":\"The test calls the documented API after writing valid JSON to world.geojson in tmp_path.\",\"vars\":{\"y\":\"isinstance(result, dict)\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":32,\"quote\":\"opens the file using UTF-8 encoding, and parses its contents using the JSON loader\",\"when\":\"The test writes valid UTF-8 JSON to world.geojson in tmp_path and calls the function with that directory.\",\"vars\":{\"y\":\"read_geojson_config(tmp_path)\",\"z\":\"expected\"},\"sorts\":{\"y\":\"str\",\"z\":\"str\"},\"req\":\"y == z\"},{\"line\":36,\"quote\":\"If the 'world.geojson' file is not found in the specified directory.\",\"when\":\"The test calls the function with a directory that has no world.geojson file.\",\"vars\":{\"y\":\"raised\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":43,\"quote\":\"If the file's contents are not valid JSON.\",\"when\":\"The test creates world.geojson with malformed JSON and calls the function with its directory.\",\"vars\":{\"y\":\"raised\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":50,\"quote\":\"returns its contents as a dictionary\",\"when\":\"The test writes valid JSON for an empty object to world.geojson and calls the function with that directory.\",\"vars\":{\"y\":\"read_geojson_config(tmp_path)\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == {}\"},{\"line\":56,\"quote\":\"If the 'world.geojson' file is not found in the specified directory.\",\"when\":\"The test creates only geo.json in tmp_path, so world.geojson is absent, then calls the function with that directory.\",\"vars\":{\"y\":\"raised\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"}]}"
+  },
+  "review": {
+   "sha": "00c01fb47bfec196b46fddedf351beba6356fb0e6ff9d83da07c57d1dd45d01f",
+   "seconds": 24.79,
+   "tokens": 2339,
+   "rc": 0,
+   "answer": "The documented signature omits `geo_dir`, while the description and example require it. The implementation is unavailable, so I treat the documented argument as the intended interface and flag the signature conflict rather than assume a repair.\n\n- **Lines 9–23:** The setup creates the expected file in `tmp_path`, then changes the working directory and calls the function with that directory. The `chdir` is redundant and could let an implementation that reads from the current directory appear correct; remove it. Keep the call and expected dictionary check. The `isinstance` check is redundant because equality to this dictionary already rejects a non-dictionary result.\n- **Lines 26–32:** Good UTF-8 coverage with a non-ASCII value and a path argument. Keep it.\n- **Lines 35–37:** Good documented missing-file behavior. Keep it.\n- **Lines 40–44:** Good malformed-JSON behavior. Keep it.\n- **Lines 47–50:** Good valid empty-object boundary case. Keep it.\n- **Lines 53–57:** The differently named file case is valid and discriminates the required filename from a fallback. Keep it.\n\n**Repair plan:** Remove the cwd change and redundant type assertion. Resolve the requirement’s signature inconsistency against the actual intended API; if the documented `geo_dir` argument is authoritative, retain the argument-bearing calls as written. Keep every fixture, input, invocation, and case. The exception checks currently assert only the exception class, which matches the documented guarantees; avoid asserting message text or other unspecified details."
+  }
+ },
+ "0007-000": {
+  "Checklist": {
+   "sha": "b9c37fe5b8f1bae98ac61e8ae17daeb666102631ff2b388c30b6415280aa715d",
+   "seconds": 28.53,
+   "tokens": 7531,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "ce80464f23457a867d3512f582fdc63b007471a4897644f0808927cca359446b",
+   "seconds": 20.05,
+   "tokens": 6321,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 15,
+     "phi": "y == 0",
+     "req": "y == 0",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 17,
+     "phi": "y == 18",
+     "req": "y == 18",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 40,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 64,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 102,
+     "error": "ValueError quote"
+    },
+    {
+     "line": 103,
+     "error": "ValueError unsupported expression"
+    },
+    {
+     "line": 121,
+     "phi": "y",
+     "req": "y is True",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 124,
+     "phi": "not y",
+     "req": "len(y) == 0",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 136,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "99217ee5a6dbc3d69e8492f0d77bbf9d5942b95c0da0760f47788e7b9320f708",
+   "seconds": 36.37,
+   "tokens": 12074,
+   "rc": 0,
+   "answer": "{\"review\":\"Lines 37–40 require injective and complete indexing plus round trips across the generated valid terms; the documentation specifies unique indexing and inverse mappings but does not fully spell out the complete index range. Lines 45–46 and 51–52 leave rejection behavior uncertain: the docs mention a ValueError for invalid term structure and an AssertionError for failed internal consistency, but do not define out-of-range index handling. Keep these inputs and classify the calls as unknown. Line 64 checks the documented vector length. Lines 65 and 71 impose float dtype and exactly three nonzero entries, which are not guaranteed by the docs. Lines 66–70 check coefficient placement for the supplied valid operator. Lines 76–77 check the empty operator’s identity slot, consistent with the documented vector representation. Lines 96–97 assume particular errors for malformed vector shapes and lengths; the docs do not specify validation behavior, so these calls are unknown. Line 102 checks the documented DOK return type and line 103 checks its documented column dimension. Lines 104, 109–111 add row-count, nonempty-constraint, and finite-value requirements not specified for this input; the docs define rows by the generated constraints but do not state their count or values here. Lines 121 and 124 check the documented FermionOperator return and Hermiticity. Line 136 checks the documented AssertionError on LP failure. No definitely out-of-contract calls identified.\",\"explore\":[],\"models\":[{\"line\":15,\"quote\":\"The identity operator, represented by an empty tuple, which returns index 0.\",\"when\":\"The call supplies an empty tuple as the identity term.\",\"vars\":{\"y\":\"linearize_term((), 5)\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y == 0\"},{\"line\":17,\"quote\":\"Given term = ((2, 1), (3, 0)) and n_orbitals = 5, the computed index is: index = 1 + 2 + 3 * 5 = 18.\",\"when\":\"The call uses the documented term and orbital count.\",\"vars\":{\"y\":\"linearize_term(((2, 1), (3, 0)), 5)\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y == 18\"},{\"line\":40,\"quote\":\"It handles three cases: - Identity operator: returns an empty tuple when the index is zero.\",\"when\":\"The generated term is the identity, so its index is zero.\",\"vars\":{\"y\":\"unlinearize_term(index, n_orbitals)\"},\"sorts\":{\"y\":\"strings\"},\"req\":\"len(y) == 0\"},{\"line\":64,\"quote\":\"The array length is determined by the expression 1 + n_orbitals**2 + n_orbitals**4\",\"when\":\"The operator contains only supported one-body and two-body terms and the implementation derives the orbital count from it.\",\"vars\":{\"y\":\"vector.shape[0]\",\"z\":\"n_orbitals\"},\"sorts\":{\"y\":\"int\",\"z\":\"int\"},\"req\":\"y == 1 + z**2 + z**4\"},{\"line\":102,\"quote\":\"a sparse matrix in Dictionary Of Keys (DOK) format\",\"when\":\"The call constructs the constraint matrix for the supplied orbital and fermion counts.\",\"vars\":{\"y\":\"isinstance(matrix, dok_matrix)\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is True\"},{\"line\":103,\"quote\":\"The matrix dimensions are (n_constraints, 1 + n_orbitals**2 + n_orbitals**4)\",\"when\":\"The call uses n_orbitals=3.\",\"vars\":{\"y\":\"matrix.shape[1]\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y == 1 + 3**2 + 3**4\"},{\"line\":121,\"quote\":\"Returns: FermionOperator: A modified FermionOperator\",\"when\":\"The supplied operator has only one-body and two-body terms and the LP call succeeds.\",\"vars\":{\"y\":\"isinstance(result, FermionOperator)\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is True\"},{\"line\":124,\"quote\":\"finally ensures the result is Hermitian.\",\"when\":\"The call succeeds and returns a result operator.\",\"vars\":{\"y\":\"difference.terms\"},\"sorts\":{\"y\":\"setstr\"},\"req\":\"len(y) == 0\"},{\"line\":136,\"quote\":\"Raises: AssertionError: If the linear programming solution fails (i.e., 'success' is False)\",\"when\":\"The patched LP result has success=False.\",\"vars\":{\"y\":\"raised\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"}]}"
+  },
+  "review": {
+   "sha": "2f581b8078c84ae9c6e3e2cdb79441930f42fc9c4126509c3792e5b903f1b20d",
+   "seconds": 28.63,
+   "tokens": 6151,
+   "rc": 0,
+   "answer": "**Independent review**\n\n**Blocking:** No. The documented valid cases are generally checked directly, and the suite retains its inputs and call order. The main gaps are weak constraint-matrix checks and a failed-solver test that may not reach the mocked solver.\n\n- **Lines 20–40:** The round trip thoroughly covers identity, one-body, and two-body terms for three orbital counts. However, the test assumes all generated terms have unique indices and fill the entire documented vector range. That matches the stated unique-index behavior, but exact coverage relies on the implementation’s mapping. Keep this check; add explicit expected indices for representative two-body terms if the mapping is specified elsewhere. The existing one-body example at lines 14–17 is a useful anchor.\n- **Lines 43–52:** Unsupported term lengths and out-of-range indices are not documented as required rejection cases; the exception types are also uncertain. Classify these as **explore** (lengths) and **unknown** (index bounds). Keep the cases, but don’t treat their outcomes as contract failures without stronger requirements.\n- **Lines 55–84:** Coefficient placement, output shape, float dtype, empty-operator behavior, and vector round trip are discriminating checks. The round trip verifies the combined conversion path, though it does not independently pin down term decoding. Add a few direct vector-slot-to-term expectations based on documented examples or specified mappings.\n- **Lines 87–97:** Wrong shape and length rejection are unspecified, so classify as **unknown**. Keep these inputs, but avoid making rejection a required contract assertion absent a stated validation rule.\n- **Lines 100–112:** Column dimension and DOK format match the docs. `shape[0] >= 0` is tautological, while requiring positive rows and nonzero entries for `(3, 1)` assumes those parameters yield constraints. The docs don’t guarantee that. Replace these with row count and entries checked against `two_body_fermion_constraints`’ documented output, if available; otherwise mark the positivity expectation **unknown**. Finite values alone do not establish that rows encode the right constraints.\n- **Lines 114–124:** Hermiticity is required and checked appropriately. The test does not establish the documented norm reduction or constraint satisfaction. Add those checks only with a defined norm and expected constraint semantics.\n- **Lines 127–137:** The mocked failure assertion matches the documented `AssertionError`, but the chosen one-body operator may produce no constraints or bypass `linprog`. Ensure this call reaches the solver while retaining the operator and mock; verify invocation as well as the exception.\n\n**Repair plan:** Remove the tautological row check; make constraint matrix checks depend on the specified constraint generator; establish solver reachability in the failure test; add independent decoding and constraint/norm checks where expected semantics are defined. Retain all cases currently present and label undocumented rejection expectations as exploratory or unknown."
+  }
+ },
+ "0913-000": {
+  "Checklist": {
+   "sha": "b7773503ef63e124ccd939b5580300f951f368e8a8b8085c0f5c4e9478119155",
+   "seconds": 20.24,
+   "tokens": 9851,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "6a555cd648db61eea2fe22174e6b829d8ad806e74e8eb6fa6b3baaf745947b59",
+   "seconds": 20.51,
+   "tokens": 4618,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 18,
+     "phi": "y == ['x']",
+     "req": "y == ['x']",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 35,
+     "error": "ValueError quote"
+    },
+    {
+     "line": 51,
+     "phi": "y == z",
+     "req": "y == z",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 61,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 84,
+     "error": "ValueError quote"
+    },
+    {
+     "line": 115,
+     "error": "ValueError quote"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "2cdf767b36486a4b987d41d4a6d9375d152945d99216ec3e927b1f89c1472fa1",
+   "seconds": 22.22,
+   "tokens": 9932,
+   "rc": 0,
+   "answer": "{\"review\":\"Lines 10, 22, 33, 39–42, and 48–50 use documented ExpressionModel inputs and protocols. Lines 54–57 assume unsupported nan_policy values must raise TypeError or ValueError; the docs list accepted values but do not specify rejection behavior. Lines 60–62 assume an expression without an inferable independent variable raises ValueError, which is documented. Lines 65–67 assume malformed syntax raises SyntaxError or ValueError; the docs require a valid formula but do not specify failure behavior. Line 70–74 checks a warning for prefix, as documented, but the non-None assertion adds no documented behavior. Lines 77–93 exercise the documented save/load workflow; exact equality of success and best-value keys is not guaranteed by the serialization description. Lines 96–112 use the documented funcdefs argument, though the required restored model and fit accuracy are not specified. Lines 114–116 test the documented unreadable-file IOError behavior. Lines 119–125 assume particular exception types for unreadable serialized contents, which are unspecified. Lines 127–133 assume a specific OSError for an unwritable destination, consistent with the documented writable-file precondition but not an explicit Raises clause. Coverage does not check documented repr formatting or the return type/identity of restored results with independent assertions. No calls are definitely out of contract.\",\"explore\":[],\"models\":[{\"line\":18,\"quote\":\"If omitted and 'x' is present in the expression, it defaults to ['x'].\",\"when\":\"The expression contains x and independent_vars is omitted.\",\"vars\":{\"y\":\"model.independent_vars\"},\"sorts\":{\"y\":\"strings\"},\"req\":\"y == ['x']\"},{\"line\":35,\"quote\":\"A formatted string in the form \\\"<lmfit.ExpressionModel('expression')>\\\", where 'expression' is replaced by the model's current expression.\",\"when\":\"repr is called on the model constructed from the literal expression.\",\"vars\":{\"y\":\"repr(model)\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == \\\"<lmfit.ExpressionModel('a*x + b')>\\\"\"},{\"line\":51,\"quote\":\"Accepted values are 'raise' (default), 'propagate', or 'omit'.\",\"when\":\"The constructor receives one of the three listed policy strings.\",\"vars\":{\"y\":\"model.nan_policy\",\"z\":\"policy\"},\"sorts\":{\"y\":\"str\",\"z\":\"str\"},\"req\":\"y == z\"},{\"line\":61,\"quote\":\"A ValueError is raised if no independent variable can be determined.\",\"when\":\"The expression has no inferable independent variable and none is supplied.\",\"vars\":{\"y\":\"raised\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":84,\"quote\":\"Returns:\\\\n    None\",\"when\":\"save_modelresult is called with a ModelResult and a writable destination.\",\"vars\":{\"y\":\"save_modelresult(result, filename)\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is None\"},{\"line\":115,\"quote\":\"IOError:\\\\n        If the file specified by fname cannot be opened or read.\",\"when\":\"The requested file does not exist and therefore cannot be opened.\",\"vars\":{\"y\":\"raised\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"}]}"
+  },
+  "review": {
+   "sha": "efef377bbada285c5d2bf2ba3eb49b23758ab94eac2d753e24df4bbedd0a86e7",
+   "seconds": 21.88,
+   "tokens": 4447,
+   "rc": 0,
+   "answer": "## Independent review\n\nThe expression tests at lines 9–74 cover ordinary evaluation, parameter discovery, explicit independent variables, repr, init scripts, accepted and rejected NaN policies, missing independent variables, invalid syntax, and prefix warnings. Their expected outputs are independent of the implementation. The checks focus on representative valid behavior, though the broad exception tuples at lines 56 and 66 can pass for the wrong failure type; the requirement does not specify exact exception classes for those cases, so treat those calls as **unknown** rather than inventing stricter expectations. The prefix check only confirms that an object exists after the warning; it does not check the documented unsupported-prefix behavior beyond warning.\n\nThe save/load round trip at lines 77–93 checks return value and key fit state. Exact equality at line 91 may be unnecessarily precise for serialized floats; use an explicit tolerance. The custom-function case at lines 96–112 supplies `funcdefs` on load as documented, but because the fitted result may be reproduced by its stored best fit, the current checks do not establish that the restored model can evaluate using the supplied definition.\n\nThe missing-file case at lines 114–116 checks a documented I/O failure. The unreadable-data case at lines 119–124 is a legitimate input, but the documentation does not specify the exception for malformed contents; classify that call as **explore** and avoid asserting an unsupported exception set. The unwritable-destination case at lines 127–133 uses a missing parent directory, a reasonable failure scenario; the docs describe writeability but do not name the exception for save failures, so its exact `OSError` expectation is **unknown**.\n\n## Repair plan\n\nKeep every test, input, parameter, fixture, and call in place. Replace only unsupported or overly strict expectations: use a tolerance for serialized float comparisons; add a discriminating assertion that the restored custom-function model evaluates correctly with the supplied function definition; and treat malformed-file and unwritable-path exception behavior as exploratory unless the project contract specifies exact exceptions. Narrow exception checks only where the requirement gives a specific exception."
+  }
+ },
+ "0696-000": {
+  "Checklist": {
+   "sha": "ab177c662430e1ab618251bf494eca205c30d37923dee349b9cc0222336d3000",
+   "seconds": 15.62,
+   "tokens": 4864,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "6e236015093c9d096a2f240959c0db30fa9a56b23af52212a2fba1d1a8d018a3",
+   "seconds": 26.22,
+   "tokens": 4192,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 31,
+     "error": "ValueError invalid observable"
+    },
+    {
+     "line": 48,
+     "phi": "y not in z",
+     "req": "y not in z",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 86,
+     "error": "ValueError quote"
+    },
+    {
+     "line": 100,
+     "phi": "y != z",
+     "req": "y != z",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 112,
+     "phi": "y != z",
+     "req": "y != z",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 127,
+     "phi": "y == z",
+     "req": "y == z",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 148,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 168,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "63e46a973d2e40cb8e65e284e841412416c9dd1eb00bd873a575908d5e6b9d42",
+   "seconds": 50.0,
+   "tokens": 4944,
+   "rc": 0,
+   "answer": "{\"review\":\"Lines 28–30 and 47 check copied contents and preservation/replacement behavior, which the documentation does not specify; leave them as unknown assumptions. Line 31 checks the newly copied file paths and excludes the preexisting destination file, matching the documented return contract. Line 48 checks only one exclusion; it does not verify the complete returned file set. Line 57 assumes an empty source returns an empty list; the docs describe newly copied files but do not define the empty case or list ordering. Lines 85–88 and 137–139 check the digest’s string/hex shape and repeatability; SHA256 supports the length and hexadecimal checks, while empty-directory stability is unspecified. Lines 100 and 112 check content sensitivity and filename/structure sensitivity, consistent with the documentation. Line 127 checks creation-order independence, consistent with sorted processing. Lines 71 and 74 check documented invalid-directory errors. Line 148 checks the documented IOError for both missing and file paths. Line 168 checks the documented CompileError for a non-decoding file-processing error. No calls are definitely out of contract; explore is empty.\",\"explore\":[],\"models\":[{\"line\":31,\"quote\":\"after performing the copy, computes the difference to return only the newly added files\",\"when\":\"The source has two files absent from the existing destination; both are copied.\",\"vars\":{\"y\":\"set(map(os.path.normpath, copied))\",\"z\":\"{os.path.normpath(str(dst / 'root.txt')), os.path.normpath(str(dst / 'nested' / 'child.txt'))}\"},\"sorts\":{\"y\":\"setstr\",\"z\":\"setstr\"},\"req\":\"y == z\"},{\"line\":48,\"quote\":\"return only the newly added files\",\"when\":\"The destination already contains same.txt before copy_tree is called.\",\"vars\":{\"y\":\"str(dst / 'same.txt')\",\"z\":\"copied\"},\"sorts\":{\"y\":\"str\",\"z\":\"strings\"},\"req\":\"y not in z\"},{\"line\":86,\"quote\":\"a hexadecimal representation of the SHA256 hash\",\"when\":\"directory_hash returns first for an existing accessible directory.\",\"vars\":{\"y\":\"len(first)\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y == 64\"},{\"line\":100,\"quote\":\"reading each file's content\",\"when\":\"The same file is present before and after, with its text content changed.\",\"vars\":{\"y\":\"directory_hash(str(directory))\",\"z\":\"before\"},\"sorts\":{\"y\":\"str\",\"z\":\"str\"},\"req\":\"y != z\"},{\"line\":112,\"quote\":\"processing both the directory structure and file names in sorted order\",\"when\":\"Each directory has one file with identical contents but a different filename.\",\"vars\":{\"y\":\"directory_hash(str(left))\",\"z\":\"directory_hash(str(right))\"},\"sorts\":{\"y\":\"str\",\"z\":\"str\"},\"req\":\"y != z\"},{\"line\":127,\"quote\":\"processing both the directory structure and file names in sorted order\",\"when\":\"Both directories contain the same files and contents despite different creation order.\",\"vars\":{\"y\":\"directory_hash(str(first))\",\"z\":\"directory_hash(str(second))\"},\"sorts\":{\"y\":\"str\",\"z\":\"str\"},\"req\":\"y == z\"},{\"line\":148,\"quote\":\"IOError: If the provided path does not exist or is not a directory.\",\"when\":\"The parametrized path is missing or is an existing file.\",\"vars\":{\"y\":\"raised\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":168,\"quote\":\"CompileError: If the function encounters an error while opening or processing any file other than a UnicodeDecodeError.\",\"when\":\"Opening data.txt raises OSError during processing.\",\"vars\":{\"y\":\"raised\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"}]}"
+  },
+  "review": {
+   "sha": "4b376430927cf9c1081b5bdedbbc51cc68cda74d8f3376c3c3c8f6e8fbed4eca",
+   "seconds": 36.72,
+   "tokens": 4019,
+   "rc": 0,
+   "answer": "**Independent review**\n\nThe suite covers the documented core behavior, but several checks are weaker or narrower than their names imply.\n\n- **Lines 31–34:** Comparing sets accepts duplicate returned paths and ignores order. The requirement promises a list of newly copied paths but does not define ordering. Check that each expected new path appears exactly once, without requiring a particular order.\n- **Lines 37–48:** This tests an existing destination file with the same name and expects it to be overwritten, while asserting it is not reported as new. The docs say the return contains newly added files; they do not specify overwrite behavior. Treat that call’s overwrite expectation as **unknown**. Keep the input and invocation, but do not make overwrite behavior a pass/fail requirement unless specified.\n- **Lines 60–75:** The invalid-path cases are valid rejection checks. However, both calls use an invalid path in turn; they do not isolate whether invalid `src` or invalid `dst` is rejected when the other argument is valid. Add separate, explicitly valid counterpart directories while retaining both existing calls and parameter cases.\n- **Lines 78–88 and 130–139:** Length, hexadecimal parsing, and repeatability do not prove SHA256 output. The docs do not define the exact aggregation encoding, so an independently computed digest may over-specify. Keep these format/stability checks, and add a discriminating check only if the expected digest construction is documented.\n- **Lines 103–112:** This checks a filename change, but not directory structure. Add a case with identical relative file names and contents under different directory layouts; retain the existing case.\n- **Lines 115–127:** Creation order is varied, but the resulting trees are identical. This is a useful deterministic-order check.\n- **Lines 142–149:** Missing path and regular file correctly exercise documented `IOError` behavior.\n- **Lines 152–169:** The monkeypatch assumes the implementation uses `builtins.open` for the file and wraps that `OSError` in `CompileError`. Wrapping is documented, but the specific open mechanism is not. Keep the input and call; classify the monkeypatch outcome as **unknown** unless the implementation protocol is specified. Also add a distinct processing-error case if needed to ensure the error path is not tied only to this patch.\n\n**Repair plan**\n\nRetain every parameter, fixture, input, and invocation. Strengthen the copy-list check for duplicates without imposing order; separate invalid-source and invalid-destination checks; add a directory-layout hash case; and avoid asserting unspecified overwrite or file-opening details. Add only digest expectations supported by a documented construction."
+  }
+ },
+ "0538-000": {
+  "Checklist": {
+   "sha": "af71e521869816d8dc397a2c13bc3dce212446c291080f7f8c9aa1225c6007aa",
+   "seconds": 33.22,
+   "tokens": 3608,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "df35bd89457ebb760cafd6396bd3cc48e5271835e126b1d5281aa506247f4625",
+   "seconds": 15.64,
+   "tokens": 8111,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 23,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 38,
+     "phi": "y == '13 period Force Index'",
+     "req": "y == '13 period Force Index'",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 64,
+     "error": "ValueError quote"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "46c7d4511d0b0874b799df5ccf0ab172bd9c83409f9b70027373829a5552ad22",
+   "seconds": 25.73,
+   "tokens": 3715,
+   "rc": 0,
+   "answer": "{\"review\":\"Lines 22 and 37 check exact numerical output, including EMA details and missing-value behavior that the documentation does not fully specify; treat those assumptions as uncertain. Lines 23 and 38 require the documented period label. Line 39 checks index alignment, which is not specified. Lines 49–50 and 76 check plausible consequences of the documented calculation, but exact initial-value and period-one behavior are not fully specified. Line 64 checks the documented missing-column exception. Line 83 assumes invalid periods must be rejected with these exception types; period validation is unspecified. Keep all cases and calls; the documentation does not establish any definitely out-of-contract call.\",\"explore\":[],\"models\":[{\"line\":23,\"quote\":\"labeled with the specified period (e.g., \\\"13 period Force Index\\\")\",\"when\":\"period is 3 and actual is the returned Series\",\"vars\":{\"y\":\"actual.name\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == '3 period Force Index'\"},{\"line\":38,\"quote\":\"labeled with the specified period (e.g., \\\"13 period Force Index\\\")\",\"when\":\"the default period is used and actual is the returned Series\",\"vars\":{\"y\":\"actual.name\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == '13 period Force Index'\"},{\"line\":64,\"quote\":\"Raises:\\\\n    KeyError: If the required 'close' or 'volume' columns are not present in the input DataFrame.\",\"when\":\"the test removes one of those required columns before calling EFI\",\"vars\":{\"y\":\"raised\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"}]}"
+  },
+  "review": {
+   "sha": "423ac8179dda6363ffb0dd522d8219daa578e562c6e6ecc2fdda8b03ef7bf215",
+   "seconds": 25.95,
+   "tokens": 3454,
+   "rc": 0,
+   "answer": "### Independent review\n\n**The suite is mixed:** the valid-input checks mostly cover the documented calculation and output, but several assertions encode behavior the requirement never specifies.\n\n- **Lines 8–23:** The hand-built expected series checks close differences multiplied by current volume, EMA smoothing, and the documented name. This is a useful discriminating check. The requirement does not specify EMA initialization or options such as `adjust=False`; treating that exact convention as mandatory is **unknown**. Keep the case, but avoid requiring one EMA convention unless the documentation is extended.\n- **Lines 26–39:** Checks the default period, name, and index alignment. The documented default and label are supported; index preservation is not specified, so that assertion is an **uncertain assumption**. The chosen short series is a legitimate boundary input; retain it.\n- **Lines 42–50:** Constant closes imply zero price changes after the initial missing difference. Checking the initial missing value and subsequent zeros is reasonable for the stated formula, though the exact initial missing-value behavior is not explicitly documented. Retain the case; classify that first-value expectation as **unknown**.\n- **Lines 53–65:** Both missing-column cases directly test the documented `KeyError`. Keep the parameterization and calls.\n- **Lines 68–76:** Period one is a valid documented argument. The unsmoothed result is a mathematical consequence of span one for standard EMA, but the documentation does not state EMA options. Keep the case and treat exact equality to this convention as **unknown**.\n- **Lines 79–84:** Period validation rules are undocumented. Zero, negative, fractional, string, and `None` calls are invalid or unspecified under the stated interface; requiring rejection is unsupported. Keep every parameter and call, but classify these as **explore**, not conformance failures.\n\n### Repair plan\n\nKeep all tests, fixtures, parameters, and call order. Preserve the missing-column `KeyError` checks and documented output-label/default checks. For valid inputs, retain checks that distinguish the documented formula and smoothing while removing or relaxing assertions that depend on undocumented EMA initialization/options or index behavior. Keep the invalid-period cases as exploratory coverage without asserting a required exception. No test needs to be dropped or disabled."
+  }
+ },
+ "0711-002": {
+  "Checklist": {
+   "sha": "5fe64c93988a649752059c9efb50adf46d77e6be6565b97385dc6b5c6e1984a6",
+   "seconds": 26.77,
+   "tokens": 3855,
+   "rc": 0,
+   "answer": "[[56,56,\"    assert \\\"fractions\\\" in modules\\n    assert modules[\\\"fractions\\\"] is None\"]]"
+  },
+  "Self": {
+   "sha": "82662b9717897d62ea09cb9aade09979e368e700d90733d358fb1040cdfb5b97",
+   "seconds": 15.03,
+   "tokens": 3181,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 11,
+     "error": "ValueError outside DSL"
+    },
+    {
+     "line": 12,
+     "error": "ValueError invalid observable"
+    },
+    {
+     "line": 18,
+     "phi": "y == 1",
+     "req": "y == 1",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 24,
+     "error": "ValueError quote"
+    },
+    {
+     "line": 25,
+     "error": "ValueError quote"
+    },
+    {
+     "line": 31,
+     "error": "ValueError quote"
+    },
+    {
+     "line": 36,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 49,
+     "error": "ValueError invalid observable"
+    },
+    {
+     "line": 50,
+     "error": "ValueError invalid observable"
+    },
+    {
+     "line": 60,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "2c8f41a917b5aae4803de51594f98e2e34755e44fc101ceb173e9a641ed15a27",
+   "seconds": 36.18,
+   "tokens": 3863,
+   "rc": 0,
+   "answer": "{\"review\":\"Lines 11–12 and 18, 24–25, 31, and 49–50 check documented inclusion, deduplication, and ignore behavior. Line 56 assumes the discovered module set contains no additional entries; recursive discovery is documented, but the requirement does not establish that `fractions` has no submodules. Lines 36–37 and 60–61 check the documented `ValueError` for empty results. The path fixture and calls follow the documented input forms. No definitely out-of-contract calls.\",\"explore\":[],\"models\":[{\"line\":11,\"quote\":\"For each valid specification, it resolves the module identifier via parse_spec and then locates the corresponding module using importlib.\",\"when\":\"The supplied specification is the valid installed module name `xml.etree`.\",\"vars\":{\"y\":\"modules['xml.etree']\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is True\"},{\"line\":12,\"quote\":\"If the module exists, its submodules are discovered recursively using walk_packages2.\",\"when\":\"The valid `xml.etree` module has the documented submodule `xml.etree.ElementTree`.\",\"vars\":{\"y\":\"'xml.etree.ElementTree' in modules\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is True\"},{\"line\":18,\"quote\":\"The dictionary functions like a set with efficient __iter__ and __contains__ implementations.\",\"when\":\"The same valid module specification is supplied twice.\",\"vars\":{\"y\":\"list(modules).count('xml.etree')\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y == 1\"},{\"line\":24,\"quote\":\"Handles specifications that start with \\\"!\\\" as regular expression patterns to remove matching modules from the accumulated list.\",\"when\":\"The ignore pattern matches the accumulated `xml.etree` module and its submodules.\",\"vars\":{\"y\":\"'xml.etree' in modules\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is True\"},{\"line\":25,\"quote\":\"Handles specifications that start with \\\"!\\\" as regular expression patterns to remove matching modules from the accumulated list.\",\"when\":\"The ignore pattern matches the accumulated `xml.etree.ElementTree` submodule.\",\"vars\":{\"y\":\"'xml.etree.ElementTree' not in modules\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is True\"},{\"line\":31,\"quote\":\"Handles specifications that start with \\\"!\\\" as regular expression patterns to remove matching modules from the accumulated list.\",\"when\":\"The ignore pattern `^xml\\\\.etree` matches every accumulated name beginning with `xml.etree`.\",\"vars\":{\"y\":\"any(name.startswith(\\\"xml.etree\\\") for name in modules)\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is False\"},{\"line\":36,\"quote\":\"If no valid modules are found matching the provided specifications.\",\"when\":\"Either the sequence is empty or its sole ignore pattern matches no accumulated modules, leaving no valid modules.\",\"vars\":{\"y\":\"raised\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":49,\"quote\":\"It handles specifications that start with \\\"!\\\" as regular expression patterns to remove matching modules from the accumulated list.\",\"when\":\"The valid filesystem path resolves to the `sample_pkg` package.\",\"vars\":{\"y\":\"'sample_pkg' in modules\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is True\"},{\"line\":50,\"quote\":\"If the module exists, its submodules are discovered recursively using walk_packages2.\",\"when\":\"The valid `sample_pkg` package contains the created `child.py` submodule.\",\"vars\":{\"y\":\"'sample_pkg.child' in modules\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is True\"},{\"line\":60,\"quote\":\"If no valid modules are found matching the provided specifications.\",\"when\":\"The supplied module name does not resolve to a module.\",\"vars\":{\"y\":\"raised\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"}]}"
+  },
+  "review": {
+   "sha": "4901352ad89b6c565794d580b092ca0c714a59a90330325a27718565e16e8af0",
+   "seconds": 32.06,
+   "tokens": 2936,
+   "rc": 0,
+   "answer": "**Independent review**\n\nNo test is clearly over-specified, and the suite retains useful boundaries: empty input, a nonmatching ignore pattern, repeated specs, recursive discovery, and a module with no submodules. The tests generally check observable outcomes without deriving expectations from the implementation.\n\n**Line-by-line findings**\n\n- **8–13, 15–19:** Valid module and recursive-discovery checks. Deduplication is only checked for one key; the requirement says keys are unique, so consider asserting the mapping has no duplicate entries after combining specs.\n- **21–31:** Valid ignore-pattern coverage. The second case checks removal of all accumulated `xml.etree` names, which is a useful discriminating check.\n- **34–37:** Both cases are supported by the documented `ValueError` behavior. They cover no specs and no modules after filtering.\n- **40–50:** Valid filesystem-package coverage. The `monkeypatch.syspath_prepend` setup may mask `walk_specs`’ documented responsibility to add import paths, so this test does not verify that side effect. It also does not check the input form of a string path.\n- **53–56:** Valid no-submodule case. Equality is appropriate because the documented result is a mapping of module names to `None`.\n- **59–61:** The unknown-module call is documented only indirectly as failure to locate a module spec, while `ValueError` is specified for no valid modules. This is a plausible outcome, but the exact exception for this call is not fully explicit. Classify the exception expectation as **unknown** rather than treating the call as invalid.\n\n**Concrete repair plan**\n\nKeep all current inputs, parameter cases, fixtures, calls, and their order. Add a check that every returned mapping value is `None` and that repeated/overlapping discovery yields unique keys. Adjust the filesystem test setup so it can distinguish path insertion performed by `walk_specs` from insertion performed by the test, while retaining the temporary package and its child. Keep the unknown-module case present and flag its exact exception expectation as uncertain pending a stronger requirement; do not remove or weaken the call. No arbitrary precision or unsupported assumptions were found."
+  }
+ },
+ "1208-000": {
+  "Checklist": {
+   "sha": "13bccae7a9ec22b7326d9dd450afabc65f214e81ae7ef1ab12df53a6a697ec3a",
+   "seconds": 26.25,
+   "tokens": 3400,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "5073a2499fa41399e383edfd55e82a5dea6c8d265c946037fc754f98def33b8c",
+   "seconds": 25.93,
+   "tokens": 3078,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 24,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 49,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 67,
+     "phi": "y == 'UNKNOWN'",
+     "req": "y == 'UNKNOWN'",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 73,
+     "phi": "y == 'SELECT'",
+     "req": "y == 'SELECT'",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 79,
+     "error": "ValueError quote"
+    },
+    {
+     "line": 85,
+     "phi": "y == 'UNKNOWN'",
+     "req": "y == 'UNKNOWN'",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "3193e948f429df2dec19202fd9957c9dc49e444b3d7b1554af95316fada715ae",
+   "seconds": 46.12,
+   "tokens": 3413,
+   "rc": 0,
+   "answer": "{\"review\":\"Lines 24 and 49 check documented classifications, though the broad DML/DDL and CTE coverage assumes keyword sets and syntax rules the requirement does not enumerate. Line 67 checks the documented UNKNOWN result for empty/comment-only input, but identifier, numeric, and incomplete-CTE behavior is not fully specified. Lines 73 and 79 check that the first statement keyword controls classification, including a keyword inside a string literal; string-token handling is not explicitly described. Line 85 assumes EXPLAIN is outside the recognized DML/DDL set, which the requirement does not define. No definite out-of-contract calls found. The requirement does not specify all accepted keywords, CTE validation rules, or tokenization edge cases.\",\"explore\":[],\"models\":[{\"line\":24,\"quote\":\"It returns the upper-cased string representation of the first DML (Data Manipulation Language) or DDL (Data Definition Language) keyword encountered.\",\"when\":\"Each supplied SQL string begins with a DML or DDL keyword after any leading whitespace or comments.\",\"vars\":{\"y\":\"expected\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'SELECT' or y == 'UPDATE' or y == 'INSERT' or y == 'DELETE' or y == 'CREATE' or y == 'ALTER' or y == 'DROP'\"},{\"line\":49,\"quote\":\"If the first relevant token is a CTE (Common Table Expression) keyword (typically \\\"WITH\\\"), the method attempts to locate and validate the subsequent DML keyword.\",\"when\":\"Each supplied SQL string begins with WITH after optional leading comments and contains a subsequent DML keyword in the expected CTE position.\",\"vars\":{\"y\":\"expected\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'SELECT' or y == 'INSERT' or y == 'UPDATE' or y == 'DELETE'\"},{\"line\":67,\"quote\":\"or \\\"UNKNOWN\\\" if the statement is empty, contains only whitespace/comments,\",\"when\":\"The supplied SQL is empty, whitespace-only, or contains only comments.\",\"vars\":{\"y\":\"statement.get_type()\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'UNKNOWN'\"},{\"line\":73,\"quote\":\"skipping any initial whitespace and comments, to identify the statement type.\",\"when\":\"The SQL has leading comments and whitespace followed by SELECT as its first relevant token.\",\"vars\":{\"y\":\"statement.get_type()\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'SELECT'\"},{\"line\":79,\"quote\":\"the first significant token and processing its classification.\",\"when\":\"The SQL's first significant token is SELECT and UPDATE appears only within a string literal later in the statement.\",\"vars\":{\"y\":\"statement.get_type()\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'SELECT'\"},{\"line\":85,\"quote\":\"returns the upper-cased string representation of the first DML (Data Manipulation Language) or DDL (Data Definition Language) keyword encountered.\",\"when\":\"The first relevant token is EXPLAIN, assuming it is neither a DML nor DDL keyword.\",\"vars\":{\"y\":\"statement.get_type()\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == 'UNKNOWN'\"}]}"
+  },
+  "review": {
+   "sha": "4d6faecb0b945ac314069e430c57fa476c538d2f3fdcfefa130376d40bb0b754",
+   "seconds": 35.92,
+   "tokens": 2910,
+   "rc": 0,
+   "answer": "### Independent review\n\nThe suite covers ordinary DML/DDL, leading trivia, CTEs, empty or unclassified input, and keywords inside later tokens. Most assertions check a fixed documented result.\n\n**Issues and uncertainty**\n\n- **Line 65:** The conditional parses the same input twice and builds a `Statement` directly from tokens, while other tests use `sqlparse.parse(sql)[0]`. Empty input makes this a deliberate fallback to `Statement([])`; the documentation’s example supports constructing `Statement(tokens)`, but does not specify empty-parse behavior. Classify the direct construction protocol as **unknown**, not invalid. Keep the input and case; simplify setup only if the intended constructor protocol is confirmed.\n- **Lines 61 and 85:** A CTE without a following statement and `EXPLAIN SELECT 1` are plausible “UNKNOWN” cases, but the documentation does not specify these exact SQL forms or dialect behavior. They are **explore** cases. Keep them and avoid treating a failure as a definite implementation defect without clarifying the intended syntax.\n- **Coverage:** No case distinguishes CTE handling when the first following candidate is not a valid DML/DDL token, despite the documentation explicitly describing validation. The suite also does not check a DDL/DML keyword after leading comments and whitespace together for multiple comment forms. These are coverage gaps, not grounds to remove current cases.\n- **Precision:** The fixed expected strings are appropriately precise; no tautological or implementation-derived expectations appear. The assertions do not test later keywords as statement type except via the `SELECT update` case, which is useful but narrow.\n\n### Concrete repair plan\n\n1. Preserve all current parameter values, order, fixtures, and API calls’ effective coverage.\n2. Resolve and document the intended `Statement` construction protocol for empty parses; then make line 65 use that protocol consistently without changing its inputs.\n3. Retain the CTE-without-body and `EXPLAIN` cases as exploratory until their expected behavior is specified.\n4. Add discriminating cases for invalid tokens after `WITH` and for leading comments/whitespace across supported comment forms, each with expectations tied to the documented behavior.\n5. Keep all expected types as explicit literals and ensure each test asserts the returned classification directly."
+  }
+ },
+ "0331-001": {
+  "Checklist": {
+   "sha": "61f29fd1e205128f8b226d28483485f648717ab9d4378eb0572ab68c44fb7578",
+   "seconds": 12.65,
+   "tokens": 3565,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "7af6a100584461c7df68863397937bf8446a691454c5ec7febd0893f8a624034",
+   "seconds": 20.34,
+   "tokens": 3277,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 67,
+     "error": "ValueError quote"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "c363b2c704bee04d5544d38d4f42825d7333fa6f17eb6302de5ff4620a967526",
+   "seconds": 25.53,
+   "tokens": 3682,
+   "rc": 0,
+   "answer": "{\"review\":\"Line 12: The expected hourly buckets match the documented example. Line 21: Daily stepping is documented, but inclusion of the end day is not explicit; this expectation is plausible but unsupported by the requirement. Line 31: UTC conversion is documented; the expected end bucket and iteration boundary are not specified, so this exact output is uncertain. Line 40: Including one prior hourly bucket follows add_extra; exact bucket boundary behavior is not specified. Line 49: Including one prior daily bucket follows add_extra; exact boundary behavior is not specified. Line 58: The single-hour output is plausible, but behavior for an end within the same bucket is not specified. Line 67: Static index with add_extra must raise EAException. Line 75: Behavior when start is after end is unspecified. Keep these inputs and calls; the contract does not establish any as out of contract.\",\"explore\":[],\"models\":[{\"line\":67,\"quote\":\"if add_extra is True and a static index (one matching the input format directly) is detected, an EAException is raised\",\"when\":\"The call passes add_extra=True and the index is the static string \\\"events\\\".\",\"vars\":{\"y\":\"raised\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"}]}"
+  },
+  "review": {
+   "sha": "f32c0cd9992f0405bc6a7da848acfe82e3403cf19f55cccc7a31eaa50dcd0a92",
+   "seconds": 24.48,
+   "tokens": 3107,
+   "rc": 0,
+   "answer": "## Review\n\nThe suite’s core hourly, daily and UTC conversion examples are sound: lines 8–33 use discriminating inputs and independently stated expected strings. The `add_extra` examples at 36–51 also check the documented extra bucket while preserving the original range. The single-bucket case at 54–58 checks a useful boundary and rejects a trailing comma.\n\nThe static-index exception case at 61–68 is supported by the requirement, though it covers only one static format. The reversed-range expectation at 71–75 is **unknown**: the documentation does not specify behavior when `start > end`. Keep the input, but do not treat the empty-string expectation as a requirement-backed contract without clarification.\n\nThe documented signature explicitly includes `add_extra`, so calls at lines 40, 49 and 68 correctly use the new argument. No invalid unspecified calls or tautological assertions are present. The suite does not test timezone conversion when the UTC shift crosses a bucket boundary in the opposite direction, or `add_extra` across such a boundary. It also does not distinguish whether the end is included based on its timestamp versus its normalized bucket; the current examples establish only the shown outcomes. The prose leaves normalization details underspecified, so avoid imposing more precise expectations without clarification.\n\n## Repair plan\n\n1. Keep all existing inputs, calls and order.\n2. Retain the reversed-range case as exploratory; confirm its expected contract before treating it as a required check.\n3. Add discriminating timezone and `add_extra` boundary cases only where their expected results follow from clarified behavior.\n4. Clarify end normalization and inclusivity before adding precision-sensitive assertions.\n5. Keep the static-index exception check; expand it only if the supported definition of “static” is clarified."
+  }
+ },
+ "0784-002": {
+  "Checklist": {
+   "sha": "bae7a164ee6bf92a761a0ca45acfe83496859202290d4990441da66879a32185",
+   "seconds": 9.73,
+   "tokens": 4732,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "e5d2d1751fc453c7483c8f0ef0d7a3f1d19bebcd4f51e5f1d1ed3dc45f3c22a8",
+   "seconds": 21.06,
+   "tokens": 4689,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 38,
+     "error": "ValueError quote"
+    },
+    {
+     "line": 53,
+     "error": "ValueError quote"
+    },
+    {
+     "line": 70,
+     "error": "Z3Exception b'parser error'"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "9f05753c77ff0a98b46884d57630831f35408955e68a513309f68965fab1255f",
+   "seconds": 25.1,
+   "tokens": 4825,
+   "rc": 0,
+   "answer": "{\"review\":\"Lines 39–45 assert an exact command sequence and payload that the requirement does not specify; replace with independently supported behavioral checks or leave the payload details unasserted. Lines 83, 98–99, 112, and 124 check exact encoding, ordering, or direction values not established by the requirement; those assumptions are unsupported. Lines 136–137 check the documented warning and no-dispatch behavior when the saved effects already number eight, but the limit is described as “typically 8,” so this case’s applicability is uncertain. The requirement also does not specify how clear affects saved state, whether sync targets every channel, or the result of a successful call beyond returning None. No calls are definitely out of contract.\",\"explore\":[],\"models\":[{\"line\":38,\"quote\":\"Returns:\\\\n    None. This method sends commands directly to the device to update LED configurations.\",\"when\":\"A valid fixed mode and color are supplied.\",\"vars\":{\"y\":\"result\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is False\"},{\"line\":53,\"quote\":\"Returns:\\\\n    None. This method sends commands directly to the device to update LED configurations.\",\"when\":\"The documented clear mode is called.\",\"vars\":{\"y\":\"commander.set_color(\\\"led\\\", \\\"clear\\\", [])\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is False\"},{\"line\":70,\"quote\":\"An invalid mode will raise a ValueError.\",\"when\":\"The mode is the unsupported string \\\"not-a-mode\\\".\",\"vars\":{\"y\":\"sent\"},\"sorts\":{\"y\":\"int\"},\"req\":\"len(y) == 0\"}]}"
+  },
+  "review": {
+   "sha": "e496e35100018cc94012ae415becb83e05625d14916f6be38659126e2d9de330",
+   "seconds": 32.29,
+   "tokens": 4509,
+   "rc": 0,
+   "answer": "**Independent review**\n\nThe suite follows the documented call shape and covers core behaviors: fixed-color dispatch, clearing saved effects, invalid modes, clamping, color truncation, sync channels, direction spelling, and the effect limit. But several checks assume details the requirement does not specify, and some checks are too weak to reject plausible violations.\n\n- **Lines 39–45:** The exact command sequence and byte payload are not documented. Treat these assertions as **unknown** unless the implementation protocol is part of the supplied requirement. The test should check documented outcomes, such as commands being sent for a valid effect and the method returning `None`, without assuming a specific encoding.\n- **Lines 82–83:** Clamping to an unspecified device limit is documented, but the value `203` and resulting count `1` are not. This is an **unknown** expected value. Check that start and count stay within the documented device limits only if those limits are supplied.\n- **Lines 97–99:** Considering only the first three colors is documented. The payload format is not. Check that the first three colors affect the effect and the fourth does not, using a protocol-independent observation if available.\n- **Lines 109–113:** Sync is documented to target all channels, so checking both channels is relevant. The reset command identifier and requirement to send a commit command are unspecified; avoid treating those details as required.\n- **Lines 121–124:** The requirement says both US and UK spellings are supported, but does not list accepted variants. `\"backwards\"` is therefore an **uncertain assumption**. Keep this input, but treat its expected result as **explore** until the accepted spelling variants are specified. Also, checking one payload index is protocol-specific.\n- **Lines 127–137:** The effect-limit behavior is documented. However, the test does not establish whether the attempted effect would exceed the limit: the requirement says the limit is “typically 8,” not exactly 8, and does not define whether the saved effects are counted before or after the new effect. Keep the setup and call; classify the expected warning and early return as **unknown** until that counting rule is specified.\n- **Lines 48–55:** The clear behavior is documented; verify saved effects are cleared. The asserted storage representation (`None`) is not specified.\n- **Lines 58–70:** Invalid mode must raise `ValueError`; the no-dispatch check is a reasonable additional safety expectation, though not explicitly required.\n\n**Repair plan:** Retain every test input, call, fixture, and order. Replace protocol-specific assertions with checks tied to documented behavior; mark unsupported expected outcomes as exploratory or unknown rather than inventing values. Add discriminating checks for valid outcomes where observable, and clarify the device LED limit, accepted direction spellings, effect-counting rule, and clearing storage contract before asserting their exact results."
+  }
+ }
+}

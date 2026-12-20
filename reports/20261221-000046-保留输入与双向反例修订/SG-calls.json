@@ -1,0 +1,399 @@
+{
+ "Netflix__metaflow.b390a8d4.test_stub_generator.7bf08c98.lv1_S42": {
+  "Checklist": {
+   "sha": "787bb8281823d11c885b628b6531e7e8327021e758ee1954823faecc90dd8a62",
+   "seconds": 29.69,
+   "tokens": 2580,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "f994bc66e545fa12d977fca9c26fddc4f14d97e4259fecbcf4bcccc2b8937463",
+   "seconds": 29.64,
+   "tokens": 2573,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 30,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 54,
+     "phi": "'->' in y",
+     "req": "'->' in y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "29583ea0655fcb9f32ae29a9dfc205a5c9889c3ca1fc63f86277a09436ebc22e",
+   "seconds": 27.89,
+   "tokens": 2696,
+   "rc": 0,
+   "answer": "{\"review\":\"33 Overstrong: the requirement does not specify exact signature formatting or require the supplied name to appear as this substring. 34 Unsupported: no implementation-placeholder spelling is specified. 38 Requires docs for every truthy doc string but the requirement only says documentation is included; exact inclusion and formatting are unspecified. 43, 48 Parameter-name presence alone does not verify proper annotations or signature structure. 50, 55 Annotation spelling is unspecified; do not require this textual form. 52 Default repr formatting is unspecified. 30 and 54 align with the stated return type and annotated-function behavior. The requirement leaves overload formatting, documentation formatting, placeholder syntax, and exact annotation/default rendering unspecified.\",\"explore\":[],\"models\":[{\"line\":30,\"quote\":\"Returns str: The complete stub definition as a string\",\"when\":\"Every supplied case invokes the documented stub generator and reaches this assertion if generation succeeds.\",\"vars\":{\"y\":\"result\"},\"sorts\":{\"y\":\"str\"},\"req\":\"isinstance(y, str)\"},{\"line\":54,\"quote\":\"including function signature(s), type annotations\",\"when\":\"The function in this case has an explicit return annotation.\",\"vars\":{\"y\":\"result\"},\"sorts\":{\"y\":\"str\"},\"req\":\"'->' in y\"}]}"
+  },
+  "review": {
+   "sha": "976c448eb1dab27cf9ff9ba94430820c443bbf4c841d4c7fc48d8d42bbbc08f5",
+   "seconds": 33.41,
+   "tokens": 2402,
+   "rc": 0,
+   "answer": "### Review\n\n- Lines 14–18 preserve four calls, but their validity is **unknown**: the requirement does not specify the method’s arguments, overload input format, or whether `doc`, `indentation`, and `deco` are supported. In particular, line 17’s list of signatures may or may not be a valid overload representation. Keep these cases; classify failures caused by unsupported or unspecified call forms as exploratory, not contract failures. Verify the call protocol against the API before making them required checks.\n- Lines 31–33 assume the second positional argument is the function name and that output contains the exact substring `def <name>(`. The requirement promises a function signature but not this call convention or formatting. Once the API protocol is established, check the declared name and signature semantically enough to allow valid formatting variations.\n- Line 34 requires `...` in every result. That matches the promised implementation placeholder, but the test should ensure it appears in the function body rather than anywhere in the output.\n- Lines 35–38 infer the function and documentation from call arguments. This can misidentify them if the API uses a different protocol; the requirement also does not say documentation must be emitted when absent. Retain the explicit-doc case and check that supplied documentation appears. Treat inferred-doc expectations as unknown until the protocol is confirmed.\n- Lines 39–43 only check parameter names for the overload case. They do not distinguish overload signatures or require overload-specific annotations and defaults, so incorrect overload output can pass.\n- Lines 45–55 check parameter names, annotations, defaults, and return annotations by substring. This is both imprecise and potentially overstrict: common text in comments or documentation could satisfy a check, and valid annotation/default rendering may differ from `str()` or `repr()`. The requirement supports checking these signature properties, but not a particular textual spelling. Parse or inspect generated stubs and compare semantic signature details, allowing valid equivalent representations.\n- `_plain` has no annotations or documentation, so its case does not discriminate whether the generator handles missing metadata correctly. Add checks only for behavior the requirement establishes; avoid assuming a particular fallback annotation or docstring.\n\n### Repair plan\n\nFirst confirm the method’s documented call protocol, then retain all four cases and their order. Separate contract checks from exploratory cases whose inputs are unspecified. For valid calls, verify the declared function name, parameters and kinds, defaults, annotations, return annotation, supplied documentation, overloads, and a body placeholder. Make checks target the corresponding signature or body structure rather than arbitrary substrings, and avoid exact formatting expectations not stated in the requirement."
+  }
+ },
+ "Netflix__metaflow.b390a8d4.test_stub_generator.7bf08c98.lv1_S32": {
+  "Checklist": {
+   "sha": "4ff511293f566c075a6c78cda1fa9869952cacaf2f0b7686a86703b076706b55",
+   "seconds": 34.56,
+   "tokens": 1906,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "12642bb8a97a5c42eb2254544ab1267e09a9f02c664b5fc1e0001d1d9ca9a21a",
+   "seconds": 33.98,
+   "tokens": 1930,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 20,
+     "error": "ValueError unbound name"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "be2d897c93ab56d1a59e20819094869b6a72e135f728d3935bf627a9cbfbc842",
+   "seconds": 26.35,
+   "tokens": 2025,
+   "rc": 0,
+   "answer": "{\"review\":\"Line 20 checks only that each call returns a string; the requirement does not specify output contents, so no stronger assertion is supported. Lines 11–13 pass sign values explicitly; the supplied requirement allows signatures instead of inspecting func but does not state whether func and sign may be supplied together or what happens when sign is empty. Those cases remain uncertain.\",\"explore\":[],\"models\":[{\"line\":20,\"quote\":\"name : str — The name of the function for which to generate the stub.\",\"when\":\"Each case supplies a string name.\",\"vars\":{\"y\":\"result\"},\"sorts\":{\"y\":\"str\"},\"req\":\"isinstance(y, str)\"}]}"
+  },
+  "review": {
+   "sha": "b0c8929098e7eef97f851c2186c0669ba029cd6e548795ddf5c48118e1751d5f",
+   "seconds": 32.72,
+   "tokens": 1763,
+   "rc": 0,
+   "answer": "**Independent review**\n\n- **Lines 4, 10–13:** The inputs exercise calls with a function, with `sign`, and with both. The requirement says `sign` supplies signatures *instead of* inspecting `func`; it does not say supplying both is invalid. Keep all cases, including line 13, but classify that combination as **unknown** until the precedence or validity of simultaneous arguments is specified.\n- **Lines 15–20:** The only check is that each call completes and returns a string. This rejects exceptions and wrong return types, but accepts any string, including an empty or malformed stub. It cannot detect violations of the stated name or signature behavior.\n- **Lines 8, 11–12:** These cases could discriminate behavior if the expected stub reflects the given name and signature, but no such checks exist. Avoid assuming formatting or exact output details absent from the requirement.\n- **Line 10:** The inspected function’s name is `f`, matching the requested name, so this case cannot reveal whether the requested name is actually used. Keep the input; add a discriminating check only for behavior the requirement establishes.\n- **Line 13:** The simultaneous `func` and `sign` inputs need an explicit requirement to support a definitive expected result. Do not remove or disable the case.\n\n**Repair plan**\n\nKeep every case and invocation in its current order. Retain the completion and string-type checks. Add checks for name and signature use only where their expected observable behavior is defined by the requirement; the current requirement does not specify stub text or formatting, so exact-output assertions would be unsupported. Mark line 13’s expected behavior unknown pending clarification. No setup or protocol defect is established by the supplied requirement."
+  }
+ },
+ "Netflix__metaflow.b390a8d4.test_stub_generator.7bf08c98.lv1_S39": {
+  "Checklist": {
+   "sha": "48d108c081b620bc99a8bea0fb33c83c29238124d58a152ff2bfa755ae8e26ac",
+   "seconds": 20.14,
+   "tokens": 1950,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "2c1059016450be4966710e8da5a89959997c1236173b0ef81fa90b7a8d580c63",
+   "seconds": 27.05,
+   "tokens": 1990,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 23,
+     "phi": "y == ''",
+     "req": "y == ''",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "8b5d087ee3b1c885ef33a2175011c827bdd5bb98def99e35d5dc5ffcd8985d79",
+   "seconds": 22.22,
+   "tokens": 2069,
+   "rc": 0,
+   "answer": "{\"review\":\"Line 23 checks the required empty-string result for the three supplied docstrings containing STUBGEN_IGNORE. The requirement does not specify behavior for other docstrings, so lines 25–28 make no supported assertion; their broad exception swallowing also leaves those cases unverified.\",\"explore\":[],\"models\":[{\"line\":23,\"quote\":\"Functions with STUBGEN_IGNORE docstring are ignored and return empty string\",\"when\":\"Each generated case passes a docstring containing STUBGEN_IGNORE to the function-stub generator.\",\"vars\":{\"y\":\"result\"},\"sorts\":{\"y\":\"str\"},\"req\":\"y == ''\"}]}"
+  },
+  "review": {
+   "sha": "46649923c43c0e916c1af5996638215aa63683ccc68ed566975fa7e2a609f496",
+   "seconds": 24.52,
+   "tokens": 1824,
+   "rc": 0,
+   "answer": "The three inputs in `build_cases` (lines 8–10) all contain `STUBGEN_IGNORE`, so each should require the function stub generator to return `\"\"`. The check at lines 18–23 covers that outcome; it does not derive the expected result from the program. The cases exercise an exact marker, a marker within a longer docstring, and a marker with surrounding spaces.\n\nThe protocol is underspecified by the supplied requirement. It says “docstring” but the tests pass the value through a `doc` keyword argument. Whether `_generate_function_stub` accepts that argument, or instead reads `__doc__` from a function object, cannot be established from this requirement. Lines 15–17 attempt to inspect a function object only when `doc` is absent, but none of the current cases takes that path. If the documented API uses function objects, the suite does not exercise it; if it uses `doc=`, the fallback is irrelevant. Classify this as unknown, not a reason to remove or skip inputs.\n\nLines 24–28 leave any nonmatching or invalid call unchecked. That is acceptable only for exploratory inputs, but all current cases match, so this branch provides no useful coverage. It also swallows exceptions and never checks a result, so it cannot reject violations for any case it receives.\n\n**Repair plan:** Keep all three cases and their order. Confirm the call protocol from the applicable API documentation, then make each case invoke that protocol and assert the empty-string result. Add discriminating checks only for documented behavior; do not infer requirements for calls the supplied text does not specify. Remove or separately classify the unchecked branch rather than treating it as a passing test. No line should be skipped or disabled."
+  }
+ },
+ "Netflix__metaflow.b390a8d4.test_stub_generator.7bf08c98.lv1_S43": {
+  "Checklist": {
+   "sha": "6ad96ee13cde1184b196deb71cbc130d404aad0fb14b72c1106478b2ec2c608a",
+   "seconds": 25.6,
+   "tokens": 1973,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "4589cf6a0cebb66a4b41a0bcc515cedfd796867b8de5085f1af4b3853352c8c2",
+   "seconds": 19.93,
+   "tokens": 1985,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 21,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 22,
+     "phi": "z in y",
+     "req": "z in y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "5d655bb26dd4d95e5ca71eb7660c263f77015239945521eef0e3693f8300d200",
+   "seconds": 20.42,
+   "tokens": 2086,
+   "rc": 0,
+   "answer": "{\"review\":\"Lines 9–10 keep all four decorator inputs. Line 19 checks successful generation for each input, but the requirement does not specify success behavior. Line 21’s string return check is supported by the protocol signature, though no specific runtime behavior is stated in the supplied requirement. Line 22 assumes the exact decorator string appears in the output; the requirement only says it is applied, so this check may be over-strong. The requirement does not define how None or complex decorator strings are rendered.\",\"explore\":[],\"models\":[{\"line\":21,\"quote\":\"Decorator string to apply to the function\",\"when\":\"The call returns normally for a non-None deco.\",\"vars\":{\"y\":\"result\"},\"sorts\":{\"y\":\"str\"},\"req\":\"isinstance(y, str)\"},{\"line\":22,\"quote\":\"Decorator string to apply to the function\",\"when\":\"The call returns normally for a non-None deco.\",\"vars\":{\"y\":\"result\",\"z\":\"deco\"},\"sorts\":{\"y\":\"str\",\"z\":\"str\"},\"req\":\"z in y\"}]}"
+  },
+  "review": {
+   "sha": "9257e9d49f24692acc810f2a722265df2b8601e912aebce9e9d101bec7b341da",
+   "seconds": 24.01,
+   "tokens": 1806,
+   "rc": 0,
+   "answer": "The suite is directionally relevant, but it assumes behavior the requirement does not specify. The requirement says `deco` is an optional string decorator; it does not say `None` is a valid value, define how decorators appear in generated stubs, or require these calls to succeed with this setup.\n\n**Classification and issues**\n\n- **Lines 8–10 — unknown:** `object.__new__(StubGenerator)` bypasses initialization, and the call supplies only `\"sample\"` plus `deco`. The requirement does not establish that this setup satisfies the method’s protocol.\n- **Line 9 — explore:** `None` is not covered by “optional[str]” alone; optional may mean the argument can be omitted. Keep the case, but classify acceptance as unspecified. The three strings are valid examples of decorator strings, though the requirement does not promise every syntax form is supported.\n- **Lines 16–19 — unsupported assumption:** Requiring every case to succeed treats unspecified `None` behavior and setup/call compatibility as guaranteed.\n- **Lines 20–22 — underspecified and insufficient:** The non-`None` cases check only that the input string occurs somewhere in the result. They do not establish that it is applied as a decorator, or that it is attached to the intended function. The `None` case has no assertion at all. There is no check for the omitted-argument path, even though the requirement describes `deco` as optional.\n- **Precision:** No excessive precision is apparent; the checks are too weak rather than too exact.\n\n**Repair plan**\n\nPreserve the generator, all four inputs, their order, fixture construction, and invocation. Separate cases the requirement guarantees from unspecified behavior: retain `None` as an explore case and do not make its acceptance a conformance requirement without clarification. Add a case that omits `deco` to exercise optionality. For supported decorator strings, assert the documented effect in the generated stub using checks that distinguish an applied decorator from mere string inclusion, while allowing valid output formatting. Verify the setup and call protocol against the method’s documented interface before treating failures as requirement violations."
+  }
+ },
+ "mwaskom__seaborn.7001ebe7.test_statistics.0f2ae277.lv1_S5": {
+  "Checklist": {
+   "sha": "0e57194d88675b400be1a10d74ffb4e49271091aa7430b40ed59d6ec8d8b5168",
+   "seconds": 20.73,
+   "tokens": 2185,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "acc466fc85a99a61df2d0bdbb3e6b49ea8bb9ec0cbc19e1b9a2ba72735d3fb81",
+   "seconds": 15.04,
+   "tokens": 2343,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "63dabcd5466dc34ba8820b6588198aeb688a66cdbf9345e4c685c203ee7253b2",
+   "seconds": 19.04,
+   "tokens": 6794,
+   "rc": 0,
+   "answer": "{\"review\":\"Lines 24 and 26–30 do not establish that the cached support is the computed support: the contract requires caching the computed grid, but the result may reflect the same stored value. Line 32 checks identity only; the requirement says `cache=False` returns the grid without caching, but does not specify identity or whether an existing cache is preserved. Lines 34 and 36 check nonempty output, which is not required by the supplied contract. No requirement specifies the shape or contents of the returned grid, or how `support` is represented for two-dimensional input; those checks are unsupported. The requirement mentions bin parameters and `bin_kws`, but these calls exercise `define_support`; the relationship is unspecified.\",\"explore\":[],\"models\":[]}"
+  },
+  "review": {
+   "sha": "85b7aecf102e15a479c46c8f4ac5e9ddee3eb5846bd7c997dd042d911929889d",
+   "seconds": 18.37,
+   "tokens": 2176,
+   "rc": 0,
+   "answer": "The suite is too weak to establish the documented cache behavior, and one case makes an unsupported assumption about uncached calls.\n\n- **Lines 7–10:** These exercise one- and two-variable inputs with both cache values, but only check that a result is nonempty and, for cached calls, resembles the stored value. They do not check that the result is a valid support grid for the inputs or that caching is reused on a subsequent evaluation.\n- **Lines 11–13, 17–18, 31–32:** The pre-populated `support` case is an unspecified call: the requirement does not say what happens when caching is disabled and `support` already contains a value. Classify it as **explore** and keep it; do not require identity preservation as a contract.\n- **Lines 23–30:** The tests assume `support` is populated and has the same representation as the return value. The requirement promises storage of the computed grid, but does not specify array identity, tuple representation, or exact equality semantics. These checks may reject valid outcomes. Also, merely checking one call does not verify reuse.\n- **Lines 21–22:** Wrapping every exception as an assertion obscures whether an input or keyword is invalid. The stated requirement does not define the method signature or guarantee these calls are valid; uncertain protocol assumptions should be **unknown**, not treated as established contract.\n- **Lines 33–36:** Nonempty output is nondiscriminating: many incorrect grids pass, while the requirement does not itself require a particular output shape or representation. The suite also does not check the “without caching” promise for a fresh estimator, since the only uncached case with prior state is unspecified.\n\n**Repair plan:** Keep all five cases and their call order. Mark the pre-populated uncached case exploratory. Resolve the method’s documented call protocol before treating any invocation as a required valid call; retain unknown cases without asserting a contract for them. For known-valid calls, add checks against independently specified support-grid expectations and verify the stated cache effects: `cache=True` stores the computed grid and makes it available on a subsequent evaluation; `cache=False` returns the computed grid without storing it. Avoid asserting identity or representation unless the requirement or API documents those details."
+  }
+ },
+ "mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S29": {
+  "Checklist": {
+   "sha": "000697f17868426aceda91da90d6eb74aed79e36bc46b1b9eca592756151fafb",
+   "seconds": 26.83,
+   "tokens": 2263,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "f8efe7319f7dcf30288e75f4dedb03cedcabb3908ee5b0ddc6780b7235a910d3",
+   "seconds": 23.59,
+   "tokens": 2059,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 25,
+     "phi": "y",
+     "req": "y",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    },
+    {
+     "line": 26,
+     "error": "ValueError invalid observable"
+    },
+    {
+     "line": 27,
+     "error": "ValueError invalid observable"
+    },
+    {
+     "line": 28,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 29,
+     "error": "ValueError invalid observable"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "1f3cdffdb7cf1a3b18dd7107ab498b348ff3904f0511d102e668da6e09b8ecb0",
+   "seconds": 31.7,
+   "tokens": 2350,
+   "rc": 0,
+   "answer": "{\"review\":\"No supported assertion checks that the added layer is the requested mark or that supplied options are applied; the contract only specifies a new Plot with the added layer. Line 22’s exception wrapper does not independently specify behavior for every call, and the requirement does not define argument validity. Keep the existing cases and assertions; do not infer stronger layer or option semantics.\",\"explore\":[],\"models\":[{\"line\":25,\"quote\":\"A new Plot object with the added layer.\",\"when\":\"The call returns normally for each supplied case.\",\"vars\":{\"y\":\"isinstance(result, Plot)\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":26,\"quote\":\"A new Plot object with the added layer.\",\"when\":\"The call returns normally for each supplied case.\",\"vars\":{\"y\":\"result is not original\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":27,\"quote\":\"The original Plot object is unchanged.\",\"when\":\"The call returns normally for each supplied case.\",\"vars\":{\"y\":\"original._layers == old_layers\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"},{\"line\":28,\"quote\":\"with the added layer.\",\"when\":\"The call returns normally for each supplied case.\",\"vars\":{\"y\":\"len(result._layers)\"},\"sorts\":{\"y\":\"int\"},\"req\":\"y == len(old_layers) + 1\"},{\"line\":29,\"quote\":\"The original Plot object is unchanged.\",\"when\":\"The call returns normally for each supplied case.\",\"vars\":{\"y\":\"result._layers[:-1] == old_layers\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y\"}]}"
+  },
+  "review": {
+   "sha": "7765e9b6749bcd5fe8a87739999e6fd8bf7ef928e25b1d7538cfc61619069ca6",
+   "seconds": 37.55,
+   "tokens": 1879,
+   "rc": 0,
+   "answer": "**Independent review**\n\n- Lines 8–14 retain three useful cases: adding a layer to an empty plot, adding one to a plot with an existing layer and options, and supplying data and axis mappings. These are plausible valid calls, but the requirement excerpt does not specify their call signatures or whether the supplied options are accepted. Treat those protocol assumptions as **unknown**; don’t remove the cases.\n- Lines 25–29 check that the result is a distinct `Plot`, the original layers remain unchanged, and one layer is appended. These are relevant to the stated requirement, but equality and length alone may not prove the *requested* layer was added: an incorrect layer could satisfy them.\n- The exception wrapper on lines 21–24 turns any call failure into a generic assertion. It obscures whether a failure comes from an invalid or uncertain call protocol. The excerpt does not establish which exceptions, if any, are valid outcomes.\n- The suite does not check whether non-layer plot state is preserved, or independently verify the new layer’s identity or contents. The excerpt promises a new plot with “the added layer,” but does not define how layer equality or identity should be represented; avoid assuming that detail.\n- No explicit precision issue is apparent. The layer-count check is exact and appropriate if each call adds exactly one layer, as the wording suggests.\n\n**Concrete repair plan**\n\n1. Keep all three generated cases, their inputs, kwargs, and order.\n2. Establish the call protocol for each case from the full API documentation before treating it as valid or invalid; leave unresolved assumptions classified as unknown.\n3. For valid cases, retain the new-object and unchanged-original checks. Add a discriminating check that the appended layer corresponds to the requested layer, using a documented observable contract.\n4. Check preservation of other plot state only if the requirement or API contract specifies it.\n5. Revisit the exception wrapper once valid outcomes and documented failure behavior are known; do not mask protocol uncertainty as a requirement failure."
+  }
+ },
+ "mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S46": {
+  "Checklist": {
+   "sha": "042ccc40395daaace60cfbe107d7b72fb11b46560779798a90323e9dc2b9c22c",
+   "seconds": 25.42,
+   "tokens": 2240,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "6173fe279c86aa77494764c36a2e40f7fdf3fd6797decade3fa008a5fe44e7c4",
+   "seconds": 25.21,
+   "tokens": 2251,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "6611d54bd9c430ad952777936b8b542107f0567053f022852fde1102520b4eca",
+   "seconds": 36.95,
+   "tokens": 2365,
+   "rc": 0,
+   "answer": "{\"review\":\"Lines 14–16 treat any plotting exception as a failure, but the requirement does not specify which inputs must render successfully. The inputs are valid under the supplied protocol; classify that expectation as unknown, not explore. Lines 17, 19, and 21 check subplot metadata, nonempty subplot output, and retained layers, which the requirement does not mandate. Lines 23 and 26 are weak: they only check non-null mark/stat objects, not that resulting subplots use the same marks and statistical transformations as the layers. Line 32 checks for any artist per subplot, not that the artists reflect each layer’s mark and transformation. The requirement does not define how to identify or compare rendered marks and transformations, so supported behavioral assertions cannot be derived for these checks.\",\"explore\":[],\"models\":[]}"
+  },
+  "review": {
+   "sha": "d050e837539fb90fc2cd43aabe8152214e28ea1cdbbe527b24f6ad158b4da70e",
+   "seconds": 37.61,
+   "tokens": 2079,
+   "rc": 0,
+   "answer": "The suite does not establish the stated requirement: it never compares marks or statistical transformations across subplots. Its artist-presence check can pass when a subplot contains output from only one layer, or when different subplots receive different output.\n\n**Line-by-line review**\n\n- **Lines 7–10:** The fixture and all three cases are relevant and must remain. They cover column and row faceting, multiple layers, and chained `add` calls. Preserve their inputs, layer order, and invocation order.\n- **Lines 13–16:** The call protocol invokes `Plot.plot` with each case’s arguments and keywords. Turning every exception into the same assertion obscures failures; whether an exception is a violation depends on the requirement and is otherwise **unknown**.\n- **Lines 17–21:** `_subplots` and `_layers` are private metadata. The requirement does not specify these APIs or require nonempty metadata, so these assumptions are **unknown**. The `layers` nonempty assertion does not show that subplots share layer behavior.\n- **Lines 22–26:** A non-null mark check does not verify that the mark is the same across subplots. The stat check is tautological: it checks a value against itself after confirming it is non-null. Neither verifies rendered transformations.\n- **Lines 27–32:** The comment asserts pipeline behavior without evidence. Checking that each subplot has any artist is not discriminating: it neither attributes output to each declared layer nor compares corresponding output across subplots. Artist types and counts may also vary across valid renderings, so exact artist expectations would be unsupported.\n\n**Repair plan**\n\nKeep every case and its order. For each case, inspect the resulting subplot outputs and compare corresponding layer marks and statistical transformations across subplots. Derive expectations from the requirement and declared layers, never from the output being checked. Add discriminating checks that detect a missing or changed mark or transform in one subplot while allowing valid rendering differences. Treat unspecified private metadata and invalid calls as **unknown/explore**; do not make them pass/fail requirements without supporting interface documentation."
+  }
+ },
+ "mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S25": {
+  "Checklist": {
+   "sha": "d0cd89bbd3e7fb8208db5f907a03e515f0353bcd9941497d4f191ed590197bda",
+   "seconds": 9.66,
+   "tokens": 1884,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "7a44069ba0f9a9274a24c63172dec4f602cbb4b05e7069d1edf009d3c13c40b5",
+   "seconds": 21.35,
+   "tokens": 1889,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "8c0afe2789f5322a2737db01429ee0fb7e8c67f2bae1a785fa0e2a0779eac657",
+   "seconds": 36.55,
+   "tokens": 2015,
+   "rc": 0,
+   "answer": "{\"review\":\"Line 21: The requirement specifies whether the layer is included in plot legend generation, but does not require an internal `_layers` representation or that `add` return a particular object. Check observable legend inclusion/exclusion instead. The `NotImplementedError` handler at lines 18–20 can let every case pass without checking behavior; the supplied requirement does not establish that this method is a stub. The default and explicit bool cases are in contract. The requirement excerpt says nothing about their internal storage. No definitely out-of-contract calls.\",\"explore\":[],\"models\":[]}"
+  },
+  "review": {
+   "sha": "945a9d1486c3c73b2d032f9c22a413f34c7d2862b9433b000dca7965b0ee23e7",
+   "seconds": 31.27,
+   "tokens": 1722,
+   "rc": 0,
+   "answer": "- **Protocol/setup (lines 1–4, 8–10, 17–20): unknown.** The requirement specifies a `legend` argument but does not establish that `Plot.add` is the relevant API, that these `Plot`/`Dots` calls are valid, or that `NotImplementedError` is expected. Returning from the exception handler makes those cases pass without checking the requirement. Check the documented call protocol and arrange valid cases so the assertion runs; classify unsupported calls as exploratory and uncertain assumptions as unknown.\n\n- **Coverage and assertions (lines 8–10, 15, 21):** The cases cover omitted `legend`, `False`, and `True`. The expected value for each is derived from the supplied input, but the assertion checks only the stored `_layers` field. The requirement concerns whether the layer’s mark and variable mappings appear in the plot legend; it does not specify this private representation or guarantee its value is the observable outcome. Use a documented, externally observable legend check that distinguishes inclusion from exclusion, while retaining all three inputs and their order. Keep the default case: it checks the stated default `True`.\n\n- **Repair plan:** Verify the API and setup assumptions against the requirement’s available contract; remove the silent pass path for valid cases; preserve the generator, parameters, fixtures, calls, and ordering; replace or supplement the private-state assertion with a check of actual legend inclusion/exclusion; avoid asserting details the requirement does not define. No precision issue is evident in these boolean cases."
+  }
+ },
+ "mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S39": {
+  "Checklist": {
+   "sha": "35f2fa92ae20837545714bb34a09f91ee2045242d5b395d5adad09eca91e6535",
+   "seconds": 16.34,
+   "tokens": 2422,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "Self": {
+   "sha": "87de3e400caef1ebc029ab9c7527e7d61e47c0d48dd3717be8f9d116d7ce6033",
+   "seconds": 12.6,
+   "tokens": 2397,
+   "rc": 0,
+   "answer": "[]"
+  },
+  "alignment": {
+   "parse": true,
+   "checks": [
+    {
+     "line": 42,
+     "error": "ValueError unbound name"
+    },
+    {
+     "line": 43,
+     "error": "ValueError invalid observable"
+    },
+    {
+     "line": 44,
+     "phi": "y",
+     "req": "y is True",
+     "witnesses": [],
+     "over": "unsat",
+     "under": "unsat"
+    }
+   ],
+   "feedback": []
+  },
+  "audit": {
+   "sha": "fb861a240dc99f2ba55f9b08687977f588173ad3e3d87f9b56c36c7c94e33a1f",
+   "seconds": 30.91,
+   "tokens": 2529,
+   "rc": 0,
+   "answer": "{\"review\":\"Line 42’s isinstance check and line 43’s identity check are supported by the return contract. Line 44 checks only that the original is unchanged; it does not verify that the returned Plot has the pairing specification applied. The requirement does not define observable pairing state, so a more specific check cannot be derived. The requirement does not specify exception behavior or validate the supplied arguments.\",\"explore\":[],\"models\":[{\"line\":42,\"quote\":\"A new Plot object\",\"when\":\"Each case invokes pair and the contract requires its result to be a Plot.\",\"vars\":{\"y\":\"result\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is True\"},{\"line\":43,\"quote\":\"A new Plot object\",\"when\":\"Each case invokes pair and the contract requires a new object.\",\"vars\":{\"y\":\"result is not original\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is True\"},{\"line\":44,\"quote\":\"The original Plot object is not modified.\",\"when\":\"Each case snapshots original.__dict__ before the call and compares it afterward.\",\"vars\":{\"y\":\"_same(original.__dict__, before)\"},\"sorts\":{\"y\":\"bool\"},\"req\":\"y is True\"}]}"
+  },
+  "review": {
+   "sha": "5180056b1bcb0e7a9826defd5a998b01823edc0677acb4de30f6098c2664a96c",
+   "seconds": 26.65,
+   "tokens": 2230,
+   "rc": 0,
+   "answer": "### Independent review\n\n- **Lines 6–12 — `unknown`:** The cases cover several plausible argument combinations, but the requirement specifies no pairing parameters, defaults, accepted values, or behavior. Their validity and expected effects cannot be established from the supplied text. Keep all cases as exploratory inputs; don’t treat successful calls as required by this requirement.\n- **Lines 35–41 — `unknown`:** Converting every exception into an assertion failure assumes each call is valid and must succeed. The requirement does not establish that, so this makes the suite reject potentially valid behavior for unspecified calls.\n- **Lines 42–43 — supported check:** For a valid call, these assertions directly check the stated return type and new-object requirement. They do not depend on undocumented pairing details.\n- **Lines 37, 44 — partial check:** Comparing `original.__dict__` before and after can detect many mutations, but it only checks the reachable state represented there and may miss mutations to shared nested objects that `deepcopy` cannot reliably compare. The requirement says the original is not modified; the test should check relevant observable original state, while avoiding assumptions about private internals.\n- **Whole suite — missing discriminating check:** It never verifies that the returned Plot has the pairing specification applied. Since the requirement gives no observable representation or expected pairing result, this cannot be repaired with a justified assertion from the supplied text alone.\n- **Precision and protocol:** No assertion uses excessive numeric precision, and the call order is straightforward: snapshot, invoke, then check. The test does not derive expected output from the program.\n\n### Repair plan\n\nRetain every generated input and invocation as exploratory coverage. Separate “must succeed” assertions from unspecified-call exploration once valid inputs and pairing semantics are documented. For documented valid cases, check the new Plot’s pairing state against independently specified expectations and verify the original remains unchanged through observable state. Until those semantics are supplied, avoid asserting success or a particular pairing result for these cases."
+  }
+ }
+}
