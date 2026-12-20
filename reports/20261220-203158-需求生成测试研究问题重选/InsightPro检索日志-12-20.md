@@ -1,0 +1,146 @@
+# InsightPro Search & Evidence Log — `reqtest`
+
+- **Question**: 如何从仓库级自然语言需求生成可执行测试，并在无参考实现条件下提高独立缺陷检出、控制合法行为误拒？
+- **Logging enabled**: `True` (generation: 1)
+- **Verified entries captured**: 98
+- **Verified papers captured**: 6
+- **Captured public sources**: 31
+- **Recorded API/web failures**: 14
+
+## Opening survey & captured evidence ledger
+
+- `2026-12-20T12:33:25+00:00` [atlas] `ev-api-err-8dc5dc58-a1` (insightpro_api, `unverifiable`) https://insightpro-api.einsia.ai/api/v1/stats?lang=en | error: URLError: <urlopen error [Errno 1] Operation not permitted>
+- `2026-12-20T12:33:26+00:00` [atlas] `ev-api-err-8dc5dc58-a2` (insightpro_api, `unverifiable`) https://insightpro-api.einsia.ai/api/v1/stats?lang=en | error: URLError: <urlopen error [Errno 1] Operation not permitted>
+- `2026-12-20T12:33:27+00:00` [atlas] `ev-api-err-8dc5dc58-a3` (insightpro_api, `unverifiable`) https://insightpro-api.einsia.ai/api/v1/stats?lang=en | error: URLError: <urlopen error [Errno 1] Operation not permitted>
+- `2026-12-20T12:33:29+00:00` [atlas] `ev-api-err-8dc5dc58-a4` (insightpro_api, `unverifiable`) https://insightpro-api.einsia.ai/api/v1/stats?lang=en | error: URLError: <urlopen error [Errno 1] Operation not permitted>
+- `2026-12-20T12:33:39+00:00` [atlas] `ev-api-0f8e74f7-cf5bba2a-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/stats?lang=en
+- `2026-12-20T12:33:57+00:00` [atlas] `ev-arxiv-d2fb306f-6ab5255d` (arxiv, `captured`) arxiv query: test generation specification
+- `2026-12-20T12:34:00+00:00` [atlas] `ev-api-50e5a711-1a425fd8-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/domains/search?q=test+generation&limit=3&evidence=3&lang=en
+- `2026-12-20T12:34:00+00:00` [atlas] `ev-arxiv-5d1bc090-2bf2544b` (arxiv, `captured`) arxiv query: requirements ambiguity
+- `2026-12-20T12:34:01+00:00` [atlas] `ev-api-ed130381-97865e01-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/domains/search?q=clarifying+ambiguous+software+requirements&limit=3&evidence=3&lang=en
+- `2026-12-20T12:34:02+00:00` [atlas] `ev-api-2bc7ac84-dcb6dd76-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/domains/llm-code-generation/overview?limit=2&lang=en
+- `2026-12-20T12:34:06+00:00` [atlas] `ev-web-8a348354aa74` (web, `unverifiable`) OpenAlex search: test generation from requirements benchmark
+- `2026-12-20T12:34:14+00:00` [atlas] `ev-web-09c9e6dde5bf` (web, `unverifiable`) OpenAlex search: code generation clarification
+- `2026-12-20T12:34:16+00:00` [atlas] `ev-arxiv-f9d1cd7c-8eaa886d` (arxiv, `captured`) arxiv query: SpecGuardBench
+- `2026-12-20T12:34:20+00:00` [atlas] `ev-arxiv-f0d5dc6f-18aa401b` (arxiv, `captured`) arxiv query: TestExplora
+- `2026-12-20T12:34:21+00:00` [atlas] `ev-api-9c2df11f-63592277-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/search/semantic?q=ambiguity+incomplete+specifications+under-specified+code+generation+clarifying+questions&kind=problem&unit=llm-code-generation&limit=5&sort=relevance&lang=en
+- `2026-12-20T12:34:23+00:00` [atlas] `ev-api-6211c795-17b7f37c-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/search/semantic?q=clarification+questions+under-specification+distinguishing+examples&kind=insight&unit=llm-code-generation&limit=6&sort=relevance&lang=en
+- `2026-12-20T12:34:23+00:00` [atlas] `ev-api-5d04088c-bd4ac077-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/search?q=clarification&unit=swe-agent&mode=all&limit=6&offset=0&lang=en
+- `2026-12-20T12:34:42+00:00` [atlas] `ev-paper-912bd06a-4dc0b43d` (paper, `captured`) https://arxiv.org/pdf/2610.16870
+- `2026-12-20T12:34:44+00:00` [atlas] `ev-arxiv-526f0724-51caa6fb` (arxiv, `captured`) arxiv query: abs:"underspecification" AND abs:"code generation"
+- `2026-12-20T12:34:44+00:00` [atlas] `ev-api-77e8c6e8-adebe25a-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/entries/llm-code-generation-P0075?lang=en
+- `2026-12-20T12:34:45+00:00` [atlas] `ev-api-d62fdbee-e205db45-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/entries/swe-agent-I0092?lang=en
+- `2026-12-20T12:34:45+00:00` [atlas] `ev-api-a94ee694-98f98823-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/entries/llm-code-generation-I0043?lang=en
+- `2026-12-20T12:34:47+00:00` [atlas] `ev-paper-329233a4-467af094` (paper, `captured`) https://arxiv.org/pdf/2602.10471
+- `2026-12-20T12:34:49+00:00` [atlas] `ev-web-7e39b91130ff` (web, `unverifiable`) OpenAlex search: ambiguous programming specifications
+- `2026-12-20T12:34:51+00:00` [atlas] `ev-arxiv-a6355a97-007ab874` (arxiv, `captured`) arxiv query: abs:"test generation" AND abs:"ambiguity"
+- `2026-12-20T12:34:53+00:00` [atlas] `ev-web-e3b251dd-03ffd7af` (web, `captured`) crossref query: clarification code generation
+- `2026-12-20T12:34:55+00:00` [atlas] `ev-arxiv-6aceacc9-53e29505` (arxiv, `captured`) arxiv query: abs:"clarification" AND abs:"coding agents"
+- `2026-12-20T12:34:59+00:00` [atlas] `ev-web-3c6cd746-64b37650` (web, `captured`) crossref query: active test oracle inference
+- `2026-12-20T12:35:18+00:00` [atlas] `ev-api-472827ea-25f74e0e-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/papers/batch?lang=en
+- `2026-12-20T12:35:24+00:00` [atlas] `ev-paper-aa857468-4dbfc1f5` (paper, `captured`) https://arxiv.org/pdf/2502.13069
+- `2026-12-20T12:35:25+00:00` [atlas] `ev-paper-eefc63ce-679f839e` (paper, `captured`) https://aclanthology.org/2023.acl-long.799.pdf
+- `2026-12-20T12:35:27+00:00` [atlas] `ev-web-326b5b5295d5` (web, `unverifiable`) OpenAlex citations: 2502.13069
+- `2026-12-20T12:35:27+00:00` [atlas] `ev-paper-77b888ca-81884952` (paper, `captured`) https://arxiv.org/pdf/2610.36584
+- `2026-12-20T12:35:31+00:00` [atlas] `ev-paper-e6a25e46-f58638ce` (paper, `captured`) https://arxiv.org/pdf/2607.10277
+- `2026-12-20T12:35:38+00:00` [atlas] `ev-paper-6e2c6f78-b240b196` (paper, `captured`) https://arxiv.org/pdf/2505.07270
+- `2026-12-20T12:35:42+00:00` [atlas] `ev-paper-988acb23-0cfd3196` (paper, `captured`) https://arxiv.org/pdf/2610.13022
+- `2026-12-20T12:35:48+00:00` [atlas] `ev-arxiv-3455b941-454f1609` (arxiv, `captured`) arxiv query: abs:"test oracle" AND abs:"specification"
+- `2026-12-20T12:35:49+00:00` [atlas] `ev-web-3440c881-ab87c376` (web, `captured`) crossref query: active learning test oracle inference
+- `2026-12-20T12:35:52+00:00` [atlas] `ev-web-013ad5925465` (web, `unverifiable`) S2 work: 2502.13069
+- `2026-12-20T12:35:53+00:00` [atlas] `ev-web-b21a724f-0f06c806` (web, `captured`) crossref query: value of information clarification questions ambiguity
+- `2026-12-20T12:35:56+00:00` [atlas] `ev-arxiv-aa9c6594-a266379d` (arxiv, `captured`) arxiv query: abs:"clarification" AND abs:"test cases"
+- `2026-12-20T12:35:56+00:00` [atlas] `ev-web-c5ccd80943cf` (web, `unverifiable`) OpenAlex search: test oracle specification ambiguity
+- `2026-12-20T12:35:56+00:00` [atlas] `ev-web-f643c9e3-f5594053` (web, `captured`) crossref query: requirements elicitation distinguishing examples behavior testing
+- `2026-12-20T12:35:59+00:00` [atlas] `ev-arxiv-5de2c9c3-a3a57602` (arxiv, `captured`) arxiv query: abs:"specification" AND abs:"disambiguation" AND abs:"oracle"
+- `2026-12-20T12:36:00+00:00` [atlas] `ev-web-8e192cd7f3d9` (web, `unverifiable`) OpenAlex citations: 10.18653/v1/2023.acl-long.799
+- `2026-12-20T12:36:02+00:00` [atlas] `ev-arxiv-317fb46a-c62e1b2d` (arxiv, `captured`) arxiv query: abs:"underspecified" AND abs:"test generation"
+- `2026-12-20T12:36:08+00:00` [atlas] `ev-web-1e3ca98c-242ddc40` (web, `captured`) Citing papers (semanticscholar): 10.18653/v1/2023.acl-long.799
+- `2026-12-20T12:36:24+00:00` [atlas] `ev-paper-1acb2caf-4e52ff24` (paper, `captured`) https://aclanthology.org/P18-1255.pdf
+- `2026-12-20T12:36:27+00:00` [atlas] `ev-paper-8d77dca9-23f7baa4` (paper, `captured`) https://arxiv.org/pdf/2608.19626
+- `2026-12-20T12:36:35+00:00` [atlas] `ev-paper-8d3207c5-8163ca26` (paper, `captured`) https://arxiv.org/pdf/2610.05001
+- `2026-12-20T12:36:42+00:00` [atlas] `ev-paper-63268b00-b5d58573` (paper, `captured`) https://arxiv.org/pdf/2603.17150
+- `2026-12-20T12:36:55+00:00` [atlas] `ev-paper-909fb1ae-193d686e` (paper, `captured`) https://arxiv.org/pdf/2610.01769
+- `2026-12-20T12:36:55+00:00` [atlas] `ev-paper-3d59ac72-2a03e67d` (paper, `captured`) https://arxiv.org/pdf/2603.17150
+- `2026-12-20T12:36:57+00:00` [atlas] `ev-paper-6ebf9df8-9ad1ab31` (paper, `captured`) https://arxiv.org/pdf/2110.10206
+- `2026-12-20T12:37:02+00:00` [atlas] `ev-arxiv-b276e268-1752e97d` (arxiv, `captured`) arxiv query: abs:"test-driven" AND abs:"intent" AND abs:"clarification"
+- `2026-12-20T12:37:09+00:00` [atlas] `ev-arxiv-d44d6632-96113157` (arxiv, `captured`) arxiv query: abs:"behavior-changing" AND abs:"clarification"
+- `2026-12-20T12:37:14+00:00` [atlas] `ev-arxiv-a82aaffe-4c824bed` (arxiv, `captured`) arxiv query: TiCoder
+- `2026-12-20T12:37:17+00:00` [atlas] `ev-web-34098e51-f3df94f5` (web, `captured`) crossref query: interactive test driven user intent specification
+- `2026-12-20T12:37:50+00:00` [atlas] `ev-paper-0ec2437e-3e5dbc99` (paper, `captured`) https://arxiv.org/pdf/2208.05950
+- `2026-12-20T12:37:53+00:00` [atlas] `ev-paper-532f5401-be1d8f9f` (paper, `captured`) https://arxiv.org/pdf/2404.10100
+- `2026-12-20T12:38:56+00:00` [atlas] `ev-web-08c7b76a-fd5c9ae3` (web, `captured`) 宿主检索补查，需求歧义与测试判据
+- `2026-12-20T12:39:27+00:00` [atlas] `ev-web-6da49784-a25c3a3c` (web, `captured`) crossref query: interactive requirements elicitation example testing ambiguity detection
+- `2026-12-20T12:39:31+00:00` [atlas] `ev-arxiv-b94414b5-c687aef8` (arxiv, `captured`) arxiv query: abs:"test oracle" AND abs:"active learning"
+- `2026-12-20T12:39:32+00:00` [atlas] `ev-web-8b97e7d3-bda24963` (web, `captured`) crossref query: learning software specifications distinguishing traces ambiguity
+- `2026-12-20T12:39:34+00:00` [atlas] `ev-arxiv-8032d42b-0bd1ed4a` (arxiv, `captured`) arxiv query: abs:"test generation" AND abs:"disambiguation"
+- `2026-12-20T12:39:36+00:00` [atlas] `ev-web-45689fbf-738881ba` (web, `captured`) crossref query: active learning test oracle automation software testing
+- `2026-12-20T12:39:38+00:00` [atlas] `ev-arxiv-a708ac0c-350eb6b7` (arxiv, `captured`) arxiv query: abs:"test generation" AND abs:"underspecification"
+- `2026-12-20T12:33:15+00:00` [main] `ev-api-f2d37d33-7782765f-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/domains/search?q=software+testing&limit=8&evidence=3&lang=en
+- `2026-12-20T12:33:15+00:00` [main] `ev-api-f7aacd80-888a2545-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/domains/llm-code-generation/overview?limit=8&lang=en
+- `2026-12-20T12:33:16+00:00` [main] `ev-arxiv-4769a6f5-112077d9` (arxiv, `captured`) arxiv query: specification test generation
+- `2026-12-20T12:33:19+00:00` [main] `ev-web-95c0e967-f89c6962` (web, `captured`) crossref query: correlated failures test generation oracle ensembles
+- `2026-12-20T12:33:19+00:00` [main] `ev-arxiv-aa1b22cf-9e9909dd` (arxiv, `captured`) arxiv query: test oracle generation
+- `2026-12-20T12:33:21+00:00` [main] `ev-web-a965ab77fe9e` (web, `unverifiable`) OpenAlex search: LLM generated test suites false positive oracle benchmark
+- `2026-12-20T12:33:42+00:00` [main] `ev-api-c8a5a9f9-04089863-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/search/semantic?q=test+selection+reliable+execution+clustering+error+correlation+incorrect+tests&kind=insight&unit=llm-code-generation&limit=9&sort=relevance&lang=en
+- `2026-12-20T12:33:42+00:00` [main] `ev-api-f6d04d8a-3ff31509-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/search/semantic?q=test+selection+redundant+hypothesis+correlated+failures+errors&kind=insight&unit=swe-agent&limit=7&sort=relevance&lang=en
+- `2026-12-20T12:33:42+00:00` [main] `ev-api-582c0303-a172af27-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/search/semantic?q=test+generation+unreliable+tests+false+positive+oracle+filtering+wrong+test+suite&kind=problem&unit=llm-code-generation&limit=8&sort=relevance&lang=en
+- `2026-12-20T12:33:42+00:00` [main] `ev-paper-72c525ab-5eab3324` (paper, `captured`) [2609.05879] Correct Tests Are Not Enough: Measuring and Training Oracle Conversion in Specification-Based Test Generation
+- `2026-12-20T12:33:43+00:00` [main] `ev-api-af2ded5c-de651a3d-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/search/semantic?q=independent+test+oracles+fault+detection+test+patch+generation&kind=problem&unit=swe-agent&limit=6&sort=relevance&lang=en
+- `2026-12-20T12:33:46+00:00` [main] `ev-paper-8984315b-136f5e55` (paper, `captured`) [2610.16870] SpecGuardBench: Can Coding Agents Construct Reliable Validation Harnesses from Natural Language Specifications?
+- `2026-12-20T12:33:50+00:00` [main] `ev-paper-4d450b72-92a01c72` (paper, `captured`) [2602.10471] TestExplora: Benchmarking LLMs for Proactive Bug Discovery via Repository-Level Test Generation
+- `2026-12-20T12:34:20+00:00` [main] `ev-api-e14de75f-ac8ce503-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/search/semantic?q=test+oracle+filtering+selection+generated+tests+pseudocode+wrong+expected+output+diverse+execution+test+agreement&kind=insight&unit=llm-code-generation&limit=12&sort=relevance&lang=en
+- `2026-12-20T12:34:20+00:00` [main] `ev-api-8a70d3b9-21d180b7-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/entries/llm-code-generation-P0074?lang=en
+- `2026-12-20T12:34:20+00:00` [main] `ev-api-284d7af1-58e979d8-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/entries/swe-agent-P0047?lang=en
+- `2026-12-20T12:34:22+00:00` [main] `ev-web-d80c8457-b97d582d` (web, `captured`) crossref query: LLM generated unit test suite selection oracle false positives
+- `2026-12-20T12:34:22+00:00` [main] `ev-api-e174bdfe-1b7ff944-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/entries/llm-code-generation-I0299?lang=en
+- `2026-12-20T12:34:23+00:00` [main] `ev-arxiv-a158001f-729b20a9` (arxiv, `captured`) arxiv query: "test generation" AND "oracle" AND "incorrect"
+- `2026-12-20T12:34:26+00:00` [main] `ev-web-6d8b051bcbca` (web, `unverifiable`) OpenAlex search: reliable test suite filtering false positives
+- `2026-12-20T12:34:54+00:00` [main] `ev-api-0790f9ca-e29f8d3b-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/entries/llm-code-generation-I0205?lang=en
+- `2026-12-20T12:34:54+00:00` [main] `ev-api-d87c6e1b-64e379a4-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/papers/241580?lang=en
+- `2026-12-20T12:34:54+00:00` [main] `ev-api-bebef419-397a4bd8-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/papers/103180?lang=en
+- `2026-12-20T12:34:54+00:00` [main] `ev-api-fbf85863-4b532f54-a1` (insightpro_api, `captured`) https://insightpro-api.einsia.ai/api/v1/papers/62600?lang=en
+- `2026-12-20T12:34:58+00:00` [main] `ev-arxiv-c657bd16-ce60acb0` (arxiv, `captured`) arxiv query: "unit test generation" AND "filtering"
+- `2026-12-20T12:35:01+00:00` [main] `ev-paper-ab20b312-de2c7845` (paper, `captured`) [2608.19626] Auditing and Decomposing Feedback-Driven Evolution in LLM Test Generation under the Oracle Problem
+- `2026-12-20T12:35:05+00:00` [main] `ev-arxiv-27918595-04118bbb` (arxiv, `captured`) arxiv query: "generated tests" AND "selection" AND "code"
+- `2026-12-20T12:36:09+00:00` [main] `ev-paper-b2c3b8be-6f79b9f5` (paper, `captured`) [2207.10397] CodeT: Code Generation with Generated Tests
+- `2026-12-20T12:36:10+00:00` [main] `ev-paper-dd7112be-973b6d4c` (paper, `captured`) SWE-Mutation: Can LLMs Generate Reliable Test Suites in Software Engineering? - ACL Anthology
+- `2026-12-20T12:36:12+00:00` [main] `ev-web-06b8ad7e-d72b2b7a` (web, `captured`) crossref query: error budget dependent failures correlated reliability robust portfolio selection diagnostics
+- `2026-12-20T12:36:12+00:00` [main] `ev-web-c69926f9-2910deaf` (web, `captured`) crossref query: test suite minimization multi objective mutation oracle validity fault detection
+- `2026-12-20T12:36:20+00:00` [main] `ev-paper-3733c653-7eb1fcb9` (paper, `captured`) [2310.05727] The Program Testing Ability of Large Language Models for Code
+- `2026-12-20T12:36:21+00:00` [main] `ev-web-285428fefca7` (web, `unverifiable`) OpenAlex citations: arxiv:2602.10471
+- `2026-12-20T12:36:24+00:00` [main] `ev-arxiv-2a3aba92-a8e8b4fe` (arxiv, `captured`) arxiv query: "test suite" AND "false positives" AND "generation"
+- `2026-12-20T12:36:26+00:00` [main] `ev-web-fd3bdad59292` (web, `unverifiable`) OpenAlex citations: arxiv:2310.05727
+- `2026-12-20T12:36:58+00:00` [main] `ev-web-9ec793850e47` (web, `unverifiable`) S2 work: arxiv:2602.10471
+- `2026-12-20T12:37:05+00:00` [main] `ev-web-51d61307239d` (web, `unverifiable`) S2 work: arxiv:2310.05727
+- `2026-12-20T12:37:31+00:00` [main] `ev-arxiv-71116c0a-14609993` (arxiv, `captured`) arxiv query: "test generation" AND "false positives" AND "assertions"
+- `2026-12-20T12:37:32+00:00` [main] `ev-web-f723a60b-c50ef4fb` (web, `captured`) crossref query: common cause failure reliability dependent components minimal cut sets risk allocation
+- `2026-12-20T12:37:33+00:00` [main] `ev-web-f4a81917-2c4846f9` (web, `captured`) crossref query: test suite reduction risk cost fault detection test prioritization Pareto optimization
+- `2026-12-20T12:37:33+00:00` [main] `ev-web-65fa09f3-dcf4f3fe` (web, `captured`) datacite query: LLM Generated Tests Assumptions oracle filtering reduction
+- `2026-12-20T12:37:35+00:00` [main] `ev-paper-b482cf07-177fd740` (paper, `captured`) [2609.03955] Two-Stage Reinforcement Learning for Sound and Adversarial Test Generation in Code LLMs
+- `2026-12-20T12:37:35+00:00` [main] `ev-web-1ae9687f-db98f2ae` (web, `captured`) crossref query: distributionally robust optimization correlated risks portfolio chance constraint dependence ambiguity set
+- `2026-12-20T12:37:38+00:00` [main] `ev-arxiv-16005d76-674a1917` (arxiv, `captured`) arxiv query: "test generation" AND "test selection" AND "fault detection"
+- `2026-12-20T12:37:42+00:00` [main] `ev-paper-3a31f9d7-cb72e488` (paper, `captured`) [2409.08692] B4: Towards Optimal Assessment of Plausible Code Solutions with Plausible Tests
+- `2026-12-20T12:37:45+00:00` [main] `ev-arxiv-a5615560-cac28147` (arxiv, `captured`) arxiv query: "test suite" AND "selection" AND "oracle" AND "LLM"
+- `2026-12-20T12:38:06+00:00` [main] `ev-paper-67e1e761-53164318` (paper, `captured`) Correct Tests Are Not Enough: Measuring and Training Oracle Conversion in Specification-Based Test Generation
+- `2026-12-20T12:38:10+00:00` [main] `ev-arxiv-dfd2a4b4-7ff5f9cf` (arxiv, `captured`) arxiv query: "TestExplora" OR "SWE-Mutation"
+- `2026-12-20T12:38:13+00:00` [main] `ev-arxiv-16be87c2-f927fb40` (arxiv, `captured`) arxiv query: "test case" AND "generation order"
+- `2026-12-20T12:38:18+00:00` [main] `ev-paper-6418ecfd-a557e357` (paper, `captured`) TestExplora: Benchmarking LLMs for Proactive Bug Discovery via Repository-Level Test Generation
+- `2026-12-20T12:40:32+00:00` [main] `ev-paper-b54312c4-a6a653d0` (paper, `captured`) https://arxiv.org/pdf/2602.10471
+- `2026-12-20T12:40:32+00:00` [main] `ev-paper-f415bad3-d52e7a0c` (paper, `captured`) https://arxiv.org/pdf/2610.16870
+- `2026-12-20T12:40:33+00:00` [main] `ev-paper-98060e50-bceda25a` (paper, `captured`) https://arxiv.org/pdf/2409.08692
+- `2026-12-20T12:40:38+00:00` [main] `ev-paper-f06d1289-3ce38590` (paper, `captured`) https://arxiv.org/pdf/2609.05879
+- `2026-12-20T12:40:41+00:00` [main] `ev-paper-ccde7da4-44d46a24` (paper, `captured`) https://arxiv.org/pdf/2310.05727
+- `2026-12-20T12:40:45+00:00` [main] `ev-paper-693b6f60-6783b67e` (paper, `captured`) https://arxiv.org/pdf/2609.03955
+
+## Final search & novelty queries recorded on cards
+
+### `atlas` — 缺哪条需求才会判错？让测试生成器区分必须澄清的规则和应保留的实现自由
+- Search queries: ["test generation specification", "requirements ambiguity", "ambiguous programming specifications", "clarification code generation", "abs:\"test generation\" AND abs:\"ambiguity\"", "abs:\"clarification\" AND abs:\"coding agents\""]
+- Final search: ["abs:\"test oracle\" AND abs:\"specification\"", "abs:\"clarification\" AND abs:\"test cases\"", "abs:\"underspecified\" AND abs:\"test generation\"", "active learning test oracle inference", "value of information clarification questions ambiguity", "requirements elicitation distinguishing examples behavior testing", "abs:\"specification\" AND abs:\"disambiguation\" AND abs:\"oracle\"", "abs:\"test-driven\" AND abs:\"intent\" AND abs:\"clarification\"", "abs:\"behavior-changing\" AND abs:\"clarification\"", "interactive test driven user intent specification", "abs:\"test oracle\" AND abs:\"active learning\"", "abs:\"test generation\" AND abs:\"disambiguation\"", "abs:\"test generation\" AND abs:\"underspecification\"", "interactive requirements elicitation example testing ambiguity detection", "learning software specifications distinguishing traces ambiguity", "active learning test oracle automation software testing"]
+- Closest outside library: "库外检索得到 CONTRA（2610.01769，未判定库内是否收录），§3.4 比较双组程序在共享输入上的稳定输出。本文拟比较不同规则对固定观察的合法判决。"
+
+### `suite` — 当增加测试反而降低验收质量，从自然语言需求合成受共享假设约束的可执行测试集
+- Search queries: ["test oracle generation", "specification test generation", "LLM generated unit test suite selection oracle false positives", "generated tests AND selection AND code"]
+- Final search: ["test suite selection oracle LLM", "test generation false positives assertions", "test suite reduction risk cost fault detection test prioritization Pareto optimization", "common cause failure reliability dependent components minimal cut sets risk allocation", "distributionally robust optimization correlated risks portfolio chance constraint dependence ambiguity set", "test generation test selection fault detection"]
+- Closest outside library: "另从公开检索核对 B4、Oracle Conversion、Two-Stage RL，未断言它们一定未收录。"
