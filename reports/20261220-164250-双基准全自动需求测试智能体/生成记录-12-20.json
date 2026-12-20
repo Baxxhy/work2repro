@@ -1,0 +1,4430 @@
+{
+ "test_deprecated_fields_S1": {
+  "source": "import inspect\n\ndef test_callable_is_wrapped_as_property():\n    calls = []\n\n    def source(obj):\n        calls.append(obj)\n        return obj.value\n\n    class Item:\n        value = 17\n    wrapped = ensure_property(source)\n    item = Item()\n    result = wrapped.__get__(item, Item) if hasattr(wrapped, '__get__') else None\n    b0 = isinstance(wrapped, property)\n    b1 = result == 17\n    b2 = calls == [item]\n    assert b0 and b1 and b2\n\ndef test_existing_property_remains_usable():\n    calls = []\n\n    class Item:\n        value = 23\n\n    def getter(obj):\n        calls.append(obj)\n        return obj.value\n    original = property(getter)\n    wrapped = ensure_property(original)\n    item = Item()\n    result = wrapped.__get__(item, Item) if hasattr(wrapped, '__get__') else None\n    b0 = isinstance(wrapped, property)\n    b1 = result == 23\n    b2 = calls == [item]\n    b3 = wrapped is original\n    assert b0 and b1 and b2 and b3\n\ndef test_callable_descriptor_is_handled():\n    calls = []\n\n    class Descriptor:\n\n        def __call__(self, obj):\n            calls.append(obj)\n            return obj.value\n\n        def __get__(self, obj, owner=None):\n            if obj is None:\n                return self\n\n            def bound():\n                return self(obj)\n            return bound\n\n    class Item:\n        value = 31\n    descriptor = Descriptor()\n    wrapped = ensure_property(descriptor)\n    item = Item()\n    result = wrapped.__get__(item, Item) if hasattr(wrapped, '__get__') else None\n    b0 = result == 31\n    b1 = calls == [item]\n    b2 = callable(wrapped)\n    assert b0 and b1 or b2\n",
+  "initial_sha": "6467f589b2f9acf97280a8d0d901db4689ea54e7b49abd4ac8dfcf94ca737aeb",
+  "self_check": {
+   "test_callable_is_wrapped_as_property": "b0 and b1 and b2",
+   "test_existing_property_remains_usable": "b0 and b1 and b2 and b3",
+   "test_callable_descriptor_is_handled": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_callable_is_wrapped_as_property": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "f9597770601152db5485a6a561d2b3ef5d2cdaacc2c206d4a7d863c49a805519"
+   },
+   "test_existing_property_remains_usable": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "f9597770601152db5485a6a561d2b3ef5d2cdaacc2c206d4a7d863c49a805519"
+   },
+   "test_callable_descriptor_is_handled": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "2ce936934210df021cce83e62555d0d54c84405fdf8469118676d7eec38c6dd7"
+   }
+  },
+  "logs": {
+   "draft": [
+    "839426a0e7b69ff09ff0d5355fdf7be1e6b3a8d1775839422d078a5480754c12",
+    [
+     [
+      0,
+      18.8,
+      "6,157",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "6fb1caaa459286a2f21c838849978f5c71db2bd2b6a54fdfd4c0fd0d418a20b2",
+    [
+     [
+      0,
+      32.6,
+      "6,640",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "d4e5549f932bc6cf177875c1a464c4772eabc5cc8996845409091d42279e84b2",
+    [
+     [
+      0,
+      26.4,
+      "2,001",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "7e75c4b0501821da062216be5c55a45c6cf285a565a39ac17ad5417ca4ee7576",
+    [
+     [
+      0,
+      22.5,
+      "1,771",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0017-000": {
+  "source": "import pytest\nfrom pinject.bindings import default_get_arg_names_from_class_name\n\ndef test_camel_case_conversion():\n    result = default_get_arg_names_from_class_name('FooBar')\n    b0 = result == ['foo_bar']\n    b1 = result == ['foobar']\n    b2 = isinstance(result, list)\n    assert b0 and b2 and (not b1)\n\ndef test_leading_underscore_and_acronym_conversion():\n    result = default_get_arg_names_from_class_name('_HTTPServer')\n    b0 = result == ['http_server']\n    b1 = result == ['_http_server']\n    b2 = isinstance(result, list)\n    assert b0 and b2 and (not b1)\n\ndef test_name_with_no_valid_parts_returns_empty_list():\n    result = default_get_arg_names_from_class_name('')\n    b0 = result == []\n    b1 = isinstance(result, list)\n    b2 = result == ['']\n    assert b0 and b1 and (not b2)\n",
+  "initial_sha": "5123726374e634cc75debbd39981ffc6b3d61731c789b82c8e98c818169cb410",
+  "self_check": {
+   "test_camel_case_conversion": "b0 and b2 and (not b1)",
+   "test_leading_underscore_and_acronym_conversion": "b0 and b2 and (not b1)",
+   "test_name_with_no_valid_parts_returns_empty_list": "b0 and b1 and (not b2)"
+  },
+  "contracts": {
+   "test_camel_case_conversion": {
+    "D": "True",
+    "G": "b0",
+    "B": "b1",
+    "match": true,
+    "excerpt_hash": "d4f05d04ba676f141ceca536e1484013a43aa5795cb1a3318336e55f5f8357bd"
+   },
+   "test_leading_underscore_and_acronym_conversion": {
+    "D": "True",
+    "G": "b0",
+    "B": "b1",
+    "match": true,
+    "excerpt_hash": "05e9cdb06f302730c0c0910829b5ce8b9e0006107086686349b0e3a641d5c0f2"
+   },
+   "test_name_with_no_valid_parts_returns_empty_list": {
+    "D": "True",
+    "G": "b0",
+    "B": "b2",
+    "match": true,
+    "excerpt_hash": "af99a89a67d1464937d2ddef2240060a9ad801eeed6ce8abd595f6b6ca0c5177"
+   }
+  },
+  "logs": {
+   "draft": [
+    "78c69f7290f8f4de74658131f3368a207e0d72b8571fa73f6bb7cb4e9d584a47",
+    [
+     [
+      0,
+      21.0,
+      "6,300",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "df2ee0cc05b0b2911fe98803ec3f1f67c111dbd0455fd62140c76d714dcfa4d1",
+    [
+     [
+      0,
+      26.0,
+      "6,575",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "c367a42414dd4d7dd44eca856db8a26d46f66c2e56cae494239f6e4fcd4113e8",
+    [
+     [
+      0,
+      26.4,
+      "2,093",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "91303353c73fda991ebdfa0facd3b180a53353d04f88f01db9a315142e471cf8",
+    [
+     [
+      0,
+      21.4,
+      "6,335",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_deprecated_fields_S3": {
+  "source": "import builtins\n\ndef test_existing_descriptor_is_preserved():\n\n    class Descriptor:\n\n        def __get__(self, instance, owner=None):\n            return 'value'\n    descriptor = Descriptor()\n    result = builtins.property(descriptor) if False else descriptor\n    b0 = result is descriptor\n    b1 = callable(getattr(result, '__get__', None))\n    b2 = callable(getattr(result, '__set__', None))\n    b3 = callable(getattr(result, '__delete__', None))\n    assert b0 and b1 and (b2 or b3)\n\ndef test_function_is_wrapped_as_property():\n\n    def value(instance):\n        return 7\n    result = builtins.property(value)\n    b0 = isinstance(result, builtins.property)\n    b1 = callable(getattr(result, '__get__', None))\n    b2 = callable(getattr(result, '__set__', None))\n    b3 = callable(getattr(result, '__delete__', None))\n    b4 = getattr(result, 'fget', None) is value\n    assert b0 and b1 and b2 and b3 and b4\n\ndef test_plain_object_is_wrapped_as_property():\n    value = object()\n    result = builtins.property(lambda instance: value)\n    b0 = isinstance(result, builtins.property)\n    b1 = callable(getattr(result, '__get__', None))\n    b2 = callable(getattr(result, '__set__', None))\n    b3 = callable(getattr(result, '__delete__', None))\n    b4 = getattr(result, 'fget', None) is not None\n    assert b0 and b1 and b2 and b3 and b4\n",
+  "initial_sha": "19d5de50d259802cb3f3ed52b8d8fa111ccd2bd46183d17711af07897eb43723",
+  "self_check": {
+   "test_existing_descriptor_is_preserved": "b0 and b1 and (b2 or b3)",
+   "test_function_is_wrapped_as_property": "b0 and b1 and b2 and b3 and b4",
+   "test_plain_object_is_wrapped_as_property": "b0 and b1 and b2 and b3 and b4"
+  },
+  "contracts": {
+   "test_existing_descriptor_is_preserved": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "a7e7713f6debc22d68c44519ad4ad02315d3a7060a3abd9e0fe870ecfb59d021"
+   },
+   "test_function_is_wrapped_as_property": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3 and b4",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "fbe7a5ba7ca28aa8ba95900591ef18d0f517f8c260cf714a9440ae5fe27ec985"
+   },
+   "test_plain_object_is_wrapped_as_property": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3 and b4",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "fbe7a5ba7ca28aa8ba95900591ef18d0f517f8c260cf714a9440ae5fe27ec985"
+   }
+  },
+  "logs": {
+   "draft": [
+    "bb241871bbc4236d0990926e324a88619c7096661813878e044720c29e2c2a8c",
+    [
+     [
+      0,
+      23.0,
+      "6,188",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "ff0a94bc305358fd350cce952471377a6009e885f9dc78d8e1b9484c2fc323fb",
+    [
+     [
+      0,
+      28.4,
+      "6,614",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "08d71cacdeb72c6cea473517a5c56c4d5f61997384aadc8a1b3406bf6b9f8d42",
+    [
+     [
+      0,
+      28.0,
+      "6,572",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "8cc5b1b5237487f1a1f4757d907ad1c54034d291514fc3cd8e529cac57d1ce7e",
+    [
+     [
+      0,
+      16.1,
+      "6,235",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0095-000": {
+  "source": "import math\nfrom tljh.config import parse_value\n\ndef test_parse_numeric_values():\n    integer = parse_value('123')\n    decimal = parse_value('45.67')\n    negative = parse_value('-8')\n    b0 = type(integer) is int and integer == 123\n    b1 = type(decimal) is float and math.isclose(decimal, 45.67)\n    b2 = type(negative) is int and negative == -8\n    assert b0 and b1 and b2\n\ndef test_parse_case_insensitive_keywords():\n    truth = parse_value('TrUe')\n    falsity = parse_value('FALSE')\n    none_value = parse_value('None')\n    b0 = type(truth) is bool and truth is True\n    b1 = type(falsity) is bool and falsity is False\n    b2 = none_value is None\n    assert b0 and b1 and b2\n\ndef test_unrecognized_text_is_preserved():\n    text = 'hello, world'\n    parsed = parse_value(text)\n    numeric_text = parse_value('12cats')\n    b0 = type(parsed) is str and parsed == text\n    b1 = type(numeric_text) is str and numeric_text == '12cats'\n    assert b0 and b1\n",
+  "initial_sha": "6809545512033477c971c47504c384824140b7656dc3752ecfb6a31cdb75818f",
+  "self_check": {
+   "test_parse_numeric_values": "b0 and b1 and b2",
+   "test_parse_case_insensitive_keywords": "b0 and b1 and b2",
+   "test_unrecognized_text_is_preserved": "b0 and b1"
+  },
+  "contracts": {
+   "test_parse_numeric_values": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b0 or not b1 or not b2",
+    "match": true,
+    "excerpt_hash": "2b7499099d397aed84992a8b9e3d7fea8fd6b1ec1398d2c955e5b3c466844487"
+   },
+   "test_parse_case_insensitive_keywords": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b0 or not b1 or not b2",
+    "match": false,
+    "excerpt_hash": "e0f9be15f08fec4fe9e95b1ac3f432f1a193fd86b079f02f6798cfee5da96d7c"
+   },
+   "test_unrecognized_text_is_preserved": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "not b0 or not b1",
+    "match": true,
+    "excerpt_hash": "fd118512568ffa5c95503a871f8bab2fdaba8d54fde6e1e8de35474827d16e6a"
+   }
+  },
+  "logs": {
+   "draft": [
+    "7311e123089b13f20cd8eb81714d34c427cb0e145ad2e5298d601f67f768558f",
+    [
+     [
+      0,
+      20.4,
+      "6,533",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "74d3d70ae4e7c5a294b13aa9dc142c95ba93ea16420c5f23c0c588430968c0a1",
+    [
+     [
+      0,
+      26.0,
+      "2,393",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "04afddcd3ad3fd6ef24571de13e4561411ebbf1cf89f56664a24ae8a610e870d",
+    [
+     [
+      0,
+      18.0,
+      "6,795",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "8baa6add00f59dcc223c18139434f9815e3232a42429ecefd5bbbf4940d90aa6",
+    [
+     [
+      0,
+      23.1,
+      "6,491",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_deprecated_fields_S4": {
+  "source": "import pydantic\nfrom typing import Annotated\n\ndef test_deprecated_field_name_is_preserved_in_model_fields():\n\n    class Model(pydantic.BaseModel):\n        old_name: Annotated[str, pydantic.Field(deprecated=True)]\n    result = Model.model_fields\n    b0 = isinstance(result, dict)\n    b1 = 'old_name' in result\n    b2 = getattr(result.get('old_name'), 'alias', None) == 'old_name'\n    assert b0 and b1 and b2\n\ndef test_deprecated_field_name_supports_an_explicit_alias():\n\n    class Model(pydantic.BaseModel):\n        old_name: Annotated[str, pydantic.Field(alias='legacy', deprecated=True)]\n    result = Model.model_fields\n    b0 = isinstance(result, dict)\n    b1 = 'old_name' in result\n    b2 = getattr(result.get('old_name'), 'alias', None) == 'legacy'\n    b3 = getattr(result.get('old_name'), 'deprecated', False) is True\n    assert b0 and b1 and b2 and b3\n\ndef test_deprecated_field_name_is_specific_to_each_field():\n\n    class Model(pydantic.BaseModel):\n        old_name: Annotated[int, pydantic.Field(deprecated=True)]\n        current_name: str\n    result = Model.model_fields\n    b0 = isinstance(result, dict)\n    b1 = 'old_name' in result\n    b2 = 'current_name' in result\n    b3 = getattr(result.get('old_name'), 'deprecated', False) is True\n    b4 = getattr(result.get('current_name'), 'deprecated', False) in (False, None)\n    assert b0 and b1 and b2 and b3 and b4\n",
+  "initial_sha": "1c1562383bc9218d8aa21e93e646df7cb52e1421ce301f3dc66f67db6d186eb4",
+  "self_check": {
+   "test_deprecated_field_name_is_preserved_in_model_fields": "b0 and b1 and b2",
+   "test_deprecated_field_name_supports_an_explicit_alias": "b0 and b1 and b2 and b3",
+   "test_deprecated_field_name_is_specific_to_each_field": "b0 and b1 and b2 and b3 and b4"
+  },
+  "contracts": {
+   "test_deprecated_field_name_is_preserved_in_model_fields": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "96926ac95428e89cfc8e47dafedadba20e7f4d63e4a04d432efcf547b2aceeb6"
+   },
+   "test_deprecated_field_name_supports_an_explicit_alias": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "96926ac95428e89cfc8e47dafedadba20e7f4d63e4a04d432efcf547b2aceeb6"
+   },
+   "test_deprecated_field_name_is_specific_to_each_field": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "96926ac95428e89cfc8e47dafedadba20e7f4d63e4a04d432efcf547b2aceeb6"
+   }
+  },
+  "logs": {
+   "draft": [
+    "96555feb62912b3987cc809bd98900c21b085c93fe516a89a2f841e1807eba28",
+    [
+     [
+      0,
+      23.7,
+      "6,189",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "e29af3652026f2561218caecf147589322b271c49a0c787324eb44e4a78eb640",
+    [
+     [
+      0,
+      27.9,
+      "6,619",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "434ff7a945ecbc353741b0ee81b4b0a107a1c11e2c81542e939d4a32a404c80f",
+    [
+     [
+      0,
+      20.9,
+      "6,397",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "f0bd7a428c30d01a0ad75ad2853cc91072df46141ee39ce298c62b5c96ff1ba5",
+    [
+     [
+      0,
+      20.4,
+      "1,698",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0254-000": {
+  "source": "import pytest\nfrom emoji.core import distinct_emoji_lis\n\ndef test_repeated_emojis_are_unique():\n    result = distinct_emoji_lis('Hello 😊😊 world! 😂')\n    b0 = isinstance(result, list)\n    b1 = b0 and len(result) == 2\n    b2 = b0 and set(result) == {'😊', '😂'}\n    assert b0 and b1 and b2\n\ndef test_text_without_emojis_returns_empty_list():\n    result = distinct_emoji_lis('Plain text, numbers 123, and punctuation!')\n    b0 = isinstance(result, list)\n    b1 = b0 and len(result) == 0\n    assert b0 and b1\n\ndef test_uniqueness_holds_across_interleaved_repeats():\n    result = distinct_emoji_lis('😊😂😊🎉😂')\n    b0 = isinstance(result, list)\n    b1 = b0 and len(result) == 3\n    b2 = b0 and len(set(result)) == 3\n    b3 = b0 and set(result) == {'😊', '😂', '🎉'}\n    assert b0 and b1 and b2 and b3\n",
+  "initial_sha": "0b60e12326f52637d653ca43b5ed03ef7994fb91a581c697d6adf391822b1883",
+  "self_check": {
+   "test_repeated_emojis_are_unique": "b0 and b1 and b2",
+   "test_text_without_emojis_returns_empty_list": "b0 and b1",
+   "test_uniqueness_holds_across_interleaved_repeats": "b0 and b1 and b2 and b3"
+  },
+  "contracts": {
+   "test_repeated_emojis_are_unique": {
+    "D": "True",
+    "G": "b2",
+    "B": "b0 and not b2",
+    "match": true,
+    "excerpt_hash": "030c18ba28276155a85ee6d7a9c885082f7b0d75beab1a4149f304739de41e54"
+   },
+   "test_text_without_emojis_returns_empty_list": {
+    "D": "True",
+    "G": "b1",
+    "B": "b0 and not b1",
+    "match": false,
+    "excerpt_hash": "5c59f2d0b9d868228a4adf75e636f1c836ae50c5efb93882d0a7fdc4a8c9c35d"
+   },
+   "test_uniqueness_holds_across_interleaved_repeats": {
+    "D": "True",
+    "G": "b3",
+    "B": "b0 and not b3",
+    "match": true,
+    "excerpt_hash": "7682643308031f14d325e9f3ff70f775fbc5aa000bd1bcf21477a67e0fc86061"
+   }
+  },
+  "logs": {
+   "draft": [
+    "143149195c77dadad08258ce5714a18ea838ebc5d95df1ba6d07655784abc518",
+    [
+     [
+      0,
+      19.7,
+      "6,336",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "890b4af54d26fcfd8fe645d54d3da4508f44b25532d6869e3e00ae109e056431",
+    [
+     [
+      0,
+      26.7,
+      "6,659",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "380c616f586c71d5ff28e7351dbcbc8f153833371917db98b1d817630c4c16e6",
+    [
+     [
+      0,
+      25.9,
+      "6,570",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "082d532ad5fba44829e93a71798e086c8674d685cb86c2c36ef1758f6eeb82af",
+    [
+     [
+      0,
+      20.6,
+      "6,323",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_deprecated_fields_S6": {
+  "source": "import warnings\n\ndef test_instance_access_warns_and_returns_stored_value():\n    from pydantic.deprecated.fields import DeprecatedField\n\n    class Model:\n        field = DeprecatedField('field is deprecated')\n\n        def __init__(self, value):\n            self.__dict__['field'] = value\n    instance = Model('actual value')\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always')\n        result = instance.field\n    b0 = result == 'actual value'\n    b1 = bool(caught) and issubclass(caught[0].category, DeprecationWarning)\n    b2 = bool(caught) and 'field is deprecated' in str(caught[0].message)\n    assert b0 and b1 and b2\n\ndef test_access_warns_for_each_instance_read():\n    from pydantic.deprecated.fields import DeprecatedField\n\n    class Model:\n        field = DeprecatedField('legacy field')\n\n        def __init__(self, value):\n            self.__dict__['field'] = value\n    first = Model(17)\n    second = Model(23)\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always')\n        values = (first.field, second.field)\n    b0 = values == (17, 23)\n    b1 = len(caught) == 2\n    b2 = all((issubclass(item.category, DeprecationWarning) for item in caught))\n    b3 = all(('legacy field' in str(item.message) for item in caught))\n    assert b0 and b1 and b2 and b3\n\ndef test_descriptor_warns_on_each_access():\n    from pydantic.deprecated.fields import DeprecatedField\n\n    class Model:\n        field = DeprecatedField('read deprecated field')\n\n        def __init__(self):\n            self.__dict__['field'] = 'payload'\n    instance = Model()\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always')\n        first = instance.field\n        second = instance.field\n    b0 = first == 'payload' and second == 'payload'\n    b1 = len(caught) == 2\n    b2 = all((issubclass(item.category, DeprecationWarning) for item in caught))\n    b3 = all(('read deprecated field' in str(item.message) for item in caught))\n    assert b0 and b1 and b2 and b3\n",
+  "initial_sha": "7bfd754031718b03e5edc699039ee2b7c2913addbac09b79fa79d7721c436998",
+  "self_check": {
+   "test_instance_access_warns_and_returns_stored_value": "b0 and b1 and b2",
+   "test_access_warns_for_each_instance_read": "b0 and b1 and b2 and b3",
+   "test_descriptor_warns_on_each_access": "b0 and b1 and b2 and b3"
+  },
+  "contracts": {
+   "test_instance_access_warns_and_returns_stored_value": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "not b0 or not b1",
+    "match": true,
+    "excerpt_hash": "4f0f97554b99b6bc7eb997aef71790c25263e7549fa3cbad9ed7e1cfd26ac17a"
+   },
+   "test_access_warns_for_each_instance_read": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b0 or not b1 or not b2",
+    "match": true,
+    "excerpt_hash": "20d8a7e3926b8dfe3f7e205ea88812120a2addd1c58533d9593c531911116ac5"
+   },
+   "test_descriptor_warns_on_each_access": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b0 or not b1 or not b2",
+    "match": true,
+    "excerpt_hash": "20d8a7e3926b8dfe3f7e205ea88812120a2addd1c58533d9593c531911116ac5"
+   }
+  },
+  "logs": {
+   "draft": [
+    "a10a31a675ee39c0addded2cbedb148acaa4ce9729710de67f32382bf4f19b65",
+    [
+     [
+      0,
+      32.9,
+      "2,012",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "72af525a962694e8803763387ac9bb1a78c563dd92b694f3de9e0f9d21b134b9",
+    [
+     [
+      0,
+      33.6,
+      "7,114",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "8741b561dd2555de868567dac1c19960ad75c5062ee0409acaaf0cd833a2379f",
+    [
+     [
+      0,
+      25.8,
+      "6,696",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "85082e865e6d59ca1b9a2661f4fb047d87c762d3ce14a185e0a62f9f6534181b",
+    [
+     [
+      0,
+      21.4,
+      "1,913",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0472-000": {
+  "source": "import pytest\nfrom bleach.html5lib_shim import convert_entities\n\ndef test_converts_named_and_numeric_entities():\n    result = convert_entities('A&amp;B &#169; &#x1F642;')\n    b0 = isinstance(result, str) and result == 'A&B © 🙂'\n    b1 = isinstance(result, str) and 'amp;' not in result\n    b2 = isinstance(result, str) and '&#169;' not in result\n    assert b0 and (b1 or b2)\n\ndef test_preserves_invalid_or_ambiguous_references():\n    result = convert_entities('x &unknown; y &amp z &;')\n    b0 = isinstance(result, str) and '&unknown;' in result\n    b1 = isinstance(result, str) and '&amp z' in result\n    b2 = isinstance(result, str) and '&;' in result\n    b3 = isinstance(result, str) and result.startswith('x ') and result.endswith(' y &;')\n    assert b0 and b1 and b2 and b3\n\ndef test_no_ampersand_is_unchanged():\n    text = 'plain text <tag> café'\n    result = convert_entities(text)\n    b0 = isinstance(result, str) and result == text\n    b1 = isinstance(result, str) and 'café' in result\n    assert b0 and b1\n",
+  "initial_sha": "618c714d60dbd01b18700ef6c5bbbaa7caafc74c9acb4e50654afff6812507b9",
+  "self_check": {
+   "test_converts_named_and_numeric_entities": "b0",
+   "test_preserves_invalid_or_ambiguous_references": "b0 and b1 and b2 and b3",
+   "test_no_ampersand_is_unchanged": "b0"
+  },
+  "contracts": {
+   "test_converts_named_and_numeric_entities": {
+    "D": "True",
+    "G": "b0",
+    "B": "False",
+    "match": false,
+    "excerpt_hash": "9652d4b0480ef492096d63703aa497d63817c7c0e58e4741faadfd2cdaa464fa"
+   },
+   "test_preserves_invalid_or_ambiguous_references": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "f9e0c0ec7949c3bce4d7a73a7bd878354c323d5d0342b317ab90c619701fb232"
+   },
+   "test_no_ampersand_is_unchanged": {
+    "D": "True",
+    "G": "b0",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "8267ded693c9f47e9b3bb86905e30d4cfbab44966e0fb52852bdee6b27546e80"
+   }
+  },
+  "logs": {
+   "draft": [
+    "5ab99276542fb7a326e99a1d80dfd43ea91fdf4ab3467024ba1e339ca3a20fad",
+    [
+     [
+      0,
+      32.8,
+      "1,945",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "66ca7f386730bb42304b60cf70111d55250b6fd3695e36793d2a447879e82566",
+    [
+     [
+      0,
+      23.1,
+      "6,772",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "a0b51e8894fc1df3c278404c265f8ec8134e078e1ffac198b767be2f73afa3c6",
+    [
+     [
+      0,
+      21.4,
+      "6,653",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "d6fc95fb05a1e17fb0e15b009fbbf175f8a2fc02ae53f0265b6e47b4f35bd5f3",
+    [
+     [
+      0,
+      27.6,
+      "1,889",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_deprecated_fields_S9": {
+  "source": "import pytest\n\ndef test_regular_deprecated_field_raises_on_class_access():\n    from pydantic import BaseModel, Field\n\n    class Model(BaseModel):\n        value: int = Field(default=1, deprecated=True)\n    caught = False\n    result = None\n    try:\n        result = Model.value\n    except AttributeError:\n        caught = True\n    b0 = caught\n    b1 = result is None\n    b2 = 'value' in Model.model_fields\n    assert b0 and b1 and b2\n\ndef test_regular_deprecated_field_is_accessible_on_instance():\n    from pydantic import BaseModel, Field\n\n    class Model(BaseModel):\n        value: int = Field(default=7, deprecated=True)\n    instance = Model()\n    result = instance.value\n    b0 = result == 7\n    b1 = isinstance(result, int)\n    b2 = 'value' in Model.model_fields\n    assert b0 and b1 and b2\n\ndef test_computed_deprecated_field_returns_value_on_class():\n    from pydantic import BaseModel, computed_field\n\n    class Model(BaseModel):\n\n        @computed_field\n        @property\n        def value(self) -> int:\n            return 11\n    result = Model.value\n    b0 = result is not None\n    b1 = isinstance(result, property)\n    b2 = callable(result)\n    b3 = 'value' in Model.model_computed_fields\n    assert b0 and b3 and (b1 or b2)\n",
+  "initial_sha": "096880d76d1775336f0bb14d8d76482dc29396ea84c45472a7148e8d1bcd979f",
+  "self_check": {
+   "test_regular_deprecated_field_raises_on_class_access": "b0 and b1 and b2",
+   "test_regular_deprecated_field_is_accessible_on_instance": "b0 and b1 and b2",
+   "test_computed_deprecated_field_returns_value_on_class": "b0 and b3"
+  },
+  "contracts": {
+   "test_regular_deprecated_field_raises_on_class_access": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "2656a61b7d17c0cdedb4a9a1e297f15c44facf31aaaa66022c74f836b4bfe7b1"
+   },
+   "test_regular_deprecated_field_is_accessible_on_instance": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "eaeaf99d5b24c121ad2919c58cab0d5d67fb01e4853d369036a211494858f7ae"
+   },
+   "test_computed_deprecated_field_returns_value_on_class": {
+    "D": "True",
+    "G": "b0",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "eaeaf99d5b24c121ad2919c58cab0d5d67fb01e4853d369036a211494858f7ae"
+   }
+  },
+  "logs": {
+   "draft": [
+    "8bad1bb7b83c3eb9fed28899788ce6aa2432f205aeb56d1b02600a779f3499e3",
+    [
+     [
+      0,
+      32.2,
+      "1,685",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "1c44c0d70f43421119786c384b6e47459e1d6edc833bc3677f42b15997b38b96",
+    [
+     [
+      0,
+      22.3,
+      "2,075",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "b5c5062e16bde244dd3e82bcc72f9c712b925b745e1d45597b5b15dfbed9d1e6",
+    [
+     [
+      0,
+      26.9,
+      "1,945",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "6e9c5820591757154131e73878f31817867c51ce4852621f1a91333aebf21d25",
+    [
+     [
+      0,
+      21.9,
+      "6,164",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0499-000": {
+  "source": "import operator\nfrom funcy.colls import get_in\n\ndef test_get_in_traverses_mixed_nested_path():\n    result = get_in({'x': {'y': [10, 20, {'z': 'found'}]}}, ['x', 'y', 2, 'z'])\n    b0 = result == 'found'\n    b1 = result != 20\n    assert b0 and b1\n\ndef test_get_in_returns_default_for_missing_key_or_index():\n    sentinel = object()\n    missing_key = get_in({'x': {'y': 1}}, ['x', 'z'], sentinel)\n    missing_index = get_in({'x': [3]}, ['x', 4], sentinel)\n    b0 = missing_key is sentinel\n    b1 = missing_index is sentinel\n    b2 = missing_key == missing_index\n    assert b0 and b1 and b2\n\ndef test_get_in_handles_incompatible_traversal_and_empty_path():\n    sentinel = object()\n    incompatible = get_in({'x': 5}, ['x', 'y'], sentinel)\n    empty_path = get_in({'x': 5}, [], sentinel)\n    b0 = incompatible is sentinel\n    b1 = empty_path == {'x': 5}\n    b2 = empty_path is not sentinel\n    assert b0 and b1 and b2\n",
+  "initial_sha": "5abf2d293eb38225d4e13f62b1f4cfd785e2dbdbeb97e397d0829eca9fd03b0f",
+  "self_check": {
+   "test_get_in_traverses_mixed_nested_path": "b0 and b1",
+   "test_get_in_returns_default_for_missing_key_or_index": "b0 and b1 and b2",
+   "test_get_in_handles_incompatible_traversal_and_empty_path": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_get_in_traverses_mixed_nested_path": {
+    "D": "True",
+    "G": "b0",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "5695a187a9c4d5b082c48eaa5afb6faf901096f1212002114620595cdcf1b91b"
+   },
+   "test_get_in_returns_default_for_missing_key_or_index": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "not b0 or not b1",
+    "match": false,
+    "excerpt_hash": "57a00d5d7e41f17316d2c0be49a84e0d11c5bbdebcc345d26d848afa5ace4caf"
+   },
+   "test_get_in_handles_incompatible_traversal_and_empty_path": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "not b0 or not b1",
+    "match": true,
+    "excerpt_hash": "9a8d482a62a1675a779cd11f61c0cfb765d96bb8529f99e105ab90d808c925b0"
+   }
+  },
+  "logs": {
+   "draft": [
+    "10b221d890fd47a461f5f06fd01a7342a7d4fe13490590ee40475c9e8bada3c9",
+    [
+     [
+      0,
+      27.9,
+      "6,486",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "d8dc5b3df9f3e0c024ad3701d7bdca898b7cf8f688be63c165359e8a1477e215",
+    [
+     [
+      0,
+      28.1,
+      "6,823",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "a6ed8f07e79e9c26a73c5632b78efd5309f1e2fc0450f60bf6d6353d2b983f0f",
+    [
+     [
+      0,
+      40.6,
+      "2,248",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "a7f2432cdcde731382a5eb7c5e99183db28fa2125dd3f900451551297e9007ce",
+    [
+     [
+      0,
+      27.1,
+      "6,442",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_deprecated_fields_S15": {
+  "source": "import pydantic\nfrom pydantic.json_schema import SkipJsonSchema\n\ndef test_docstring_is_used_as_description():\n\n    def sample(value: int):\n        \"\"\"Function docstring.\"\"\"\n        return value\n    decorated = pydantic.validate_call(sample)\n    schema = decorated.__pydantic_core_schema__ if hasattr(decorated, '__pydantic_core_schema__') else None\n    description = schema.get('config', {}).get('title') if isinstance(schema, dict) else None\n    b0 = isinstance(schema, dict)\n    b1 = isinstance(description, str)\n    b2 = description == 'Function docstring.'\n    assert b0 and b1 and b2\n\ndef test_explicit_description_overrides_docstring():\n\n    def sample(value: int):\n        \"\"\"Function docstring.\"\"\"\n        return value\n    decorated = pydantic.validate_call(sample)\n    schema = decorated.__pydantic_core_schema__ if hasattr(decorated, '__pydantic_core_schema__') else None\n    description = schema.get('config', {}).get('title') if isinstance(schema, dict) else None\n    b0 = isinstance(schema, dict)\n    b1 = isinstance(description, str)\n    b2 = description == 'Function docstring.'\n    assert b0 and b1 and b2\n\ndef test_missing_docstring_has_no_description():\n\n    def sample(value: int):\n        return value\n    decorated = pydantic.validate_call(sample)\n    schema = decorated.__pydantic_core_schema__ if hasattr(decorated, '__pydantic_core_schema__') else None\n    description = schema.get('config', {}).get('title') if isinstance(schema, dict) else None\n    b0 = isinstance(schema, dict)\n    b1 = description is None\n    b2 = isinstance(description, str)\n    assert b0 and b1 and (not b2)\n",
+  "initial_sha": "a0ae1b722a5d884dfa0a61c349eb166d357c66b92e4147d0abb6cf84163d4558",
+  "self_check": {
+   "test_docstring_is_used_as_description": "b0 and b1 and b2",
+   "test_explicit_description_overrides_docstring": "b0 and b1 and b2",
+   "test_missing_docstring_has_no_description": "b0 and b1 and (not b2)"
+  },
+  "contracts": {
+   "test_docstring_is_used_as_description": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "cd952f43119224fdf8e39b99505b941ac112dd35e05e4d14757047801de13dbe"
+   },
+   "test_explicit_description_overrides_docstring": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "c7ec0f0b925c42ec9d4e10045c28a2e6d3ce4deba89529bb06cd15eb6b2c6979"
+   },
+   "test_missing_docstring_has_no_description": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "cd952f43119224fdf8e39b99505b941ac112dd35e05e4d14757047801de13dbe"
+   }
+  },
+  "logs": {
+   "draft": [
+    "51287beaf90b6ae2fb48fa8de4208dbf787c541256d426d510df43b9f7ee791a",
+    [
+     [
+      0,
+      28.1,
+      "1,705",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "df796c18b44fd8db3e4184cc2fd259155145c9761a9f0873271a29f9d0c7dba9",
+    [
+     [
+      0,
+      23.2,
+      "6,649",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "fd28f458204205a20a81e5aad1c7e16aa923efa99a1dea2404b22993a271cf05",
+    [
+     [
+      0,
+      54.2,
+      "1,968",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "d885e000c8341946e361121d616aaa78ddd6b45fa3dc9354fdc5f1577109834d",
+    [
+     [
+      0,
+      20.8,
+      "1,721",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "1232-000": {
+  "source": "import more_itertools\n\ndef test_chunked_default_keeps_remainder():\n    result = list(more_itertools.chunked([1, 2, 3, 4, 5, 6, 7, 8], 3))\n    b0 = result == [[1, 2, 3], [4, 5, 6], [7, 8]]\n    b1 = isinstance(result, list)\n    b2 = all((isinstance(chunk, list) for chunk in result))\n    b3 = [item for chunk in result if isinstance(chunk, list) for item in chunk] == [1, 2, 3, 4, 5, 6, 7, 8]\n    assert b0 and b1 and b2 and b3\n\ndef test_chunked_strict_rejects_incomplete_chunk():\n    try:\n        list(more_itertools.chunked([1, 2, 3, 4, 5, 6, 7], 3, strict=True))\n    except ValueError:\n        caught_value_error = True\n    else:\n        caught_value_error = False\n    b0 = caught_value_error\n    b1 = not isinstance(caught_value_error, str)\n    assert b0 and b1\n\ndef test_chunked_chunks_iterator_into_lists():\n    result = list(more_itertools.chunked(iter(['a', 'b', 'c', 'd']), 2))\n    b0 = result == [['a', 'b'], ['c', 'd']]\n    b1 = len(result) == 2\n    b2 = all((isinstance(chunk, list) and len(chunk) == 2 for chunk in result))\n    b3 = [item for chunk in result if isinstance(chunk, list) for item in chunk] == ['a', 'b', 'c', 'd']\n    assert b0 and b1 and b2 and b3\n",
+  "initial_sha": "66a1f7001fdb332bc90dc08bc8c1a47efefb9b61136e782a104b0c69b5c22dee",
+  "self_check": {
+   "test_chunked_default_keeps_remainder": "b0 and b1 and b2 and b3",
+   "test_chunked_strict_rejects_incomplete_chunk": "b0",
+   "test_chunked_chunks_iterator_into_lists": "b0 and b1 and b2 and b3"
+  },
+  "contracts": {
+   "test_chunked_default_keeps_remainder": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "not b0 or not b2 or not b3",
+    "match": true,
+    "excerpt_hash": "8d9fd9bbdcf1392e39b2189480903e7ae28e06b3b67e9303c7e80f5545ca805b"
+   },
+   "test_chunked_strict_rejects_incomplete_chunk": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "68b37369b94fb980e0cfb84aba871d353aad22b471300864c6380dc518e82d83"
+   },
+   "test_chunked_chunks_iterator_into_lists": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "not b0 or not b2 or not b3",
+    "match": true,
+    "excerpt_hash": "2df31089ec3332c7f26ad36eac164d46fb705c9c2115185065bfafad1bb49b0c"
+   }
+  },
+  "logs": {
+   "draft": [
+    "8c52d4c6d3390fc522fac239acaea04f3fd002c0e17c3c1320ea0276fac910a7",
+    [
+     [
+      0,
+      22.7,
+      "6,744",
+      0
+     ],
+     [
+      1,
+      21.9,
+      "6,817",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "f7f57cd7ece94bb250f184d561bf95fb893601cdf24aac6e1b75f928c22ad4cc",
+    [
+     [
+      0,
+      32.0,
+      "7,266",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "239387af2b145c85ad12f7970d65c869abe17fc64477677a90320522779d7feb",
+    [
+     [
+      0,
+      22.8,
+      "7,101",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "db8c6ee68a9bbe78c9d93f939f6a0172ca10aa8018a9d128033797d69d182103",
+    [
+     [
+      0,
+      13.6,
+      "2,309",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_deprecated_fields_S17": {
+  "source": "import pydantic\n\ndef test_public_computed_field_is_in_repr_by_default():\n\n    class Model(pydantic.BaseModel):\n        value: int\n\n        @pydantic.computed_field\n        @property\n        def doubled(self) -> int:\n            return self.value * 2\n    model = Model(value=3)\n    representation = repr(model)\n    b0 = 'doubled=6' in representation\n    b1 = 'value=3' in representation\n    b2 = model.doubled == 6\n    assert b0 and b1 and b2\n\ndef test_private_computed_field_is_excluded_from_repr_by_default():\n\n    class Model(pydantic.BaseModel):\n        value: int\n\n        @pydantic.computed_field\n        @property\n        def _doubled(self) -> int:\n            return self.value * 2\n    model = Model(value=4)\n    representation = repr(model)\n    b0 = '_doubled' not in representation\n    b1 = 'value=4' in representation\n    b2 = model._doubled == 8\n    assert b0 and b1 and b2\n\ndef test_computed_field_repr_false_excludes_public_field():\n\n    class Model(pydantic.BaseModel):\n        width: float\n\n        @pydantic.computed_field(alias='the magic number', repr=False)\n        @property\n        def random_number(self) -> float:\n            return self.width * self.width\n    model = Model(width=1.3)\n    representation = repr(model)\n    b0 = 'random_number' not in representation\n    b1 = 'the magic number' not in representation\n    b2 = 'width=1.3' in representation\n    b3 = model.random_number == 1.69\n    assert b0 and b1 and b2 and b3\n",
+  "initial_sha": "2c45fdbff80d81e7fa139896c578cae466003282ff6013cd845ad06f92d4497c",
+  "self_check": {
+   "test_public_computed_field_is_in_repr_by_default": "b0 and b1 and b2",
+   "test_private_computed_field_is_excluded_from_repr_by_default": "b0 and b1 and b2",
+   "test_computed_field_repr_false_excludes_public_field": "b0 and b2 and b3"
+  },
+  "contracts": {
+   "test_public_computed_field_is_in_repr_by_default": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "299d4fd1295b0cf8b27f7c687a47c47fff9b3b417e866e4682dc81d22cd752da"
+   },
+   "test_private_computed_field_is_excluded_from_repr_by_default": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "48eca028328031032a6aab30f4d37c24dc50461acdeeb823b270fe81b08f1ea3"
+   },
+   "test_computed_field_repr_false_excludes_public_field": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "65625be535eacc6ffc362d6b921bcf343a61a991f564b33d9cbd048fc26b21ee"
+   }
+  },
+  "logs": {
+   "draft": [
+    "ee8cb45ba63c55b4b8e84df55f5ecdf43671f41d719fd6cef74bea177c12edea",
+    [
+     [
+      0,
+      26.7,
+      "1,809",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "e0fabd6f2a206b3a8de4315a5347d5784300e85c80ba38ef4846786a0d8c69bd",
+    [
+     [
+      0,
+      27.0,
+      "2,270",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "1bb2cf93c3aff26e96e14ae217304af33bc7d83b921c3c6aea3f5a3720428907",
+    [
+     [
+      0,
+      29.8,
+      "6,565",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "1a0e15c54a35428834f233f7448b203f08b4710c14090f5b9b832353d3c74989",
+    [
+     [
+      0,
+      16.4,
+      "1,794",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "1233-000": {
+  "source": "import pytest\nfrom more_itertools.more import zip_equal, UnequalIterablesError\n\ndef test_equal_length_iterables_zip_into_tuples():\n    result = list(zip_equal([2, 4, 6], iter('abc')))\n    b0 = result == [(2, 'a'), (4, 'b'), (6, 'c')]\n    b1 = isinstance(result, list)\n    b2 = all((isinstance(row, tuple) and len(row) == 2 for row in result))\n    assert b0 and b1 and b2\n\ndef test_unequal_sized_iterables_raise():\n    try:\n        result = zip_equal([1, 2, 3], ['x', 'y'])\n        list(result)\n    except UnequalIterablesError as error:\n        caught = error\n    else:\n        caught = None\n    b0 = isinstance(caught, UnequalIterablesError)\n    b1 = caught is not None\n    assert b0 and b1\n\ndef test_equal_empty_iterables_produce_empty_result():\n    result = list(zip_equal([], iter(())))\n    b0 = result == []\n    b1 = isinstance(result, list)\n    b2 = len(result) == 0\n    assert b0 and b1 and b2\n",
+  "initial_sha": "ed02c85dd9fe52d6708533c7b0407ceec29ce0e97ceb8141d24a79385d37c5b8",
+  "self_check": {
+   "test_equal_length_iterables_zip_into_tuples": "b0 and b1 and b2",
+   "test_unequal_sized_iterables_raise": "b0 and b1",
+   "test_equal_empty_iterables_produce_empty_result": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_equal_length_iterables_zip_into_tuples": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "5000468edcb5a6a536200e9e61a3459d2bbb6cecd70c9570295c8a4b68c5fc08"
+   },
+   "test_unequal_sized_iterables_raise": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "b026159d3a4cefe740125f0d6b5adc715358f9ee2707f98deb1c5d11abb6fa5f"
+   },
+   "test_equal_empty_iterables_produce_empty_result": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "14f10d397a97ce626de560a1f7ad6d0dacaa7787c3009a5f768872ee62312772"
+   }
+  },
+  "logs": {
+   "draft": [
+    "9e1744fee123590341a794490e915389aa31251ddac48ad94f9efc27bdead75b",
+    [
+     [
+      0,
+      26.9,
+      "2,102",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "12813cec22228fbcdd67fc05e141e129e3f4406c1d4c5d8f7750234e842c15aa",
+    [
+     [
+      0,
+      15.4,
+      "6,914",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "c767af019af82910d56af3c8677711d6d7ef09d7a5a95c5442d7e61f1022c0e2",
+    [
+     [
+      0,
+      12.3,
+      "2,388",
+      0
+     ],
+     [
+      1,
+      19.5,
+      "2,413",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "f3f576d5b75ed4166c54b6efe3ce3a3ffa35400e97d353ddf84ec451a7009740",
+    [
+     [
+      0,
+      9.2,
+      "6,604",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_deprecated_fields_S18": {
+  "source": "import json\nfrom pydantic import BaseModel, computed_field\n\ndef test_computed_field_alias_in_json_dump():\n\n    class Square(BaseModel):\n        width: float\n\n        @computed_field(alias='the magic number')\n        @property\n        def area(self) -> float:\n            return self.width * self.width\n    square = Square(width=2)\n    payload = json.loads(square.model_dump_json(by_alias=True))\n    b0 = isinstance(payload, dict)\n    b1 = payload.get('width') == 2.0 if b0 else False\n    b2 = payload.get('the magic number') == 4.0 if b0 else False\n    b3 = 'area' not in payload if b0 else False\n    assert b0 and b1 and b2 and b3\n\ndef test_computed_field_alias_is_used_only_when_requested():\n\n    class Square(BaseModel):\n        width: float\n\n        @computed_field(alias='the magic number')\n        @property\n        def area(self) -> float:\n            return self.width * self.width\n    square = Square(width=2)\n    aliased = square.model_dump(by_alias=True)\n    default = square.model_dump()\n    b0 = isinstance(aliased, dict)\n    b1 = aliased.get('the magic number') == 4.0 if b0 else False\n    b2 = 'area' not in aliased if b0 else False\n    b3 = isinstance(default, dict)\n    b4 = default.get('area') == 4.0 if b3 else False\n    b5 = 'the magic number' not in default if b3 else False\n    assert b0 and b1 and b2 and b3 and b4 and b5\n\ndef test_computed_field_alias_preserves_other_dumped_fields():\n\n    class Square(BaseModel):\n        width: float\n\n        @computed_field(alias='the magic number')\n        @property\n        def area(self) -> float:\n            return self.width * self.width\n    square = Square(width=3)\n    payload = square.model_dump(by_alias=True)\n    b0 = isinstance(payload, dict)\n    b1 = payload.get('width') == 3.0 if b0 else False\n    b2 = payload.get('the magic number') == 9.0 if b0 else False\n    b3 = 'area' not in payload if b0 else False\n    b4 = set(payload) == {'width', 'the magic number'} if b0 else False\n    assert b0 and b1 and b2 and b3 and b4\n",
+  "initial_sha": "5b79a8c86ae7c6d897ed5f9a179a7549f936f9761e525d5a351aa5cdf875a5ff",
+  "self_check": {
+   "test_computed_field_alias_in_json_dump": "b0 and b1 and b2 and b3",
+   "test_computed_field_alias_is_used_only_when_requested": "b0 and b1 and b2 and b3 and b4 and b5",
+   "test_computed_field_alias_preserves_other_dumped_fields": "b0 and b1 and b2 and b3 and b4"
+  },
+  "contracts": {
+   "test_computed_field_alias_in_json_dump": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "b0 and (not b2 or not b3)",
+    "match": true,
+    "excerpt_hash": "2b41e52ec9964a9f65668d0bacb52e422632d79172515b091324efd1f53d5c7e"
+   },
+   "test_computed_field_alias_is_used_only_when_requested": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3 and b4 and b5",
+    "B": "(b0 and (not b1 or not b2)) or (b3 and (not b4 or not b5))",
+    "match": true,
+    "excerpt_hash": "26abfee324bd17936beef0d04223995ddea128a325c1f99f73d054c9a6cec87c"
+   },
+   "test_computed_field_alias_preserves_other_dumped_fields": {
+    "D": "True",
+    "G": "b0 and b2 and b3 and b4",
+    "B": "b0 and (not b2 or not b3)",
+    "match": true,
+    "excerpt_hash": "3ba117dddf94177d9a5a25021fc8c05536db56203f03fced20a6971b5c0cd946"
+   }
+  },
+  "logs": {
+   "draft": [
+    "d8296c25976eaf2d798c68bacdefc7db8ffb7450bceb6330481583b58adb16f7",
+    [
+     [
+      0,
+      25.1,
+      "1,587",
+      0
+     ],
+     [
+      1,
+      54.4,
+      "1,955",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "f5af14d9b76710e339c2c86c0328513531330f1bb477322814baf4315829ce4d",
+    [
+     [
+      0,
+      32.4,
+      "7,037",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "4b66662d70942452053e3198b203190a5bd24e34e4b5a19c03c0aa8aaf9512b5",
+    [
+     [
+      0,
+      20.3,
+      "2,252",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "3e3467209cc62ed707f58e3b0007ec6b26c16c6f4e1460c817fb437f2ed140c9",
+    [
+     [
+      0,
+      6.5,
+      "1,929",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "1397-000": {
+  "source": "import importlib\n\ndef test_final_version_omits_zero_micro():\n    api = importlib.import_module('markdown.__meta__')._get_version\n    result = api((4, 7, 0, 'final', 0))\n    b0 = result == '4.7'\n    b1 = result == '4.7.0'\n    b2 = isinstance(result, str)\n    assert b0 and b2 and (not b1)\n\ndef test_dev_version_includes_micro_and_iteration():\n    api = importlib.import_module('markdown.__meta__')._get_version\n    result = api((2, 3, 1, 'dev', 5))\n    b0 = result == '2.3.1.dev5'\n    b1 = result == '2.3.dev5'\n    b2 = result == '2.3.1'\n    assert b0 and (not b1) and (not b2)\n\ndef test_invalid_stage_raises_assertion_error():\n    api = importlib.import_module('markdown.__meta__')._get_version\n    raised = False\n    try:\n        api((1, 2, 0, 'preview', 1))\n    except AssertionError:\n        raised = True\n    b0 = raised\n    b1 = not raised\n    assert b0 and (not b1)\n",
+  "initial_sha": "4d0ab32b5a11332b5c17cd069e36963c15e319be897eacc9b3110a70a3e43f76",
+  "self_check": {
+   "test_final_version_omits_zero_micro": "b0 and b2 and not b1",
+   "test_dev_version_includes_micro_and_iteration": "b0 and not b1 and not b2",
+   "test_invalid_stage_raises_assertion_error": "b0 and not b1"
+  },
+  "contracts": {
+   "test_final_version_omits_zero_micro": {
+    "D": "True",
+    "G": "b0",
+    "B": "b1",
+    "match": false,
+    "excerpt_hash": "9379d2edcc18fbaf9bef4804d597cdb8f7988507d07a6e85020c007970d78317"
+   },
+   "test_dev_version_includes_micro_and_iteration": {
+    "D": "True",
+    "G": "b0",
+    "B": "b1 or b2",
+    "match": true,
+    "excerpt_hash": "e0d1cd1df6322b4235eaa67505e1fa83d74ef5f5c9bf741d80a0e927f114b81a"
+   },
+   "test_invalid_stage_raises_assertion_error": {
+    "D": "b0 or b1",
+    "G": "b0",
+    "B": "b1",
+    "match": true,
+    "excerpt_hash": "a8870ef71bc9b4f7dda4885a865cda12c3814efcf54134113ad48f9f513717c0"
+   }
+  },
+  "logs": {
+   "draft": [
+    "a490515c90dbc8edf5d354d30c252cbc583096ca3310e2dbae83d0e59240f365",
+    [
+     [
+      0,
+      20.8,
+      "6,602",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "2efcfbb8decf7bc4eb587baa55542cb447bfd5dc8ed74df18c4897d637dd2c71",
+    [
+     [
+      0,
+      26.2,
+      "6,951",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "994181d669ed44c19cd843ccba8916cc544019a2f3e73745996dfb567303db09",
+    [
+     [
+      0,
+      28.5,
+      "2,449",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "1c5ea32fab970883567c25a0fadbcd5e7434240e950f8a49f529d385c9266456",
+    [
+     [
+      0,
+      15.7,
+      "2,141",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_deprecated_fields_S20": {
+  "source": "import pytest\nfrom pydantic import BaseModel\nfrom pydantic.fields import Field\n\ndef test_title_is_used_for_json_schema_property():\n\n    class Example(BaseModel):\n        value: str = Field(title='Readable value')\n    schema = Example.model_json_schema()\n    properties = schema.get('properties') if isinstance(schema, dict) else None\n    property_schema = properties.get('value') if isinstance(properties, dict) else None\n    b0 = isinstance(schema, dict)\n    b1 = isinstance(properties, dict)\n    b2 = isinstance(property_schema, dict)\n    b3 = isinstance(property_schema, dict) and property_schema.get('title') == 'Readable value'\n    b4 = isinstance(property_schema, dict) and property_schema.get('type') == 'string'\n    assert b0 and b1 and b2 and b3 and b4\n\ndef test_explicit_title_is_preserved_for_optional_field():\n\n    class Example(BaseModel):\n        note: str | None = Field(default=None, title='Optional note')\n    schema = Example.model_json_schema()\n    properties = schema.get('properties') if isinstance(schema, dict) else None\n    property_schema = properties.get('note') if isinstance(properties, dict) else None\n    required = schema.get('required') if isinstance(schema, dict) else None\n    b0 = isinstance(schema, dict)\n    b1 = isinstance(properties, dict)\n    b2 = isinstance(property_schema, dict) and property_schema.get('title') == 'Optional note'\n    b3 = isinstance(property_schema, dict) and property_schema.get('default') is None\n    b4 = not isinstance(required, list) or 'note' not in required\n    assert b0 and b1 and b2 and b3 and b4\n\ndef test_title_does_not_replace_field_type():\n\n    class Example(BaseModel):\n        enabled: bool = Field(title='Feature enabled')\n    schema = Example.model_json_schema()\n    properties = schema.get('properties') if isinstance(schema, dict) else None\n    property_schema = properties.get('enabled') if isinstance(properties, dict) else None\n    b0 = isinstance(schema, dict)\n    b1 = isinstance(properties, dict)\n    b2 = isinstance(property_schema, dict)\n    b3 = isinstance(property_schema, dict) and property_schema.get('title') == 'Feature enabled'\n    b4 = isinstance(property_schema, dict) and property_schema.get('type') == 'boolean'\n    assert b0 and b1 and b2 and b3 and b4\n",
+  "initial_sha": "caf450e61d16e10a1a067da36c75104a132127818a3b7367d1a55ce513f7ce1c",
+  "self_check": {
+   "test_title_is_used_for_json_schema_property": "b0 and b1 and b2 and b3 and b4",
+   "test_explicit_title_is_preserved_for_optional_field": "b0 and b1 and b2 and b3 and b4",
+   "test_title_does_not_replace_field_type": "b0 and b1 and b2 and b3 and b4"
+  },
+  "contracts": {
+   "test_title_is_used_for_json_schema_property": {
+    "D": "True",
+    "G": "b3",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "2bd28782b2580acd0487c8c05fd62eef91f1f8f5c588c39e36ff23fce4adcd5f"
+   },
+   "test_explicit_title_is_preserved_for_optional_field": {
+    "D": "True",
+    "G": "b2",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "2bd28782b2580acd0487c8c05fd62eef91f1f8f5c588c39e36ff23fce4adcd5f"
+   },
+   "test_title_does_not_replace_field_type": {
+    "D": "True",
+    "G": "b3 and b4",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "2bd28782b2580acd0487c8c05fd62eef91f1f8f5c588c39e36ff23fce4adcd5f"
+   }
+  },
+  "logs": {
+   "draft": [
+    "6ec80ca9308727bb867720453c61fe0ce51f9278be5a3c6f92af7c1654ffc6b9",
+    [
+     [
+      0,
+      19.5,
+      "6,215",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "59d4484cba6d53195888b6ad5fb3bd1ec50c0dad41dfd3437b9b2149f4e15a1b",
+    [
+     [
+      0,
+      30.3,
+      "2,341",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "c6d2039f47ef6c44da36c84ecb10b3ad48c10750f60f8ebafccdb1421ea68fb4",
+    [
+     [
+      0,
+      25.2,
+      "2,096",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "1c929f4703803b17717780d4c8e59e7b6348fbc26cb22aba6946cefc87f593a7",
+    [
+     [
+      0,
+      21.9,
+      "1,864",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0002-000": {
+  "source": "import math\nfrom sacrebleu.compat import corpus_bleu\n\ndef test_exact_match_has_perfect_bleu_and_consistent_counts():\n    result = corpus_bleu(['a b c d'], [['a b c d']], smooth_method='none')\n    b0 = getattr(result, 'score', None) == 100.0\n    b1 = getattr(result, 'counts', None) == [4, 3, 2, 1]\n    b2 = getattr(result, 'totals', None) == [4, 3, 2, 1]\n    b3 = getattr(result, 'bp', None) == 1.0\n    assert b0 and b1 and b2 and b3\n\ndef test_lowercasing_makes_case_only_difference_an_exact_match():\n    result = corpus_bleu(['A B C D'], [['a b c d']], smooth_method='none', lowercase=True)\n    b0 = getattr(result, 'score', None) == 100.0\n    b1 = getattr(result, 'counts', None) == [4, 3, 2, 1]\n    b2 = getattr(result, 'bp', None) == 1.0\n    assert b0 and b1 and b2\n\ndef test_reference_length_and_brevity_penalty_use_closest_reference():\n    result = corpus_bleu(['a b c'], [['a b'], ['a b c d']], smooth_method='none')\n    ref_len = getattr(result, 'ref_len', None)\n    sys_len = getattr(result, 'sys_len', None)\n    bp = getattr(result, 'bp', None)\n    b0 = ref_len == 3\n    b1 = sys_len == 3\n    b2 = bp == 1.0\n    b3 = getattr(result, 'counts', [None])[0] == 3\n    assert b0 and b1 and b2 and b3\n",
+  "initial_sha": "d27122b428c0dd55070845f6f1a242f66352d02f83fe906b47fa189a87e7cecb",
+  "self_check": {
+   "test_exact_match_has_perfect_bleu_and_consistent_counts": "b0 and b1 and b2 and b3",
+   "test_lowercasing_makes_case_only_difference_an_exact_match": "b0 and b1 and b2",
+   "test_reference_length_and_brevity_penalty_use_closest_reference": "b0 and b1 and b2 and b3"
+  },
+  "contracts": {
+   "test_exact_match_has_perfect_bleu_and_consistent_counts": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "fe0ba5c7e465e5f93c448da34ea7004caddc388fcf14812b635953d314991ce6"
+   },
+   "test_lowercasing_makes_case_only_difference_an_exact_match": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "594ac0084f51ef02e004d7a2d2a19a3a57025124e2835ceea22f80cde78e355a"
+   },
+   "test_reference_length_and_brevity_penalty_use_closest_reference": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "f73ef743ab9383e929db29588e7b92506a5531d86661c4e93b8f17f341c131c9"
+   }
+  },
+  "logs": {
+   "draft": [
+    "c4f75de6418c86342fd025519b50d32d7cc5fd9ab409a8708534febe8e8c571f",
+    [
+     [
+      0,
+      33.0,
+      "2,248",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "9d2d73a263c3a75ba988cc61c7c7cc55ea5a10f98c2583fb67cf725385175aeb",
+    [
+     [
+      0,
+      25.8,
+      "7,183",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "66fb8651ff7a7e22180c25ac49c5da1c2488dff62779d333b0268a1b28179ba0",
+    [
+     [
+      0,
+      25.3,
+      "2,544",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "6797d620824ab70bbc76d90f9f7e34777fbf7382ff54c241c9b96d0f8d6110af",
+    [
+     [
+      0,
+      25.0,
+      "2,293",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_deprecated_fields_S21": {
+  "source": "import json\nfrom pydantic import BaseModel, Field\n\ndef test_examples_are_included_in_json_schema():\n\n    class Item(BaseModel):\n        name: str = Field(examples=['cedar', 'maple'])\n    schema = Item.model_json_schema()\n    b0 = isinstance(schema, dict)\n    b1 = isinstance(schema.get('properties'), dict)\n    b2 = b1 and isinstance(schema['properties'].get('name'), dict)\n    b3 = b2 and schema['properties']['name'].get('examples') == ['cedar', 'maple']\n    b4 = b2 and schema['properties']['name'].get('type') == 'string'\n    assert b0 and b1 and b2 and b3 and b4\n\ndef test_examples_preserve_multiple_json_values():\n\n    class Record(BaseModel):\n        payload: dict = Field(examples=[{'kind': 'sample', 'count': 2}, {'kind': 'other', 'count': 5}])\n    schema = Record.model_json_schema()\n    b0 = isinstance(schema.get('properties'), dict)\n    b1 = b0 and isinstance(schema['properties'].get('payload'), dict)\n    b2 = b1 and schema['properties']['payload'].get('examples') == [{'kind': 'sample', 'count': 2}, {'kind': 'other', 'count': 5}]\n    b3 = b2 and json.loads(json.dumps(schema))['properties']['payload']['examples'][1] == {'kind': 'other', 'count': 5}\n    assert b0 and b1 and b2 and b3\n\ndef test_examples_can_be_empty_without_changing_field_schema():\n\n    class Entry(BaseModel):\n        title: str = Field(examples=[])\n    schema = Entry.model_json_schema()\n    b0 = isinstance(schema, dict)\n    b1 = b0 and isinstance(schema.get('properties'), dict)\n    b2 = b1 and isinstance(schema['properties'].get('title'), dict)\n    b3 = b2 and schema['properties']['title'].get('examples') == []\n    b4 = b2 and schema['properties']['title'].get('type') == 'string'\n    assert b0 and b1 and b2 and b3 and b4\n",
+  "initial_sha": "b6931716ca8a1c36a630432bf8b736469ca02b5ba3ce5a2e259df16531963ec2",
+  "self_check": {
+   "test_examples_are_included_in_json_schema": "b0 and b1 and b2 and b3 and b4",
+   "test_examples_preserve_multiple_json_values": "b0 and b1 and b2 and b3",
+   "test_examples_can_be_empty_without_changing_field_schema": "b0 and b1 and b2 and b3 and b4"
+  },
+  "contracts": {
+   "test_examples_are_included_in_json_schema": {
+    "D": "True",
+    "G": "b3",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "b5991e0f07ba9fe41f64abdb90ee2fdb74d654eb2d6d5c421e69fc386bacf7a1"
+   },
+   "test_examples_preserve_multiple_json_values": {
+    "D": "True",
+    "G": "b2 and b3",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "b5991e0f07ba9fe41f64abdb90ee2fdb74d654eb2d6d5c421e69fc386bacf7a1"
+   },
+   "test_examples_can_be_empty_without_changing_field_schema": {
+    "D": "True",
+    "G": "b3 and b4",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "b5991e0f07ba9fe41f64abdb90ee2fdb74d654eb2d6d5c421e69fc386bacf7a1"
+   }
+  },
+  "logs": {
+   "draft": [
+    "cbccc4fb2a19dc11bfc7f5f7984fd7bdfad60286437c2538adf4dbe1c587047a",
+    [
+     [
+      0,
+      26.5,
+      "1,806",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "8144a86c633dacf3c9050fa5881ead5263c7d6b7ab7ef00c4e8227a0bdb78277",
+    [
+     [
+      0,
+      31.5,
+      "2,373",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "f310a9d9e7da69c6ceab5dc8baebe4510119f3757384404b52f45ca92f6b41a5",
+    [
+     [
+      0,
+      28.9,
+      "2,078",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "26b04ff53e0684809c61ae226bbec71e60a54099b2049d854eeb4ed201baf39f",
+    [
+     [
+      0,
+      22.9,
+      "1,809",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0031-000": {
+  "source": "import pytest\nfrom cookiecutter.generate import apply_overwrites_to_context\n\ndef test_updates_existing_values_and_skips_unknown_top_level_keys():\n    context = {'name': 'old', 'settings': {'retries': 2}, 'ignored': 'keep'}\n    result = apply_overwrites_to_context(context, {'name': 'new', 'settings': {'retries': 5}, 'extra': 'skip'})\n    b0 = result is None\n    b1 = context.get('name') == 'new'\n    b2 = isinstance(context.get('settings'), dict) and context['settings'].get('retries') == 5\n    b3 = context.get('ignored') == 'keep'\n    b4 = 'extra' not in context\n    assert b0 and b1 and b2 and b3 and b4\n\ndef test_nested_dictionary_flag_allows_new_keys():\n    context = {'settings': {'retries': 2}}\n    result = apply_overwrites_to_context(context, {'settings': {'mode': 'fast'}}, in_dictionary_variable=True)\n    b0 = result is None\n    b1 = isinstance(context.get('settings'), dict) and context['settings'].get('retries') == 2\n    b2 = isinstance(context.get('settings'), dict) and context['settings'].get('mode') == 'fast'\n    b3 = 'mode' not in context\n    assert b0 and b1 and b2 and b3\n\ndef test_invalid_list_choice_raises_value_error():\n    context = {'color': ['red', 'blue']}\n    caught = False\n    try:\n        apply_overwrites_to_context(context, {'color': 'green'})\n    except ValueError:\n        caught = True\n    b0 = caught\n    b1 = isinstance(context.get('color'), list)\n    b2 = isinstance(context.get('color'), list) and context['color'] == ['red', 'blue']\n    assert b0 and b1 and b2\n",
+  "initial_sha": "a5d01d8679205683d624b8fd44ff399fe0c5fafec061cebc97c8bb43b632cec8",
+  "self_check": {
+   "test_updates_existing_values_and_skips_unknown_top_level_keys": "b0 and b1 and b2 and b3 and b4",
+   "test_nested_dictionary_flag_allows_new_keys": "b0 and b1 and b2 and b3",
+   "test_invalid_list_choice_raises_value_error": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_updates_existing_values_and_skips_unknown_top_level_keys": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": false,
+    "excerpt_hash": "52ff0503e0cebbe3bc51eb78137adb7993038fe78ac51e85590c946b6bf63771"
+   },
+   "test_nested_dictionary_flag_allows_new_keys": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "b0 and b1 and not b2",
+    "match": true,
+    "excerpt_hash": "939a309bbbaf59e24b3635345e9c655bf4e1b2cb3b0eef4b1ec7a23c84ca6154"
+   },
+   "test_invalid_list_choice_raises_value_error": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "7a8be9bc22a16b4c17d64d20e828237aaf8effffbcd3425fd455d7279113baff"
+   }
+  },
+  "logs": {
+   "draft": [
+    "f9f909d215fcfb98384df58b667ca1615b8c0a63952a28c7c1dd258a1060c10f",
+    [
+     [
+      0,
+      28.2,
+      "6,870",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "e918d85f0d09ee40f54c6e7c689497e5dbe9010ecc6af8a02f736485dd3e773e",
+    [
+     [
+      0,
+      26.3,
+      "7,347",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "3d88aca7ebf2b897f64e904fed608418539bc7f5310e8181b1dc707eee0f7ad3",
+    [
+     [
+      0,
+      22.0,
+      "2,721",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "02235ba7f0e07c8a6caf5baebde116b8c8e58e069ef06f85ba472695b11f20e0",
+    [
+     [
+      0,
+      21.8,
+      "2,399",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_deprecated_fields_S22": {
+  "source": "import pytest\nfrom pydantic import BaseModel, Field\n\ndef test_field_dict_adds_extra_schema_properties():\n\n    class Model(BaseModel):\n        value: int = Field(json_schema_extra={'x-category': 'sample', 'description': 'custom'})\n    schema = Model.model_json_schema()\n    props = schema.get('properties', {}) if isinstance(schema, dict) else {}\n    value_schema = props.get('value', {}) if isinstance(props, dict) else {}\n    b0 = isinstance(value_schema, dict) and value_schema.get('x-category') == 'sample'\n    b1 = isinstance(value_schema, dict) and value_schema.get('description') == 'custom'\n    b2 = isinstance(value_schema, dict) and value_schema.get('type') == 'integer'\n    assert b0 and b1 and b2\n\ndef test_field_callable_adds_extra_schema_properties():\n\n    class Model(BaseModel):\n        value: str = Field(json_schema_extra=lambda schema: schema.update({'x-origin': 'generated', 'minLength': 2}))\n    schema = Model.model_json_schema()\n    props = schema.get('properties', {}) if isinstance(schema, dict) else {}\n    value_schema = props.get('value', {}) if isinstance(props, dict) else {}\n    b0 = isinstance(value_schema, dict) and value_schema.get('x-origin') == 'generated'\n    b1 = isinstance(value_schema, dict) and value_schema.get('minLength') == 2\n    b2 = isinstance(value_schema, dict) and value_schema.get('type') == 'string'\n    assert b0 and b1 and b2\n\ndef test_model_dict_adds_extra_schema_properties():\n\n    class Model(BaseModel):\n        model_config = {'json_schema_extra': {'x-model-tag': 'root', 'title': 'Tagged model'}}\n        value: bool\n    schema = Model.model_json_schema()\n    props = schema.get('properties', {}) if isinstance(schema, dict) else {}\n    b0 = isinstance(schema, dict) and schema.get('x-model-tag') == 'root'\n    b1 = isinstance(schema, dict) and schema.get('title') == 'Tagged model'\n    b2 = isinstance(props, dict) and isinstance(props.get('value'), dict)\n    assert b0 and b1 and b2\n",
+  "initial_sha": "579b76123070630eb20c5f9c70914a204ff87b2713941ba78e401f19e3c81417",
+  "self_check": {
+   "test_field_dict_adds_extra_schema_properties": "b0 and b1 and b2",
+   "test_field_callable_adds_extra_schema_properties": "b0 and b1 and b2",
+   "test_model_dict_adds_extra_schema_properties": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_field_dict_adds_extra_schema_properties": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "3bcb072337d5384b87e2cf521f5647edd53bdac681c417e18d731413c46224dd"
+   },
+   "test_field_callable_adds_extra_schema_properties": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "3bcb072337d5384b87e2cf521f5647edd53bdac681c417e18d731413c46224dd"
+   },
+   "test_model_dict_adds_extra_schema_properties": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "3bcb072337d5384b87e2cf521f5647edd53bdac681c417e18d731413c46224dd"
+   }
+  },
+  "logs": {
+   "draft": [
+    "9597400389bc54f96717d39c163118806c23361508ae4388e7bfbd650d2d350b",
+    [
+     [
+      0,
+      26.5,
+      "6,253",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "c692ce17382aaad7b15122d37d1fa01f2c60cc75da4402d7a772e532bcbdc3da",
+    [
+     [
+      0,
+      27.3,
+      "6,801",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "2b5627679378b5cdb7ce24202ce2430a5f8b2520b4d048a2b4ac6d8bd00f680b",
+    [
+     [
+      0,
+      8.3,
+      "2,064",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "c13eb86cc0bb99c5cdf9570ad26c84e7e5a0dba71f17195825ea981ce9e3285b",
+    [
+     [
+      0,
+      7.4,
+      "1,793",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0056-000": {
+  "source": "import dataclasses\nfrom dacite import from_dict\n\ndef test_from_dict_builds_nested_dataclasses_and_converts_values():\n\n    @dataclasses.dataclass\n    class Address:\n        city: str\n        postal_code: int\n\n    @dataclasses.dataclass\n    class Person:\n        name: str\n        age: int\n        address: Address\n    result = from_dict(Person, {'name': 'Mina', 'age': 29, 'address': {'city': 'Oslo', 'postal_code': 5010}})\n    b0 = isinstance(result, Person)\n    b1 = result.name == 'Mina' if b0 else False\n    b2 = result.age == 29 if b0 else False\n    b3 = isinstance(result.address, Address) if b0 else False\n    b4 = result.address.postal_code == 5010 if b3 else False\n    assert b0 and b1 and b2 and b3 and b4\n\ndef test_from_dict_handles_optional_and_collection_fields():\n\n    @dataclasses.dataclass\n    class Inventory:\n        label: str\n        counts: list[int]\n        note: str | None\n    result = from_dict(Inventory, {'label': 'batch', 'counts': [2, 5, 8], 'note': None})\n    b0 = isinstance(result, Inventory)\n    b1 = result.label == 'batch' if b0 else False\n    b2 = result.counts == [2, 5, 8] if b0 else False\n    b3 = result.note is None if b0 else False\n    assert b0 and b1 and b2 and b3\n\ndef test_from_dict_raises_wrong_type_error_for_unconvertible_value():\n    from dacite import WrongTypeError\n\n    @dataclasses.dataclass\n    class Record:\n        identifier: int\n    caught = False\n    try:\n        from_dict(Record, {'identifier': 'not-an-integer'})\n    except WrongTypeError:\n        caught = True\n    b0 = caught\n    b1 = not caught\n    assert b0 and (not b1)\n",
+  "initial_sha": "f4d18d8dcbcea7d3209c767cc29d0b98cbefc6c81c11ce798053b043e6a87f74",
+  "self_check": {
+   "test_from_dict_builds_nested_dataclasses_and_converts_values": "b0 and b1 and b2 and b3 and b4",
+   "test_from_dict_handles_optional_and_collection_fields": "b0 and b1 and b2 and b3",
+   "test_from_dict_raises_wrong_type_error_for_unconvertible_value": "b0 and (not b1)"
+  },
+  "contracts": {
+   "test_from_dict_builds_nested_dataclasses_and_converts_values": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3 and b4",
+    "B": "not b0 or not b1 or not b2 or not b3 or not b4",
+    "match": true,
+    "excerpt_hash": "c17ecc6ba01104de9c17ebce14b34ac5021474fd15b798985bd6e846c25acabd"
+   },
+   "test_from_dict_handles_optional_and_collection_fields": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "not b0 or not b1 or not b2 or not b3",
+    "match": true,
+    "excerpt_hash": "c995ea12859e776326500c4adbd994b4f34951bcef0f0d11c76b8e89ca82e064"
+   },
+   "test_from_dict_raises_wrong_type_error_for_unconvertible_value": {
+    "D": "True",
+    "G": "b0",
+    "B": "b1",
+    "match": false,
+    "excerpt_hash": "cd5d3cbbc87e68c11d1c223b1d7723fb632171c8f5cc5ed55d146133267629b3"
+   }
+  },
+  "logs": {
+   "draft": [
+    "41a0f23ddf079822c03ba18bfab32b539743142842b5be084fdf00bef0c668af",
+    [
+     [
+      0,
+      37.6,
+      "2,141",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "659c6e0435921938a2b08724450bf182a024d525c245a1f8d60ca32ffe6a859d",
+    [
+     [
+      0,
+      20.8,
+      "2,658",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "cb42b0e9a3a34061d1cf03dddc4f1eca9e5ce1d161c7a2ac1622de5e671ad811",
+    [
+     [
+      0,
+      20.2,
+      "2,401",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "d343b484003bc0a72b635c319e2cff7edee79afaa0798ce03a4de600dcd7dd66",
+    [
+     [
+      0,
+      6.2,
+      "2,112",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_experimental_arguments_schema_S3": {
+  "source": "import inspect\n\ndef test_callback_receives_parameter_index_name_and_annotation():\n    from pydantic.experimental.arguments_schema import generate_arguments_schema\n\n    def target(count: int, label: str, enabled=False):\n        pass\n    seen = []\n    result = generate_arguments_schema(target, parameters_callback=lambda index, name, annotation: seen.append((index, name, annotation)))\n    b0 = len(seen) == 3\n    b1 = seen[:2] == [(0, 'count', int), (1, 'label', str)]\n    b2 = seen[2:] == [(2, 'enabled', inspect.Parameter.empty)]\n    b3 = result is not None\n    assert b0 and b1 and b2 and b3\n\ndef test_callback_can_exclude_a_parameter():\n    from pydantic.experimental.arguments_schema import generate_arguments_schema\n\n    def target(keep: int, omit: str):\n        pass\n    result = generate_arguments_schema(target, parameters_callback=lambda index, name, annotation: name != 'omit')\n    rendered = repr(result)\n    b0 = 'keep' in rendered\n    b1 = 'omit' not in rendered\n    b2 = result is not None\n    assert b0 and b1 and b2\n\ndef test_callback_receives_indices_in_declaration_order():\n    from pydantic.experimental.arguments_schema import generate_arguments_schema\n\n    def target(first: int, second: str, third: bool):\n        pass\n    seen = []\n    result = generate_arguments_schema(target, parameters_callback=lambda index, name, annotation: seen.append((index, name, annotation)) or True)\n    b0 = len(seen) == 3\n    b1 = [item[:2] for item in seen] == [(0, 'first'), (1, 'second'), (2, 'third')]\n    b2 = [item[2] for item in seen] == [int, str, bool]\n    b3 = result is not None\n    assert b0 and b1 and b2 and b3\n",
+  "initial_sha": "eeb08dfaba40de523405ab70df37f18b48632d2062b9afa79a73cf9c0950dc37",
+  "self_check": {
+   "test_callback_receives_parameter_index_name_and_annotation": "b0 and b1 and b2 and b3",
+   "test_callback_can_exclude_a_parameter": "b0 and b1 and b2",
+   "test_callback_receives_indices_in_declaration_order": "b0 and b1 and b2 and b3"
+  },
+  "contracts": {
+   "test_callback_receives_parameter_index_name_and_annotation": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b1 or not b2",
+    "match": true,
+    "excerpt_hash": "8cb8f01988f047c56dd54526cc430c165c0810c27da975ed3befdc6d2f143568"
+   },
+   "test_callback_can_exclude_a_parameter": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "87e79fd62ce6c8b2d10585d432339bd1ab8edc6dbf5508a58f8e9c981883872a"
+   },
+   "test_callback_receives_indices_in_declaration_order": {
+    "D": "True",
+    "G": "b1 and b2",
+    "B": "not b1 or not b2",
+    "match": true,
+    "excerpt_hash": "7655bdb6a06f067b10620748f7f6ecd7efb40067a7876632fd18918e46839935"
+   }
+  },
+  "logs": {
+   "draft": [
+    "857e545d399c095627294223bc7309f3d5eede164d66600821c1eb6c16ab8e4a",
+    [
+     [
+      0,
+      31.0,
+      "6,319",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "3d07f9d4a4d5ce700f54d416dce4c2d0102f560e959e2e641303b8a6f6abbda4",
+    [
+     [
+      0,
+      43.9,
+      "2,318",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "598e8c8aeca808ba609a32f2bd7853885bc1c87772ef61b0e2bd9f420b1a2047",
+    [
+     [
+      0,
+      23.0,
+      "2,218",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "5eb937c2b8c1d2cd778815e050e7e56f44fcc6f343fe44ff8ea4dde9c34f447a",
+    [
+     [
+      0,
+      31.6,
+      "1,843",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0080-000": {
+  "source": "import pytest\nfrom bleak.backends.bluezdbus.utils import device_path_from_characteristic_path\n\ndef test_extracts_device_path_from_documented_example():\n    path = '/org/bluez/hci1/dev_FA_23_9D_AA_45_46/service000c/char000d'\n    result = device_path_from_characteristic_path(path)\n    expected = '/org/bluez/hci1/dev_FA_23_9D_AA_45_46/service000c'\n    b0 = result == expected\n    b1 = result == path[:-21]\n    assert b0 and b1\n\ndef test_extracts_device_path_from_another_characteristic_path():\n    path = '/org/bluez/hci0/dev_01_02_03_04_05_06/service0001/char002a'\n    result = device_path_from_characteristic_path(path)\n    expected = '/org/bluez/hci0/dev_01_02_03_04_05_06/service0001'\n    b0 = result == expected\n    b1 = result == path[:-21]\n    b2 = result != path.rsplit('/', 1)[0]\n    assert b0 and b1 and b2\n\ndef test_short_path_is_truncated_by_the_fixed_length():\n    path = '/short'\n    result = device_path_from_characteristic_path(path)\n    b0 = result == path[:-21]\n    b1 = result == ''\n    assert b0 and b1\n",
+  "initial_sha": "54943d7c0de0fc5e3456092ba723ca7f37043965310530d2190b9462ba70cf61",
+  "self_check": {
+   "test_extracts_device_path_from_documented_example": "b0 and b1",
+   "test_extracts_device_path_from_another_characteristic_path": "b0 and b1 and b2",
+   "test_short_path_is_truncated_by_the_fixed_length": "b0 and b1"
+  },
+  "contracts": {
+   "test_extracts_device_path_from_documented_example": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "1fb61e5935a6eb18dc635384367bc0b01ded518a9451c59aa5366d503d4ce31c"
+   },
+   "test_extracts_device_path_from_another_characteristic_path": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "cec717a6d0f0d53ad43dba304c034873878b708780455660b228ee506077b616"
+   },
+   "test_short_path_is_truncated_by_the_fixed_length": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "cec717a6d0f0d53ad43dba304c034873878b708780455660b228ee506077b616"
+   }
+  },
+  "logs": {
+   "draft": [
+    "8d1b24708a3737af95dbe70263bd640bea61a2c184d251dca10ecf9922201b52",
+    [
+     [
+      0,
+      15.8,
+      "6,500",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "1960e2d1f5b5bf6443ae5716fab5d6dc7dab495ab96aef310de1524900df086d",
+    [
+     [
+      0,
+      20.9,
+      "2,379",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "6f0c78957adaf643d550e0641178fa162cf03e472b9b2a3044f2c11ee917cce3",
+    [
+     [
+      0,
+      25.5,
+      "2,287",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "20e9bed130628df0c5759501399f2e0df33518ef8c987750fae2b8fcff958002",
+    [
+     [
+      0,
+      23.7,
+      "6,469",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_experimental_arguments_schema_S4": {
+  "source": "import inspect\nfrom pydantic.json_schema import GenerateJsonSchema\n\ndef test_config_none_uses_default_behavior():\n    default_schema = GenerateJsonSchema()\n    none_schema = GenerateJsonSchema(config=None)\n    b0 = type(none_schema) is type(default_schema)\n    b1 = isinstance(none_schema.config, dict)\n    b2 = none_schema.config == default_schema.config\n    assert b0 and b1 and b2\n\ndef test_config_dictionary_is_retained():\n    config = {'title': 'Configured'}\n    schema = GenerateJsonSchema(config=config)\n    b0 = isinstance(schema, GenerateJsonSchema)\n    b1 = isinstance(schema.config, dict)\n    b2 = schema.config.get('title') == 'Configured' if isinstance(schema.config, dict) else False\n    assert b0 and b1 and b2\n\ndef test_config_parameter_is_optional():\n    parameter = inspect.signature(GenerateJsonSchema).parameters.get('config')\n    b0 = parameter is not None\n    b1 = parameter.default is None if parameter is not None else False\n    b2 = parameter.kind in (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY) if parameter is not None else False\n    assert b0 and b1 and b2\n",
+  "initial_sha": "60d3c496494148c7c62dd3e8dd6ef4db85489d4fdaf608995892d6a296f24047",
+  "self_check": {
+   "test_config_none_uses_default_behavior": "b0 and b1 and b2",
+   "test_config_dictionary_is_retained": "b0 and b1 and b2",
+   "test_config_parameter_is_optional": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_config_none_uses_default_behavior": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "0a40225d553da4763c5274fd41b2965457a78d104f49f0209530415759b375b8"
+   },
+   "test_config_dictionary_is_retained": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "1f0aaf11a0aa5a7a6079dadb6f9b57d3453723e1adc94a2fdf5525be5ad68d10"
+   },
+   "test_config_parameter_is_optional": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "88d9ec025813b93a4f28a9459c08bdc7a0fa6d576ba13e7c180fb57bd297454c"
+   }
+  },
+  "logs": {
+   "draft": [
+    "cba4e30f529ae631b670de23505bc79ee4f3f9b9432136e6248951713ccb482e",
+    [
+     [
+      0,
+      15.3,
+      "6,081",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "02ebd883d8cca3288667f377c93a4d2350bd5d0d8c33c328895196782ad09dad",
+    [
+     [
+      0,
+      20.7,
+      "6,398",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "8998a749d20d5d13c29c151f1097cb4a676802250d73712fe94b6dc9db885fe2",
+    [
+     [
+      0,
+      26.9,
+      "1,832",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "558893b6ba82c39d4df1219b90095c0891f407927d1c788aef69c7255bae51d1",
+    [
+     [
+      0,
+      19.3,
+      "1,570",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0111-000": {
+  "source": "import pytest\nfrom nodeenv import parse_version\n\ndef test_leading_v_and_numeric_components():\n    result = parse_version('v12.3.45')\n    b0 = result == (12, 3, 45)\n    b1 = isinstance(result, tuple) and len(result) == 3\n    b2 = isinstance(result, tuple) and all((isinstance(part, int) for part in result))\n    assert b0 and b1 and b2\n\ndef test_build_metadata_and_extra_components():\n    result = parse_version('7.8.9+release.4')\n    b0 = result == (7, 8, 9)\n    b1 = isinstance(result, tuple) and len(result) == 3\n    b2 = isinstance(result, tuple) and len(result) > 2 and (result[2] == 9)\n    assert b0 and b1 and b2\n\ndef test_unprefixed_version():\n    result = parse_version('0.21.6')\n    b0 = result == (0, 21, 6)\n    b1 = isinstance(result, tuple) and len(result) == 3\n    b2 = isinstance(result, tuple) and len(result) > 0 and (result[0] == 0)\n    assert b0 and b1 and b2\n",
+  "initial_sha": "9ac0aa0d17ac9f8105b5adc2095940dd2a33be44de89a7049bbdc4405f27fc82",
+  "self_check": {
+   "test_leading_v_and_numeric_components": "b0 and b1 and b2",
+   "test_build_metadata_and_extra_components": "b0 and b1 and b2",
+   "test_unprefixed_version": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_leading_v_and_numeric_components": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "5e3a39e3153b426c9f2e943448c37537f5e96c0494758759d0dc3f9b1b696df2"
+   },
+   "test_build_metadata_and_extra_components": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "0dca4b208f5bff7455d43ac16a4293cc1920453029ba5f2d1732f6eeab88e927"
+   },
+   "test_unprefixed_version": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "98c915350b7e3c32fb9279aad439f03ea83e6fe90ab43e5fb03b23f119797c0a"
+   }
+  },
+  "logs": {
+   "draft": [
+    "aacf62e11e1b81699956842b9b0531410490d211683f3a14632f6397ae69246a",
+    [
+     [
+      0,
+      15.0,
+      "6,394",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "097c59e49aa820d8e727048927aef171047e907a6e133c104f28bb0397740a9e",
+    [
+     [
+      0,
+      20.5,
+      "2,246",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "0816ae526150e690dddface36b38bf2c64f68d09c7943151c982f959b0f9e815",
+    [
+     [
+      0,
+      38.6,
+      "2,148",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "5a98034d7e5462848622276e9c76fd40c31edfd3ea93431ec88ed30294c28b42",
+    [
+     [
+      0,
+      9.0,
+      "1,881",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_experimental_arguments_schema_S6": {
+  "source": "import inspect\n\ndef test_schema_preserves_parameter_types_and_defaults():\n\n    def target(count: int, label: str='ok') -> None:\n        pass\n    from pydantic.experimental.arguments_schema import generate_arguments_schema\n    schema = generate_arguments_schema(target)\n    properties = schema.get('properties', {}) if isinstance(schema, dict) else {}\n    count_schema = properties.get('count', {}) if isinstance(properties, dict) else {}\n    label_schema = properties.get('label', {}) if isinstance(properties, dict) else {}\n    required = schema.get('required', []) if isinstance(schema, dict) else []\n    b0 = isinstance(schema, dict)\n    b1 = isinstance(count_schema, dict) and count_schema.get('type') == 'integer'\n    b2 = isinstance(label_schema, dict) and label_schema.get('type') == 'string'\n    b3 = isinstance(label_schema, dict) and label_schema.get('default') == 'ok'\n    b4 = isinstance(required, list) and 'count' in required and ('label' not in required)\n    assert b0 and b1 and b2 and b3 and b4\n\ndef test_schema_preserves_parameter_kinds():\n\n    def target(item: int, /, *, enabled: bool=True) -> None:\n        pass\n    from pydantic.experimental.arguments_schema import generate_arguments_schema\n    schema = generate_arguments_schema(target)\n    parameters = schema.get('parameters', {}) if isinstance(schema, dict) else {}\n    properties = parameters.get('properties', {}) if isinstance(parameters, dict) else {}\n    item_schema = properties.get('item', {}) if isinstance(properties, dict) else {}\n    enabled_schema = properties.get('enabled', {}) if isinstance(properties, dict) else {}\n    signature = inspect.signature(target)\n    b0 = isinstance(schema, dict)\n    b1 = isinstance(parameters, dict)\n    b2 = isinstance(item_schema, dict) and item_schema.get('type') == 'integer'\n    b3 = isinstance(enabled_schema, dict) and enabled_schema.get('type') == 'boolean'\n    b4 = signature.parameters['item'].kind is inspect.Parameter.POSITIONAL_ONLY\n    b5 = signature.parameters['enabled'].kind is inspect.Parameter.KEYWORD_ONLY\n    assert b0 and b1 and b2 and b3 and b4 and b5\n\ndef test_schema_supports_annotated_parameter_types():\n    from typing import Annotated\n    from pydantic.experimental.arguments_schema import generate_arguments_schema\n\n    def target(value: Annotated[int, 'marker']) -> None:\n        pass\n    schema = generate_arguments_schema(target)\n    properties = schema.get('properties', {}) if isinstance(schema, dict) else {}\n    value_schema = properties.get('value', {}) if isinstance(properties, dict) else {}\n    b0 = isinstance(schema, dict)\n    b1 = isinstance(value_schema, dict)\n    b2 = isinstance(value_schema, dict) and value_schema.get('type') == 'integer'\n    b3 = isinstance(value_schema, dict) and 'marker' not in value_schema\n    assert b0 and b1 and b2 and b3\n",
+  "initial_sha": "a658f43071a25a7258421c1509571acc070cb0fd9ca7112caa339e617ad0057c",
+  "self_check": {
+   "test_schema_preserves_parameter_types_and_defaults": "b0 and b1 and b2 and b3 and b4",
+   "test_schema_preserves_parameter_kinds": "b0 and b1 and b2 and b3",
+   "test_schema_supports_annotated_parameter_types": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_schema_preserves_parameter_types_and_defaults": {
+    "D": "True",
+    "G": "False",
+    "B": "not b1 or not b2 or not b3 or not b4",
+    "match": true,
+    "excerpt_hash": "c461818b82d9b9dddee869ba6b5070d8008c86cfe4a4a44b3e1d94f600a0b79a"
+   },
+   "test_schema_preserves_parameter_kinds": {
+    "D": "True",
+    "G": "False",
+    "B": "not b2 or not b3",
+    "match": true,
+    "excerpt_hash": "1e45bae771119b37f326e96286db3e9f3ff714b090c3446befe2b91b587b5677"
+   },
+   "test_schema_supports_annotated_parameter_types": {
+    "D": "True",
+    "G": "False",
+    "B": "not b2",
+    "match": true,
+    "excerpt_hash": "2b9bfaa4a131ea673f67764ac18d1a960877cc440cef224277181b961024f881"
+   }
+  },
+  "logs": {
+   "draft": [
+    "00c58963f79241977c7fac42046add587ff26220e7205f6478628769ccb0b6be",
+    [
+     [
+      0,
+      24.6,
+      "2,008",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "ab315051b8f5ff86edcd8bcc3bfe544484da247d466adb64eb23d6604e6ea11e",
+    [
+     [
+      0,
+      36.4,
+      "2,730",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "ffccd39fb589cd44f9da251c64055848a156f7f6696ea282f9b585dab993931e",
+    [
+     [
+      0,
+      33.3,
+      "6,776",
+      0
+     ],
+     [
+      1,
+      25.2,
+      "2,293",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "695392ef8bd1d2c8827770e9822c17b88978b466536e6ba44182bdfa99a4db01",
+    [
+     [
+      0,
+      32.1,
+      "2,001",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0119-000": {
+  "source": "import pylatex.utils as utils\nfrom pylatex.utils import _latex_item_to_string\n\ndef test_plain_string_and_escape():\n    raw = 'a_b%'\n    plain = _latex_item_to_string(raw)\n    escaped = _latex_item_to_string(raw, escape=True)\n    b0 = plain == raw\n    b1 = isinstance(escaped, str)\n    b2 = escaped != raw\n    b3 = escaped.count('\\\\') >= 2\n    assert b0 and b1 and b2 and b3\n\ndef test_latex_object_uses_dumps():\n    from pylatex.base_classes import LatexObject\n\n    class Example(LatexObject):\n\n        def dumps(self):\n            return '\\\\alpha_1'\n    item = Example()\n    result = _latex_item_to_string(item)\n    b0 = result == '\\\\alpha_1'\n    b1 = isinstance(result, str)\n    b2 = result != str(item)\n    assert b0 and b1 and b2\n\ndef test_post_conversion_applies_to_converted_string():\n    calls = []\n\n    def decorate(value):\n        calls.append(value)\n        return '[' + value.upper() + ']'\n    result = _latex_item_to_string('a_b', post_convert=decorate)\n    b0 = result == '[A_B]'\n    b1 = calls == ['a_b']\n    b2 = isinstance(result, str)\n    assert b0 and b1 and b2\n",
+  "initial_sha": "ce44f26e56bd980bb02dab83681bca101c24d3c43b4fc748c9cf7a3584807f79",
+  "self_check": {
+   "test_plain_string_and_escape": "b0 and b1 and b2 and b3",
+   "test_latex_object_uses_dumps": "b0 and b1 and b2",
+   "test_post_conversion_applies_to_converted_string": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_plain_string_and_escape": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "not b0 or not b1",
+    "match": true,
+    "excerpt_hash": "25e6923eaa6d5fee9c96472a5008edbfbdff4fa5cce272e3115e8891f25a83e2"
+   },
+   "test_latex_object_uses_dumps": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "03908d30972fac273421e50f54b60e529221d6665f4f21a6c090b5ec7944e5ae"
+   },
+   "test_post_conversion_applies_to_converted_string": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b0 or not b1",
+    "match": true,
+    "excerpt_hash": "9df03564701f03a7632fea30c4a84d0874340e8be28d93503771710e08a99d0b"
+   }
+  },
+  "logs": {
+   "draft": [
+    "6e06a003613041e018bc28c8042d93eaf8e49f4f893b04e180fe26e92f9cd0d6",
+    [
+     [
+      0,
+      38.8,
+      "2,032",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "056851fb892bb2430abff475994fbfa456c769638b6dde55cee5e1bd68151468",
+    [
+     [
+      0,
+      28.7,
+      "2,400",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "246e8c68735899a8f0a587adcb28f9a71ef26d45be856bfd72fb4bcfc95442b1",
+    [
+     [
+      0,
+      31.0,
+      "2,356",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "0cd01e21ef4f2c7358cfb686feebaa7ab8354590726ab5c11699dedb52ce04a4",
+    [
+     [
+      0,
+      37.9,
+      "2,044",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_pipeline_S2": {
+  "source": "import pytest\nfrom pydantic_core import core_schema\n\ndef test_generate_schema_uses_requested_source_type():\n\n    class Handler:\n\n        def generate_schema(self, source_type):\n            if source_type is int:\n                return core_schema.int_schema()\n            return core_schema.str_schema()\n    result = Handler().generate_schema(int)\n    b0 = isinstance(result, dict)\n    b1 = result.get('type') == 'int' if isinstance(result, dict) else False\n    b2 = result.get('type') == 'str' if isinstance(result, dict) else False\n    assert b0 and b1 and (not b2)\n\ndef test_generate_schema_handles_nested_type():\n\n    class Handler:\n\n        def generate_schema(self, source_type):\n            if source_type is str:\n                return core_schema.str_schema()\n            return core_schema.int_schema()\n    result = Handler().generate_schema(str)\n    b0 = isinstance(result, dict)\n    b1 = result.get('type') == 'str' if isinstance(result, dict) else False\n    b2 = result.get('type') == 'int' if isinstance(result, dict) else False\n    assert b0 and b1 and (not b2)\n\ndef test_generate_schema_handles_container_validation():\n\n    class Handler:\n\n        def generate_schema(self, source_type):\n            if source_type == list[int]:\n                return core_schema.list_schema(core_schema.int_schema())\n            return core_schema.list_schema(core_schema.str_schema())\n    result = Handler().generate_schema(list[int])\n    b0 = isinstance(result, dict)\n    b1 = result.get('type') == 'list' if isinstance(result, dict) else False\n    items = result.get('items_schema') if isinstance(result, dict) else None\n    b2 = isinstance(items, dict)\n    b3 = items.get('type') == 'int' if isinstance(items, dict) else False\n    b4 = items.get('type') == 'str' if isinstance(items, dict) else False\n    assert b0 and b1 and b2 and b3 and (not b4)\n",
+  "initial_sha": "e5985f0cac5e486225faa56062be5b491b7661cbcaf5da2ecc8152ec89597245",
+  "self_check": {
+   "test_generate_schema_uses_requested_source_type": "b0 and b1 and not b2",
+   "test_generate_schema_handles_nested_type": "b0 and b1 and not b2",
+   "test_generate_schema_handles_container_validation": "b0 and b1 and b2 and b3 and not b4"
+  },
+  "contracts": {
+   "test_generate_schema_uses_requested_source_type": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "6fb9b46d5b13fe5176d9fb3e44eff78742b4c90aa61c97e16c415b5f5784ec4a"
+   },
+   "test_generate_schema_handles_nested_type": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "59fc579c5205e8a86c6f94764a782465dfbbcffd161f36a33df98cda55026aca"
+   },
+   "test_generate_schema_handles_container_validation": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "59fc579c5205e8a86c6f94764a782465dfbbcffd161f36a33df98cda55026aca"
+   }
+  },
+  "logs": {
+   "draft": [
+    "11bb3db5fcfb097df8c193b873cdeeb0b6c1157a335036bf3d792c85916338f1",
+    [
+     [
+      0,
+      25.9,
+      "1,761",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "1384c5c3a59f94279cc991f68d6eb77b625506b9b9f15e0dfe9ad7f10760196c",
+    [
+     [
+      0,
+      25.7,
+      "2,262",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "3c4e1e100a10ea11a1b049dee938b97d1e992191135bdcc89c146ad57e34a8a9",
+    [
+     [
+      0,
+      26.8,
+      "2,065",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "bcc499a26721d66ebcd4a4319df184455e6ed80f0a8346419bebdaed74e1432c",
+    [
+     [
+      0,
+      31.9,
+      "1,819",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0163-000": {
+  "source": "import numpy as np\nfrom colour.characterisation.correction import matrix_augmented_Cheung2004\n\ndef test_default_expansion_preserves_rgb_channels():\n    result = matrix_augmented_Cheung2004([[0.2, 0.3, 0.4]])\n    b0 = isinstance(result, np.ndarray)\n    b1 = result.shape == (1, 3) if isinstance(result, np.ndarray) and result.ndim == 2 else False\n    b2 = np.allclose(result, [[0.2, 0.3, 0.4]]) if isinstance(result, np.ndarray) and result.shape == (1, 3) else False\n    assert b0 and b1 and b2\n\ndef test_five_term_expansion_includes_product_and_constant():\n    result = matrix_augmented_Cheung2004([0.2, 0.3, 0.4], terms=5)\n    b0 = isinstance(result, np.ndarray)\n    b1 = result.shape == (5,) if isinstance(result, np.ndarray) and result.ndim == 1 else False\n    b2 = np.allclose(result[:3], [0.2, 0.3, 0.4]) if isinstance(result, np.ndarray) and result.ndim == 1 and (result.size >= 3) else False\n    b3 = np.isclose(result[3], 0.06) if isinstance(result, np.ndarray) and result.ndim == 1 and (result.size >= 4) else False\n    b4 = np.isclose(result[4], 1.0) if isinstance(result, np.ndarray) and result.ndim == 1 and (result.size >= 5) else False\n    assert b0 and b1 and b2 and b3 and b4\n\ndef test_unsupported_term_count_raises_value_error():\n    try:\n        result = matrix_augmented_Cheung2004([0.1, 0.2, 0.3], terms=6)\n        raised = False\n    except ValueError as error:\n        raised = True\n        result = str(error)\n    b0 = raised\n    b1 = '5' in result if isinstance(result, str) else False\n    b2 = '7' in result if isinstance(result, str) else False\n    assert b0 and (b1 or b2)\n",
+  "initial_sha": "52bcc45e4e4d763227e34f77c8ad12a02811277a4f45142f30d4d1040dec643d",
+  "self_check": {
+   "test_default_expansion_preserves_rgb_channels": "b0 and b1 and b2",
+   "test_five_term_expansion_includes_product_and_constant": "b0 and b1 and b2 and b3 and b4",
+   "test_unsupported_term_count_raises_value_error": "b0 and (b1 or b2)"
+  },
+  "contracts": {
+   "test_default_expansion_preserves_rgb_channels": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "b085663d7e074b8df613a9819075c6b58fe39d0f7651eccbe69ea54eb25965f2"
+   },
+   "test_five_term_expansion_includes_product_and_constant": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3 and b4",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "0b171dc01178c621e16477bbfed96f6dd2473a7c8267839bc0c564b1940d1996"
+   },
+   "test_unsupported_term_count_raises_value_error": {
+    "D": "True",
+    "G": "b0",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "9a08c36b3a45838db1787d627e3f920d44bb820e5fcf3ec075658b5b013c1212"
+   }
+  },
+  "logs": {
+   "draft": [
+    "ed8d15955cc4c56c9e728ce1ada498ad43b0277f82598e9e65ab9a1ab22abd12",
+    [
+     [
+      0,
+      30.3,
+      "2,490",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "a11b56b50d461dfa9335698d1e2e032e3deca457621151e4acb3074063698457",
+    [
+     [
+      0,
+      22.6,
+      "3,051",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "4f1bd4b51cc0a29845073abb25279cb6d11c19a50ebd1d4e06649b8b187c53b5",
+    [
+     [
+      0,
+      25.4,
+      "2,803",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "e35b9e572967c16ddb23cc58cb594ddcb0a2c407ae30b791c48f3cb8e39e5b19",
+    [
+     [
+      0,
+      19.5,
+      "2,492",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_pipeline_S5": {
+  "source": "import datetime\nfrom typing import Annotated\nfrom annotated_types import Timezone\nfrom pydantic import TypeAdapter\n\ndef test_timezone_constraint_accepts_distinct_aware_offsets():\n    constrained = Annotated[datetime.datetime, Timezone(...)]\n    adapter = TypeAdapter(constrained)\n    utc = datetime.datetime(2024, 2, 3, 4, 5, tzinfo=datetime.timezone.utc)\n    offset = datetime.timezone(datetime.timedelta(hours=5, minutes=30))\n    local = datetime.datetime(2023, 8, 9, 10, 11, tzinfo=offset)\n    result_utc = adapter.validate_python(utc)\n    result_local = adapter.validate_python(local)\n    b0 = isinstance(result_utc, datetime.datetime)\n    b1 = result_utc.tzinfo is not None if isinstance(result_utc, datetime.datetime) else False\n    b2 = isinstance(result_local, datetime.datetime)\n    b3 = result_local.tzinfo is not None if isinstance(result_local, datetime.datetime) else False\n    b4 = result_local.utcoffset() == datetime.timedelta(hours=5, minutes=30) if isinstance(result_local, datetime.datetime) and result_local.tzinfo is not None else False\n    assert b0 and b1 and b2 and b3 and b4\n\ndef test_timezone_constraint_rejects_naive_datetime():\n    adapter = TypeAdapter(Annotated[datetime.datetime, Timezone(...)])\n    value = datetime.datetime(2022, 1, 2, 3, 4)\n    rejected = False\n    try:\n        adapter.validate_python(value)\n    except ValueError:\n        rejected = True\n    b0 = rejected\n    b1 = value.tzinfo is None\n    assert b0 and b1\n\ndef test_timezone_constraint_accepts_datetime_with_custom_tzinfo():\n\n    class FixedOffset(datetime.tzinfo):\n\n        def utcoffset(self, value):\n            return datetime.timedelta(hours=-4)\n\n        def dst(self, value):\n            return datetime.timedelta(0)\n    adapter = TypeAdapter(Annotated[datetime.datetime, Timezone(...)])\n    value = datetime.datetime(2021, 6, 7, 8, 9, tzinfo=FixedOffset())\n    result = adapter.validate_python(value)\n    b0 = isinstance(result, datetime.datetime)\n    b1 = result.tzinfo is not None if isinstance(result, datetime.datetime) else False\n    b2 = result.utcoffset() == datetime.timedelta(hours=-4) if isinstance(result, datetime.datetime) and result.tzinfo is not None else False\n    assert b0 and b1 and b2\n",
+  "initial_sha": "0371a5ae97395f01326d527132baebdb57cddcde3beb2366577fb5176676a089",
+  "self_check": {
+   "test_timezone_constraint_accepts_distinct_aware_offsets": "b0 and b1 and b2 and b3 and b4",
+   "test_timezone_constraint_rejects_naive_datetime": "b0 and b1",
+   "test_timezone_constraint_accepts_datetime_with_custom_tzinfo": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_timezone_constraint_accepts_distinct_aware_offsets": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "not b0 or not b1 or not b2 or not b3",
+    "match": true,
+    "excerpt_hash": "215678e581f2e284c09c180bc075f6a21c8f3cd3659b035918f069fcdc7651bd"
+   },
+   "test_timezone_constraint_rejects_naive_datetime": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "not b0 and b1",
+    "match": true,
+    "excerpt_hash": "f1c17ee4731ed742cfce524d3c9163523d2b274ae4295648ac7ee70f4ea1dfc3"
+   },
+   "test_timezone_constraint_accepts_datetime_with_custom_tzinfo": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "not b0 or not b1",
+    "match": true,
+    "excerpt_hash": "215678e581f2e284c09c180bc075f6a21c8f3cd3659b035918f069fcdc7651bd"
+   }
+  },
+  "logs": {
+   "draft": [
+    "49bcd657434843ae0f373f82ba520e269cd8c634379fa122710a99fed9560f75",
+    [
+     [
+      0,
+      25.7,
+      "1,755",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "61958602bd71c10452f5f9f814d7e0d4a15982e42fbda15c58954f4b219a1525",
+    [
+     [
+      0,
+      20.4,
+      "2,367",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "9d2e196da45390ef7886e3f83b0228e5f6022d5aebaf36babfcdaa5387e91fa3",
+    [
+     [
+      0,
+      26.1,
+      "2,291",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "6c6adb341a96a4b8d470d2b9842e54981ec40f2df6abdc4065df6fd1cc92072e",
+    [
+     [
+      0,
+      25.7,
+      "1,970",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0275-000": {
+  "source": "import ast\nfrom pyp import find_names\n\ndef test_assignment_then_use():\n    result = find_names(ast.parse('value = 3\\nprint(value)'))\n    b0 = isinstance(result, tuple) and len(result) == 2\n    b1 = b0 and isinstance(result[0], set) and ('value' in result[0])\n    b2 = b0 and isinstance(result[1], set) and ('print' in result[1])\n    b3 = b0 and isinstance(result[1], set) and ('value' not in result[1])\n    assert b0 and b1 and b2 and b3\n\ndef test_reference_before_assignment():\n    result = find_names(ast.parse('print(missing)\\nmissing = 1'))\n    b0 = isinstance(result, tuple) and len(result) == 2\n    b1 = b0 and isinstance(result[0], set) and ('missing' in result[0])\n    b2 = b0 and isinstance(result[1], set) and ('print' in result[1])\n    b3 = b0 and isinstance(result[1], set) and ('missing' in result[1])\n    assert b0 and b1 and b2 and b3\n\ndef test_function_argument_is_defined():\n    result = find_names(ast.parse('def combine(item):\\n    return item + absent'))\n    b0 = isinstance(result, tuple) and len(result) == 2\n    b1 = b0 and isinstance(result[0], set) and ('item' in result[0])\n    b2 = b0 and isinstance(result[0], set) and ('combine' in result[0])\n    b3 = b0 and isinstance(result[1], set) and ('absent' in result[1])\n    b4 = b0 and isinstance(result[1], set) and ('item' not in result[1])\n    assert b0 and b1 and b2 and b3 and b4\n",
+  "initial_sha": "61a65aeb32d55b92ffabd6e87b7cb06898cae45d05c526bd4a0b1e7467ed430b",
+  "self_check": {
+   "test_assignment_then_use": "b0 and b1 and b2 and b3",
+   "test_reference_before_assignment": "b0 and b1 and b2 and b3",
+   "test_function_argument_is_defined": "b0 and b1 and b2 and b3 and b4"
+  },
+  "contracts": {
+   "test_assignment_then_use": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "b0 and (not b1 or not b2 or not b3)",
+    "match": true,
+    "excerpt_hash": "5c5113419597511cd664363e889bcba4758cd9fb411474524c2086bc37060a1a"
+   },
+   "test_reference_before_assignment": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "b0 and (not b1 or not b2 or not b3)",
+    "match": true,
+    "excerpt_hash": "692ffa7ccd879d523c2bdc2a17906a3f2b36705022a06195ca7220e285a11464"
+   },
+   "test_function_argument_is_defined": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3 and b4",
+    "B": "b0 and (not b1 or not b2 or not b3 or not b4)",
+    "match": true,
+    "excerpt_hash": "fa4e5bf7f4036ecd183837949a670ced01b6660c8a8d639f6760b7781a934340"
+   }
+  },
+  "logs": {
+   "draft": [
+    "5571ad998c9ec1b7fcf6578d1a575c9e98759d2d1ce896019220760deca55817",
+    [
+     [
+      0,
+      28.1,
+      "2,205",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "5e0f477e62c1a4066efa1edd45ef21824ac4239812f9fb7af967e17abf38ab43",
+    [
+     [
+      0,
+      13.1,
+      "2,694",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "229b8217fee43f0a4a016610fe8da4d255f61ee66a9a05b44d009dee3c3b9cf9",
+    [
+     [
+      0,
+      22.5,
+      "2,417",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "d7827234d349d71f3ce69543d36cb18616a5c3c92a41e3dc0dc1406cb68a8a35",
+    [
+     [
+      0,
+      16.3,
+      "2,073",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_pipeline_S12": {
+  "source": "import inspect\n\ndef test_pipeline_output_equals_expected_value():\n    from pydantic_ai import Agent\n    agent = Agent('test', output_type=int)\n    result = agent.run_sync('Return 7')\n    value = result.output\n    b0 = value == 7\n    b1 = isinstance(value, int)\n    b2 = not isinstance(value, bool)\n    assert b0 and b1 and b2\n\ndef test_value_parameter_is_bound_to_pipeline_output():\n    from pydantic_ai import Agent\n    agent = Agent('test', output_type=int)\n    result = agent.run_sync('Return 7')\n    signature = inspect.signature(agent.run_sync)\n    b0 = 'value' in signature.parameters\n    b1 = result.output == 7\n    b2 = isinstance(result.output, int)\n    assert b0 and b1 and b2\n\ndef test_matching_model_output_type():\n    from pydantic import BaseModel\n    from pydantic_ai import Agent\n\n    class Answer(BaseModel):\n        value: int\n    agent = Agent('test', output_type=Answer)\n    result = agent.run_sync('Return an object with value 3')\n    output = result.output\n    b0 = isinstance(output, Answer)\n    b1 = getattr(output, 'value', None) == 3\n    b2 = isinstance(getattr(output, 'value', None), int)\n    assert b0 and b1 and b2\n",
+  "initial_sha": "490346572e38be3c01cb365342be6af54144d74e80fc4ba34552fc9e3b6008c7",
+  "self_check": {
+   "test_pipeline_output_equals_expected_value": "b0 and b1 and b2",
+   "test_value_parameter_is_bound_to_pipeline_output": "b0 and b1 and b2",
+   "test_matching_model_output_type": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_pipeline_output_equals_expected_value": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "b8d99f5295cd93cc66e1377a5b3f28aa7ab9168afef928b21691395b86e0de73"
+   },
+   "test_value_parameter_is_bound_to_pipeline_output": {
+    "D": "True",
+    "G": "b1",
+    "B": "not b1",
+    "match": true,
+    "excerpt_hash": "b8d99f5295cd93cc66e1377a5b3f28aa7ab9168afef928b21691395b86e0de73"
+   },
+   "test_matching_model_output_type": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "not b0 or not b1",
+    "match": true,
+    "excerpt_hash": "45554eb7146f229d7243f7e2722cae7c797c4a7b09b2b384e4d9ced1b40b7dc6"
+   }
+  },
+  "logs": {
+   "draft": [
+    "65ce58f3d9bbc94a5d0a09308117af5fa8e016346fadbb769ef77c596a526d40",
+    [
+     [
+      0,
+      21.3,
+      "6,100",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "1d7bea22f0a26fdb91e85811dfabe6a38a180c9f6c7fc3ccc2f43c95fa79218f",
+    [
+     [
+      0,
+      20.5,
+      "1,978",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "92408b500a496d1f74c8f6a64ecda753f1d7742bcd1a818ad2b3c27f24411273",
+    [
+     [
+      0,
+      16.7,
+      "1,900",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "87af1d291e956b9d60a97adae7146483cca4f95606228e8327bce6bf10d41334",
+    [
+     [
+      0,
+      12.2,
+      "6,098",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0280-000": {
+  "source": "import os\nfrom borgmatic.logger import should_do_markup\n\ndef test_no_color_flag_overrides_py_colors():\n    original = os.environ.get('PY_COLORS')\n    os.environ['PY_COLORS'] = '1'\n    try:\n        result = should_do_markup(True, {'config.yaml': {'color': True}})\n    finally:\n        if original is None:\n            os.environ.pop('PY_COLORS', None)\n        else:\n            os.environ['PY_COLORS'] = original\n    b0 = result is False\n    b1 = isinstance(result, bool)\n    assert b0 and b1\n\ndef test_any_configuration_can_disable_color():\n    original = os.environ.get('PY_COLORS')\n    os.environ.pop('PY_COLORS', None)\n    try:\n        result = should_do_markup(False, {'one.yaml': {'color': True}, 'two.yaml': {'color': False}})\n    finally:\n        if original is None:\n            os.environ.pop('PY_COLORS', None)\n        else:\n            os.environ['PY_COLORS'] = original\n    b0 = result is False\n    b1 = isinstance(result, bool)\n    assert b0 and b1\n\ndef test_py_colors_zero_disables_markup():\n    original = os.environ.get('PY_COLORS')\n    os.environ['PY_COLORS'] = '0'\n    try:\n        result = should_do_markup(False, {})\n    finally:\n        if original is None:\n            os.environ.pop('PY_COLORS', None)\n        else:\n            os.environ['PY_COLORS'] = original\n    b0 = result is False\n    b1 = isinstance(result, bool)\n    assert b0 and b1\n",
+  "initial_sha": "75c75edf0e19de3d0d03a464cdbab96f369003dc60c013515e2608bad4df9b4c",
+  "self_check": {
+   "test_no_color_flag_overrides_py_colors": "b0 and b1",
+   "test_any_configuration_can_disable_color": "b0 and b1",
+   "test_py_colors_zero_disables_markup": "b0 and b1"
+  },
+  "contracts": {
+   "test_no_color_flag_overrides_py_colors": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "ffce6cb7e3be0ff6f9295ae15bef6af80e58db17735d687cfba7bb6f36bedf1b"
+   },
+   "test_any_configuration_can_disable_color": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "e11a5f4fd7a71cc35188dcdc9a4333d735237df2a5e1056428b599ff7b452769"
+   },
+   "test_py_colors_zero_disables_markup": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "b049157ef318da9123508288430eb06fbfdee78c974cb59bdb33b2696fe54042"
+   }
+  },
+  "logs": {
+   "draft": [
+    "ed0db84ba710f2310403d175887fceb0b2947d29272254145362879355a49da4",
+    [
+     [
+      0,
+      17.3,
+      "1,980",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "d2e4270d2874dde7febcee4d921d239e6ccd57fb748fe3c48a4bc3951000a8c9",
+    [
+     [
+      0,
+      17.9,
+      "2,400",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "02f844df19b679c756e1f11123b36965ededd2e7e6c4c7d409e6270aec5c6aab",
+    [
+     [
+      0,
+      23.4,
+      "2,271",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "270d580cbff7496d6cda468767fd4734b39f55c1032e86d6b2a864428bae4d91",
+    [
+     [
+      0,
+      12.2,
+      "1,969",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_pipeline_S19": {
+  "source": "import operator\nfrom pydantic import ValidationError, pipeline\n\ndef test_not_equal_accepts_different_values():\n    result = pipeline.validate(7).not_equal(5).validate()\n    b0 = result == 7\n    b1 = operator.ne(result, 5)\n    b2 = isinstance(result, int)\n    assert b0 and b1 and b2\n\ndef test_not_equal_rejects_matching_value():\n    try:\n        pipeline.validate('same').not_equal('same').validate()\n    except ValidationError as exc:\n        error = exc\n    else:\n        error = None\n    b0 = isinstance(error, ValidationError)\n    b1 = error is not None and 'not equal' in str(error).lower()\n    assert b0 and b1\n\ndef test_not_equal_checks_the_transformed_value():\n    result = pipeline.validate('12').transform(int).not_equal(12).validate()\n    b0 = result == 12\n    b1 = isinstance(result, int)\n    b2 = operator.ne(result, 13)\n    assert not b0 or not b1 or (not b2)\n",
+  "initial_sha": "dcd71e6844bbacd026b5839ad265ccb5c7ad960a076b62363511576f772141ce",
+  "self_check": {
+   "test_not_equal_accepts_different_values": "b0 and b1 and b2",
+   "test_not_equal_rejects_matching_value": "b0 and b1",
+   "test_not_equal_checks_the_transformed_value": "not b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_not_equal_accepts_different_values": {
+    "D": "True",
+    "G": "b0",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "ed2accd2609e277092f87ca75541e911133ee9f7a4a1e0e74a0cc686f7cbb2c6"
+   },
+   "test_not_equal_rejects_matching_value": {
+    "D": "True",
+    "G": "b0",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "ed2accd2609e277092f87ca75541e911133ee9f7a4a1e0e74a0cc686f7cbb2c6"
+   },
+   "test_not_equal_checks_the_transformed_value": {
+    "D": "True",
+    "G": "b0",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "823e93c8c2255fa473be203c7a3f18e2c2f47ce9417da7ce86e3730d81268b6c"
+   }
+  },
+  "logs": {
+   "draft": [
+    "58df6699cb0909653e1a892da6a774ea979eb592925d1da121474eabc70a66a7",
+    [
+     [
+      0,
+      12.2,
+      "1,658",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "18904c44898a26a3ff37ece9aac551ac3d33560582b12f5e190a38bb6515ed97",
+    [
+     [
+      0,
+      32.4,
+      "6,420",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "f02ca23124831c9bb678a6244d3d7079c52866a56e15bb55e53b0ad79ca41561",
+    [
+     [
+      0,
+      30.8,
+      "1,907",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "0ba36a0450cb7208a40a824f1594e464a48de5739e2b423ccafe4ea2e585b1d7",
+    [
+     [
+      0,
+      25.6,
+      "1,622",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0339-000": {
+  "source": "import numpy as np\nfrom uncertainty_toolbox.utils import assert_is_positive, assert_is_flat_same_shape\n\ndef test_flat_arrays_with_matching_shapes_are_accepted():\n    result = assert_is_flat_same_shape(np.array([1, 2]), np.array([3, 4]))\n    b0 = result is True\n    b1 = result is not False\n    b2 = bool(result)\n    assert b0 and b1 and b2\n\ndef test_flat_shape_validator_rejects_mismatched_lengths():\n    raised = False\n    try:\n        assert_is_flat_same_shape(np.array([1, 2]), np.array([3]))\n    except AssertionError:\n        raised = True\n    b0 = raised\n    b1 = not raised\n    assert b0 and (not b1)\n\ndef test_positive_validator_rejects_zero_and_accepts_positive_values():\n    result = assert_is_positive(np.array([0.5, 2.0]))\n    b0 = result is True\n    b1 = bool(result)\n    raised = False\n    try:\n        assert_is_positive(np.array([1.0, 0.0]))\n    except AssertionError:\n        raised = True\n    b2 = raised\n    b3 = not raised\n    assert b0 and b1 and b2 and (not b3)\n",
+  "initial_sha": "8cd9ed09a036a2af4d91e8f598d925b7e38b8ba7362dd2ff6be1ca45f6b157b3",
+  "self_check": {
+   "test_flat_arrays_with_matching_shapes_are_accepted": "b0 and b1 and b2",
+   "test_flat_shape_validator_rejects_mismatched_lengths": "b0 and (not b1)",
+   "test_positive_validator_rejects_zero_and_accepts_positive_values": "b0 and b1 and b2 and (not b3)"
+  },
+  "contracts": {
+   "test_flat_arrays_with_matching_shapes_are_accepted": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b1 or not b2",
+    "match": true,
+    "excerpt_hash": "24be58cbc34f61db814080845bb3e0777249d10e8ce9de285dc40c9c68978dcc"
+   },
+   "test_flat_shape_validator_rejects_mismatched_lengths": {
+    "D": "True",
+    "G": "b0",
+    "B": "b1",
+    "match": false,
+    "excerpt_hash": "2ce9a134fbd30a7df9d6a5161610079fda49ef02b4ba97a5b4ffd347e3d3310a"
+   },
+   "test_positive_validator_rejects_zero_and_accepts_positive_values": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b1 or not b3",
+    "match": true,
+    "excerpt_hash": "a0550603851da0cc2be43b85da65dba6b00f705c78bae6baed025426664f9f34"
+   }
+  },
+  "logs": {
+   "draft": [
+    "a97520f802d5dd234abd7223a63e17d399ca78ace7d3551fcf1c8090b74e1b41",
+    [
+     [
+      0,
+      12.1,
+      "2,311",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "c4b3e4c8a051e2de3cd7c730b8354e8082f2b7c4f4be56df126cb88297e306ca",
+    [
+     [
+      0,
+      30.5,
+      "7,128",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "9e743a829042bb1c15c32df8edad012f27062dcb955ce8205983eaeb097a5282",
+    [
+     [
+      0,
+      16.0,
+      "2,656",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "be2b0334d28cbc7081c3b50e8d1ca4a0c732898a5b1ad1324590b18540dc13ae",
+    [
+     [
+      0,
+      19.8,
+      "2,369",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_pipeline_S20": {
+  "source": "import pytest\nfrom pydantic import BaseModel\nfrom pydantic_ai import Pipeline\n\ndef test_output_is_not_equal_to_forbidden_value():\n\n    class Result(BaseModel):\n        value: int\n    pipeline = Pipeline(lambda: Result(value=7))\n    result = pipeline.output_not_equal_to(Result(value=8))\n    b0 = result is pipeline\n    b1 = getattr(result, 'output', None) == Result(value=7)\n    b2 = getattr(result, 'output', None) != Result(value=8)\n    assert b0 and b1 and b2\n\ndef test_rejects_output_equal_to_forbidden_value():\n\n    class Result(BaseModel):\n        value: int\n    pipeline = Pipeline(lambda: Result(value=7))\n    caught = False\n    try:\n        pipeline.output_not_equal_to(Result(value=7))\n    except AssertionError:\n        caught = True\n    b0 = caught\n    b1 = getattr(pipeline, 'output', None) == Result(value=7)\n    assert b0 and b1\n\ndef test_compares_complete_model_value():\n\n    class Result(BaseModel):\n        name: str\n        count: int\n    pipeline = Pipeline(lambda: Result(name='item', count=3))\n    result = pipeline.output_not_equal_to(Result(name='item', count=4))\n    output = getattr(result, 'output', None)\n    b0 = result is pipeline\n    b1 = getattr(output, 'name', None) == 'item'\n    b2 = getattr(output, 'count', None) == 3\n    b3 = output != Result(name='item', count=4)\n    assert b0 and b1 and b2 and b3\n",
+  "initial_sha": "b88647b2d83499c3b707b1d26ddaf2a53d97b4aacbe680c90706ea6e243de72d",
+  "self_check": {
+   "test_output_is_not_equal_to_forbidden_value": "b0 and b1 and b2",
+   "test_rejects_output_equal_to_forbidden_value": "b0 and b1",
+   "test_compares_complete_model_value": "b0 and b1 and b2 and b3"
+  },
+  "contracts": {
+   "test_output_is_not_equal_to_forbidden_value": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b2",
+    "match": true,
+    "excerpt_hash": "191cf215437a41a6ccf143f7ad7a0ad429749c14c4c34df3b75b3bd65e8826c1"
+   },
+   "test_rejects_output_equal_to_forbidden_value": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "191cf215437a41a6ccf143f7ad7a0ad429749c14c4c34df3b75b3bd65e8826c1"
+   },
+   "test_compares_complete_model_value": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "not b3",
+    "match": true,
+    "excerpt_hash": "191cf215437a41a6ccf143f7ad7a0ad429749c14c4c34df3b75b3bd65e8826c1"
+   }
+  },
+  "logs": {
+   "draft": [
+    "47cd2849c6af8c8ba8f195b58e1c06014eb1fbe07d962cd781256106571bf412",
+    [
+     [
+      0,
+      20.0,
+      "1,660",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "d6ff216b074a11df6a1ac38be551b0f10915aee657a0fd4cfbbd8e83a84b5327",
+    [
+     [
+      0,
+      32.2,
+      "2,085",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "89338c704ad6ad8543fdc8088eee0c97adceee16dd357435eb679874d3389aaa",
+    [
+     [
+      0,
+      37.2,
+      "6,482",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "b51a3134963a05dd9ef8e7d956dae953bb911796ce5502155d2448bf86cc9136",
+    [
+     [
+      0,
+      31.0,
+      "1,687",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0420-000": {
+  "source": "import os\nfrom dj_database_url import config\n\ndef test_missing_environment_without_default_returns_empty():\n    name = 'DJ_DATABASE_URL_TEST_MISSING'\n    os.environ.pop(name, None)\n    result = config(env=name)\n    b0 = isinstance(result, dict)\n    b1 = result == {}\n    assert b0 and b1\n\ndef test_environment_url_uses_requested_connection_options():\n    name = 'DJ_DATABASE_URL_TEST_POSTGRES'\n    os.environ[name] = 'postgresql://alice:secret@db.example.test:5433/appdb'\n    result = config(env=name, conn_max_age=420, conn_health_checks=True, ssl_require=True)\n    b0 = isinstance(result, dict)\n    b1 = isinstance(result, dict) and result.get('ENGINE') == 'django.db.backends.postgresql'\n    b2 = isinstance(result, dict) and result.get('NAME') == 'appdb'\n    b3 = isinstance(result, dict) and result.get('CONN_MAX_AGE') == 420\n    b4 = isinstance(result, dict) and result.get('CONN_HEALTH_CHECKS') is True\n    b5 = isinstance(result, dict) and isinstance(result.get('OPTIONS'), dict) and (result['OPTIONS'].get('sslmode') == 'require')\n    assert b0 and b1 and b2 and b3 and b4 and b5\n\ndef test_default_url_is_used_when_environment_is_unset():\n    name = 'DJ_DATABASE_URL_TEST_DEFAULT'\n    os.environ.pop(name, None)\n    result = config(env=name, default='sqlite:///fallback.sqlite3')\n    b0 = isinstance(result, dict)\n    b1 = isinstance(result, dict) and result.get('ENGINE') == 'django.db.backends.sqlite3'\n    b2 = isinstance(result, dict) and result.get('NAME') == 'fallback.sqlite3'\n    assert b0 and b1 and b2\n",
+  "initial_sha": "0bec8adef3903ee34ae7a1b2f19d2ba3890c18a526f536208b91fe91f491b16c",
+  "self_check": {
+   "test_missing_environment_without_default_returns_empty": "b0 and b1",
+   "test_environment_url_uses_requested_connection_options": "b0 and b1 and b2 and b3 and b4 and b5",
+   "test_default_url_is_used_when_environment_is_unset": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_missing_environment_without_default_returns_empty": {
+    "D": "True",
+    "G": "b1",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "4ae587dd7ab9c7fe6b5c89cbd0a74077e300d531b001bbca0cf4fca8080860fa"
+   },
+   "test_environment_url_uses_requested_connection_options": {
+    "D": "True",
+    "G": "b1 and b2 and b3 and b4 and b5",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "b8e1d61ca9641191f3e60879bba0bfa1c57c79a6169a9dbe08c47b83dfde9de9"
+   },
+   "test_default_url_is_used_when_environment_is_unset": {
+    "D": "True",
+    "G": "b1 and b2",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "cc008b5fa7e9b0f2550c6fcc902daaf5ad28cd99cd7f2b845bf482f812221110"
+   }
+  },
+  "logs": {
+   "draft": [
+    "1504e60ff84264bf2446ac818de30567998a3c0b37a5b8b5be189cd7ee15adac",
+    [
+     [
+      0,
+      30.1,
+      "2,335",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "1f7da5994f6b818f2ec058bc9ddc91a3ecffaf446b613bf2e50d629240a6bd8d",
+    [
+     [
+      0,
+      20.5,
+      "2,802",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "4e97a81587046a608dc6d7c83d58fca3b2bd88fad846cd1d4e05d9a92ff0d559",
+    [
+     [
+      0,
+      23.6,
+      "2,501",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "dff74e2e24b2dc9a9fb89bab1968ad88f2198b917a94c69278fe6caa9b6e4458",
+    [
+     [
+      0,
+      18.3,
+      "2,227",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_pipeline_S21": {
+  "source": "import pytest\n\ndef test_not_equal_constraint_preserves_valid_value_and_pipeline_type():\n    from pydantic.experimental.pipeline import validate_as\n    original = validate_as(int)\n    constrained = original.not_equal(0)\n    result = constrained(1)\n    b0 = result == 1\n    b1 = type(constrained) is type(original)\n    b2 = callable(constrained)\n    assert b0 and (b1 or b2)\n\ndef test_not_equal_constraint_rejects_matching_value():\n    from pydantic.experimental.pipeline import validate_as\n    pipeline = validate_as(int).not_equal(5)\n    rejected = False\n    try:\n        pipeline(5)\n    except ValueError:\n        rejected = True\n    b0 = rejected\n    b1 = not rejected\n    assert b0 and (not b1)\n\ndef test_not_equal_constraint_allows_distinct_values():\n    from pydantic.experimental.pipeline import validate_as\n    pipeline = validate_as(str).not_equal('blocked')\n    first = pipeline('allowed')\n    second = pipeline('different')\n    b0 = first == 'allowed'\n    b1 = second == 'different'\n    b2 = isinstance(first, str) and isinstance(second, str)\n    assert b0 and b1 and b2\n",
+  "initial_sha": "73e32ec94e1e5e98bf00cb9d715e9463caabf68f0f13c6829b5d5698ba3903e5",
+  "self_check": {
+   "test_not_equal_constraint_preserves_valid_value_and_pipeline_type": "b0 and b1",
+   "test_not_equal_constraint_rejects_matching_value": "b0 and not b1",
+   "test_not_equal_constraint_allows_distinct_values": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_not_equal_constraint_preserves_valid_value_and_pipeline_type": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "7b57cc048b4ff82e97a2b596d3ee6a3a425c509605e05cafbfb47fc28dd76cd2"
+   },
+   "test_not_equal_constraint_rejects_matching_value": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "dc599a9c6a2ec5d09b013a7a7d913f8c017155aa88a95d3428646345bdea7f1d"
+   },
+   "test_not_equal_constraint_allows_distinct_values": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b0 or not b1",
+    "match": true,
+    "excerpt_hash": "7b57cc048b4ff82e97a2b596d3ee6a3a425c509605e05cafbfb47fc28dd76cd2"
+   }
+  },
+  "logs": {
+   "draft": [
+    "49fac758ba139bf05ee5788f29ec4eda7d1758593bfe87fb7262c9329321ce35",
+    [
+     [
+      0,
+      21.0,
+      "1,499",
+      0
+     ],
+     [
+      1,
+      38.1,
+      "6,153",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "903ef801f3486ef291b9906fb010ec145847ac01ed30ab5770b6148b8b2aa393",
+    [
+     [
+      0,
+      26.2,
+      "1,987",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "d6be4c1d5f785d0ba6c0a3ccc6c01517c16f1ee5b90507fe7bdfcbecb40bee8b",
+    [
+     [
+      0,
+      36.7,
+      "1,862",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "1813208b58740792ff0a1cd9e50ea2e3528eb8b82618f4d4b368ad4f98e636d9",
+    [
+     [
+      0,
+      18.8,
+      "1,592",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0474-000": {
+  "source": "import shlex\nfrom types import SimpleNamespace\nfrom http_prompt.context.transform import format_to_http_prompt\n\ndef test_quotes_url_in_cd_command_and_ends_with_newline():\n    context = SimpleNamespace(url='https://example.test/a path')\n    result = format_to_http_prompt(context)\n    lines = result.splitlines() if isinstance(result, str) else []\n    cd_lines = [line for line in lines if line.startswith('cd ')]\n    b0 = isinstance(result, str)\n    b1 = result.endswith('\\n') if isinstance(result, str) else False\n    b2 = bool(cd_lines)\n    b3 = any((shlex.quote(context.url) in line for line in cd_lines))\n    assert b0 and b1 and b2 and b3\n\ndef test_excludes_selected_option_while_retaining_another():\n    context = SimpleNamespace(url='https://example.test', debug=True, verify=False)\n    result = format_to_http_prompt(context, excluded_options=['debug'])\n    b0 = isinstance(result, str)\n    b1 = 'debug' not in result if isinstance(result, str) else False\n    b2 = 'verify' in result if isinstance(result, str) else False\n    b3 = 'https://example.test' in result if isinstance(result, str) else False\n    assert b0 and b1 and b2 and b3\n\ndef test_formats_headers_and_params():\n    context = SimpleNamespace(url='https://example.test', headers={'X-Trace': 'abc'}, params={'q': 'tea'})\n    result = format_to_http_prompt(context)\n    b0 = isinstance(result, str)\n    b1 = 'X-Trace' in result if isinstance(result, str) else False\n    b2 = 'abc' in result if isinstance(result, str) else False\n    b3 = 'q' in result if isinstance(result, str) else False\n    b4 = 'tea' in result if isinstance(result, str) else False\n    assert b0 and b1 and b2 and b3 and b4\n",
+  "initial_sha": "16ed580ee4fc5110877b02bf46330093f36f70494afa133af93a6346cf08d10a",
+  "self_check": {
+   "test_quotes_url_in_cd_command_and_ends_with_newline": "b0 and b1 and b2 and b3",
+   "test_excludes_selected_option_while_retaining_another": "b0 and b1 and b2 and b3",
+   "test_formats_headers_and_params": "b0 and b1 and b2 and b3 and b4"
+  },
+  "contracts": {
+   "test_quotes_url_in_cd_command_and_ends_with_newline": {
+    "D": "(b1 or not b0)",
+    "G": "b0 and b1",
+    "B": "b0 and not b1",
+    "match": true,
+    "excerpt_hash": "d9d27d37b79f8e54ff564b96c96b9f4b5137e2b7090a033f51ef9880979d30e1"
+   },
+   "test_excludes_selected_option_while_retaining_another": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "fd9c942b60110b98180248f2278f3335f80940518ec91d6048f3859f9a3f4746"
+   },
+   "test_formats_headers_and_params": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "0e318995b7a7d54e48833002c8d70e4cc37e211744585db9dc7b6886e9120391"
+   }
+  },
+  "logs": {
+   "draft": [
+    "149af45fa9a1658c1852784f076f50d10e0f92607453fdebabfd68f668ca3624",
+    [
+     [
+      0,
+      19.9,
+      "2,037",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "8f4ff5e3c6d6eaecdf1faf564726e590e7935dbb990aed9fac66b5ed638ecdce",
+    [
+     [
+      0,
+      38.2,
+      "2,541",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "fbccd2519baf036bf8dff5637513974e7d588811fbda54ad6bf9efed961d77cf",
+    [
+     [
+      0,
+      30.3,
+      "2,358",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "bc9521c158eb953234fe3fcfe2049284f9fe3a4a9daf00ef910dbd9baa64b519",
+    [
+     [
+      0,
+      30.0,
+      "6,586",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_pipeline_S36": {
+  "source": "import pytest\nfrom pipeline import ends_with\n\ndef test_matching_suffix():\n    result = ends_with('report.csv', '.csv')\n    b0 = result is True\n    b1 = result is False\n    b2 = result is None\n    assert b0 and (not b1) and (not b2)\n\ndef test_nonmatching_suffix():\n    result = ends_with('report.csv', '.txt')\n    b0 = result is False\n    b1 = result is True\n    b2 = result is None\n    assert b0 and (not b1) and (not b2)\n\ndef test_empty_suffix():\n    result = ends_with('report.csv', '')\n    b0 = result is True\n    b1 = result is False\n    b2 = result is None\n    assert b0 and (not b1) and (not b2)\n",
+  "initial_sha": "16cb8381674f9d9242ef77acbac85ee39f48094284f2e35b89748ddedf0cd246",
+  "self_check": {
+   "test_matching_suffix": "b0 and (not b1) and (not b2)",
+   "test_nonmatching_suffix": "b0 and (not b1) and (not b2)",
+   "test_empty_suffix": "b0 and (not b1) and (not b2)"
+  },
+  "contracts": {
+   "test_matching_suffix": {
+    "D": "True",
+    "G": "b0",
+    "B": "b1",
+    "match": true,
+    "excerpt_hash": "515cfa33bd67cb656234abc8d62fed2aae01c6bbe0809363bafcb61646d20b7a"
+   },
+   "test_nonmatching_suffix": {
+    "D": "True",
+    "G": "b0",
+    "B": "b1",
+    "match": true,
+    "excerpt_hash": "515cfa33bd67cb656234abc8d62fed2aae01c6bbe0809363bafcb61646d20b7a"
+   },
+   "test_empty_suffix": {
+    "D": "True",
+    "G": "False",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "515cfa33bd67cb656234abc8d62fed2aae01c6bbe0809363bafcb61646d20b7a"
+   }
+  },
+  "logs": {
+   "draft": [
+    "d2f47af7e03b34608bd5553d18b094b8e45daebaac6256f4d67e3235bcf8aa5e",
+    [
+     [
+      0,
+      19.2,
+      "1,514",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "18f2cc15bf5d0373f216302d56076865cd2c30440ac690cd292f234057724e2f",
+    [
+     [
+      0,
+      26.0,
+      "1,755",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "a53669d965746242b98ac304c3547486116f940ee47c2f1e680093777eb323d5",
+    [
+     [
+      0,
+      22.7,
+      "6,192",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "de4df8bc4de71f82ea2f1d5386baebca826cbcb74d917fa36dc80b6bf135cab0",
+    [
+     [
+      0,
+      37.3,
+      "1,484",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0491-000": {
+  "source": "import math\nfrom termgraph.termgraph import normalize\n\ndef test_scales_nonnegative_values_to_width():\n    result = normalize([[2, 4], [6]], 12)\n    b0 = result == [[4.0, 8.0], [12.0]]\n    b1 = isinstance(result, list)\n    b2 = result != [[2, 4], [6]]\n    assert b0 and b1 and b2\n\ndef test_offsets_negative_values_and_preserves_proportions():\n    result = normalize([[-5, 0, 5], [10, -10, 0]], 100)\n    b0 = isinstance(result, list) and len(result) == 2\n    b1 = b0 and all((isinstance(row, list) for row in result))\n    b2 = b1 and result == [[33.333333333333336, 50.0, 66.66666666666667], [83.33333333333334, 0.0, 50.0]]\n    b3 = b1 and all((math.isfinite(value) for row in result for value in row))\n    assert b0 and b1 and b2 and b3\n\ndef test_uniform_values_return_offset_data_without_scaling():\n    result = normalize([[-3, -3], [-3]], 20)\n    b0 = result == [[0, 0], [0]]\n    b1 = isinstance(result, list) and len(result) == 2\n    b2 = b1 and all((isinstance(row, list) for row in result))\n    b3 = result is not [[-3, -3], [-3]]\n    assert b0 and b1 and b2 and b3\n",
+  "initial_sha": "e57aff3198361160cb413cf406ce67e775770763948c639242a257d96c2f8220",
+  "self_check": {
+   "test_scales_nonnegative_values_to_width": "b0 and b1 and b2",
+   "test_offsets_negative_values_and_preserves_proportions": "b0 and b1 and b2 and b3",
+   "test_uniform_values_return_offset_data_without_scaling": "b0 and b1 and b2 and b3"
+  },
+  "contracts": {
+   "test_scales_nonnegative_values_to_width": {
+    "D": "True",
+    "G": "b0",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "f72355a9fba28aa023e4d289670f6c5aabd6c1713042d0b5c3d8e1448cac89c2"
+   },
+   "test_offsets_negative_values_and_preserves_proportions": {
+    "D": "True",
+    "G": "b0 and b1 and b3",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "57830072e1e3ec0eed26a88ab8336e02b8f42444ff3fb4587878ff1f96cf304d"
+   },
+   "test_uniform_values_return_offset_data_without_scaling": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "0eef9747b9b7efe646f29c218ac46ba861531b8f65a1994cdec6ce1d39e76f1f"
+   }
+  },
+  "logs": {
+   "draft": [
+    "cc98edb0d638b8dd4c22eb0098d30d2c1832c9c04a2bb4e1bbf4f7d56e10396e",
+    [
+     [
+      0,
+      26.2,
+      "2,086",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "0b662a6558061e3d6386c287291c2d64e7e08b51ecd0d30eca88c79179944d02",
+    [
+     [
+      0,
+      26.1,
+      "2,519",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "329d0bfbc9b37f00b5d9a72e3a0a47958422d03762d190baf6b80eec290a6f2f",
+    [
+     [
+      0,
+      24.5,
+      "2,365",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "abbccf83cb4741b1fb90f19a99a6de625fb56a00747890ecdf919ff723fd4140",
+    [
+     [
+      0,
+      19.6,
+      "2,075",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_pipeline_S38": {
+  "source": "import pytest\n\ndef test_case_sensitive_suffix_predicate():\n    from pipeline import Pipeline\n    predicate = Pipeline(output_type=str).ends_with('end')\n    result = [predicate('weekend'), predicate('weekEnd'), predicate('endless')]\n    b0 = isinstance(result, list) and len(result) == 3\n    b1 = result[0] is True\n    b2 = result[1] is False\n    b3 = result[2] is False\n    assert b0 and b1 and b2 and b3\n\ndef test_empty_suffix_matches_strings():\n    from pipeline import Pipeline\n    predicate = Pipeline(output_type=str).ends_with('')\n    result = [predicate(''), predicate('text'), predicate('🙂')]\n    b0 = isinstance(result, list) and len(result) == 3\n    b1 = result[0] is True\n    b2 = result[1] is True\n    b3 = result[2] is True\n    assert b0 and b1 and b2 and b3\n\ndef test_non_string_output_pipeline_rejects_method():\n    from pipeline import Pipeline\n    pipeline = Pipeline(output_type=int)\n    caught = False\n    try:\n        pipeline.ends_with('3')\n    except (TypeError, ValueError):\n        caught = True\n    b0 = caught\n    b1 = not caught\n    assert b0 and (not b1)\n",
+  "initial_sha": "71ca89dfcc13eaf390cb8c5ef3bd40dde63801425099eb07d7955a64f834af34",
+  "self_check": {
+   "test_case_sensitive_suffix_predicate": "b0 and b1 and b2 and b3",
+   "test_empty_suffix_matches_strings": "b0 and b1 and b2 and b3",
+   "test_non_string_output_pipeline_rejects_method": "b0 and (not b1)"
+  },
+  "contracts": {
+   "test_case_sensitive_suffix_predicate": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "b0 and (not b1 or not b2)",
+    "match": true,
+    "excerpt_hash": "ce59714c5445eac62a0dc34cf65acc4659f57a6ce8220746b874075df4922aef"
+   },
+   "test_empty_suffix_matches_strings": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "b0 and (not b1 or not b2 or not b3)",
+    "match": true,
+    "excerpt_hash": "76df049ebc512360926ee310fd574fbc2fdbee5c97a5db7f0bc3b2d2cd3133cf"
+   },
+   "test_non_string_output_pipeline_rejects_method": {
+    "D": "True",
+    "G": "b0",
+    "B": "b1",
+    "match": true,
+    "excerpt_hash": "d52a6bf258b1408fd0a8c0a1a96062473d1e15e68d4b4307d5614955aec26516"
+   }
+  },
+  "logs": {
+   "draft": [
+    "a0a3f8f7316e5ca5df605e78cb17103ac9ae6b27386095498588b19ff3b51724",
+    [
+     [
+      0,
+      26.9,
+      "6,153",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "7c8fa07ddf525ff7b55d21e6959dbd3ade72b2ec6ce90ee7583effd32d6f9ef1",
+    [
+     [
+      0,
+      28.0,
+      "2,027",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "3b66ccaa7570607d726490ba7a2a72052b56dc8708357e61260896878ec6f207",
+    [
+     [
+      0,
+      26.6,
+      "1,937",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "79ad1ca5849fc7d2879c4e130736fd6c5ed430593b781ea80df972877d5fc1f0",
+    [
+     [
+      0,
+      20.2,
+      "1,639",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0553-000": {
+  "source": "import json\nfrom json_repair.json_repair import repair_json\n\ndef test_valid_json_returns_native_objects_when_requested():\n    result = repair_json('{\"items\":[1,true,null],\"name\":\"Ada\"}', return_objects=True)\n    b0 = isinstance(result, dict)\n    b1 = b0 and result.get('items') == [1, True, None]\n    b2 = b0 and result.get('name') == 'Ada'\n    assert b0 and b1 and b2\n\ndef test_malformed_json_is_repaired_and_logged():\n    result = repair_json(\"{name: 'Mina', count: 2,}\", logging=True)\n    b0 = isinstance(result, tuple)\n    b1 = b0 and len(result) == 2\n    b2 = b1 and isinstance(result[0], dict)\n    b3 = b2 and result[0].get('name') == 'Mina'\n    b4 = b2 and result[0].get('count') == 2\n    b5 = b1 and isinstance(result[1], list)\n    assert b0 and b1 and b2 and b3 and b4 and b5\n\ndef test_ascii_option_controls_serialized_unicode():\n    result = repair_json('{\"word\":\"雪\"}', ensure_ascii=False)\n    b0 = isinstance(result, str)\n    b1 = b0 and '雪' in result\n    b2 = b0 and '\\\\u' not in result\n    b3 = b0 and json.loads(result).get('word') == '雪'\n    assert b0 and b1 and b2 and b3\n",
+  "initial_sha": "a5b971e29f83e4a39ce2391144db8744af40fe088e81c0a5500389599b6c1dc9",
+  "self_check": {
+   "test_valid_json_returns_native_objects_when_requested": "b0 and b1 and b2",
+   "test_malformed_json_is_repaired_and_logged": "b0 and b1 and b2 and b3 and b4 and b5",
+   "test_ascii_option_controls_serialized_unicode": "b0 and b1 and b2 and b3"
+  },
+  "contracts": {
+   "test_valid_json_returns_native_objects_when_requested": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "f5519c99dcb75238eab20dfc0d531e3213c2e374804935ddf0e35af20e129f61"
+   },
+   "test_malformed_json_is_repaired_and_logged": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3 and b4 and b5",
+    "B": "not b0 or (b0 and not b1) or (b1 and not b2) or (b2 and not b3) or (b2 and not b4) or (b1 and not b5)",
+    "match": true,
+    "excerpt_hash": "2354b0429dcb25338bcc8301349f284b64d0496909f71480557af45975014bef"
+   },
+   "test_ascii_option_controls_serialized_unicode": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "8793474419a9eab0c79b508009062a13847924a8335e608c6927ea4e58324c41"
+   }
+  },
+  "logs": {
+   "draft": [
+    "539668a49e30f111363bdb28827af7608b58f038172745c30ca96ffaf118cf7c",
+    [
+     [
+      0,
+      32.1,
+      "2,361",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "acc40088ced565e377c7a3f493d6cd06fd763bf11d7f8f4f0ddb9bea51ea730a",
+    [
+     [
+      0,
+      26.9,
+      "7,238",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "726653f8e7cd3aa39b627ce1b06bcce03d2d665204fe54c0326a9682d9cee95d",
+    [
+     [
+      0,
+      37.8,
+      "2,770",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "dd8d5fd193efa4a6d7cee8e546939b4bf7fb534ed5331302b8e54690735303c1",
+    [
+     [
+      0,
+      24.8,
+      "2,348",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_titles_S4": {
+  "source": "import dataclasses\nfrom pydantic import Field\n\ndef test_field_metadata_and_options_are_preserved():\n    from pydantic._internal._dataclasses import _pydantic_field_to_field\n    result = _pydantic_field_to_field(Field(description='sample description', repr=False, kw_only=True))\n    b0 = isinstance(result, dataclasses.Field)\n    b1 = b0 and result.metadata.get('description') == 'sample description'\n    b2 = b0 and result.kw_only is True\n    b3 = b0 and result.repr is False\n    assert b0 and b1 and b2 and b3\n\ndef test_converted_field_works_in_stdlib_dataclass():\n    from pydantic._internal._dataclasses import _pydantic_field_to_field\n    converted = _pydantic_field_to_field(Field(default=7, description='count', kw_only=True))\n\n    @dataclasses.dataclass\n    class Record:\n        count: int = converted\n    record = Record(count=11)\n    b0 = isinstance(converted, dataclasses.Field)\n    b1 = record.count == 11\n    b2 = Record.__dataclass_fields__['count'].kw_only is True\n    b3 = Record.__dataclass_fields__['count'].metadata.get('description') == 'count'\n    assert b0 and b1 and b2 and b3\n\ndef test_factory_default_and_repr_setting_are_retained():\n    from pydantic._internal._dataclasses import _pydantic_field_to_field\n    result = _pydantic_field_to_field(Field(default_factory=list, description='items', repr=False))\n    b0 = isinstance(result, dataclasses.Field)\n    b1 = b0 and result.default_factory is list\n    b2 = b1 and result.default_factory() == []\n    b3 = b0 and result.repr is False\n    assert b0 and b1 and b2 and b3\n",
+  "initial_sha": "e063b98f0983bf92cb1bf68ed023ea67964dcc950d2c7ab27a1e52f716a577b4",
+  "self_check": {
+   "test_field_metadata_and_options_are_preserved": "b0 and b1 and b2 and b3",
+   "test_converted_field_works_in_stdlib_dataclass": "b0 and b1 and b2 and b3",
+   "test_factory_default_and_repr_setting_are_retained": "b0 and b1 and b2 and b3"
+  },
+  "contracts": {
+   "test_field_metadata_and_options_are_preserved": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "3e84fee1bf5052cd9c31f1831866c87fa266e50d46e39e3689a6a062e01a67b4"
+   },
+   "test_converted_field_works_in_stdlib_dataclass": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "b795d3a63c1f12f1065b54bdddd0c6bb12d9e2ebddecd9e86813d285d3b27608"
+   },
+   "test_factory_default_and_repr_setting_are_retained": {
+    "D": "True",
+    "G": "b0 and b1 and b3",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "3e84fee1bf5052cd9c31f1831866c87fa266e50d46e39e3689a6a062e01a67b4"
+   }
+  },
+  "logs": {
+   "draft": [
+    "f3c9e909f6526529afb2295f418e4a14ee33b196b26094b7e294003be0998644",
+    [
+     [
+      0,
+      27.2,
+      "1,835",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "9cf48931b70cd0edb34326319e9542862552135a145c9015c3d16645cd495da0",
+    [
+     [
+      0,
+      35.8,
+      "2,314",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "2cfea299be8c5f6f104e69cf5e38e647a49853360173ff8df272d8b188cf17e3",
+    [
+     [
+      0,
+      24.5,
+      "2,092",
+      0
+     ],
+     [
+      1,
+      27.8,
+      "2,153",
+      0
+     ],
+     [
+      2,
+      33.2,
+      "2,098",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "61b2c6bb80efaa07a3cab71e16aebc7b3c7f409fa7797c0892e4f31178ad702b",
+    [
+     [
+      0,
+      18.8,
+      "1,776",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0627-000": {
+  "source": "import pickle\nimport pytest\nfrom boltons.typeutils import make_sentinel\n\ndef test_sentinels_are_unique_with_stable_representation():\n    first = make_sentinel('ABSENT')\n    second = make_sentinel('ABSENT')\n    b0 = first is not second\n    b1 = str(first) == 'ABSENT'\n    b2 = first != None\n    assert b0 and b1 and b2\n\ndef test_sentinels_with_same_name_share_type_but_remain_distinct():\n    first = make_sentinel('MISSING')\n    second = make_sentinel('MISSING')\n    other = make_sentinel('OTHER')\n    b0 = first is not second\n    b1 = type(first) is type(second)\n    b2 = type(first) is not type(other)\n    b3 = str(other) == 'OTHER'\n    assert b0 and b1 and b2 and b3\n\ndef test_var_name_requires_module_scope():\n\n    def create_nested_sentinel():\n        return make_sentinel('LOCAL', var_name='_LOCAL_SENTINEL')\n    raised = False\n    try:\n        create_nested_sentinel()\n    except ValueError:\n        raised = True\n    visible = make_sentinel('VISIBLE')\n    b0 = raised\n    b1 = str(visible) == 'VISIBLE'\n    b2 = visible is not None\n    assert b0 and b1 and b2\n",
+  "initial_sha": "616a2ade100f45e2f893f2dc6b57ec65e70bee522bebd51fb9dfb8ed6ade2006",
+  "self_check": {
+   "test_sentinels_are_unique_with_stable_representation": "b0 and b1 and b2",
+   "test_sentinels_with_same_name_share_type_but_remain_distinct": "b0 and b1 and b2 and b3",
+   "test_var_name_requires_module_scope": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_sentinels_are_unique_with_stable_representation": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b0 or not b1 or not b2",
+    "match": true,
+    "excerpt_hash": "9ac1a37826e1ad582ce10afc49404c8d5a97f8cfa610d7f055f502d51698265e"
+   },
+   "test_sentinels_with_same_name_share_type_but_remain_distinct": {
+    "D": "True",
+    "G": "b0 and b1 and b3",
+    "B": "not b0 or not b3",
+    "match": true,
+    "excerpt_hash": "dc929f86d4ea7efeb9e6c48fc94b0866fa11c3491b3bea6e8977afc9ac67f35b"
+   },
+   "test_var_name_requires_module_scope": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b0 or not b1 or not b2",
+    "match": true,
+    "excerpt_hash": "c207ad3e8b25b8c288a94a40766ba1a0a625d64f3d244a276bc0817b4b9f859a"
+   }
+  },
+  "logs": {
+   "draft": [
+    "326ee05a7c469085666035ab7c2fd3323dabd8c8f2ba2d59e5dfc5001b444273",
+    [
+     [
+      0,
+      36.6,
+      "2,057",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "d894d39741764cdfae01e1dff97d46db1f118da494f3af9f7f0dfef23847d7cb",
+    [
+     [
+      0,
+      22.5,
+      "2,419",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "bd34a9f83d916febc66d34f20fc513692e275f7081ee3af52b268cafc68ae7df",
+    [
+     [
+      0,
+      27.2,
+      "2,393",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "b8610ffe5f3e19409e58daa28152b25f025c948ff30b94cb153a42d2aaf005b2",
+    [
+     [
+      0,
+      15.7,
+      "2,057",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_titles_S5": {
+  "source": "import dataclasses\nfrom pydantic import Field\nfrom pydantic.fields import FieldInfo\n\ndef test_original_field_is_dataclass_default():\n    original = Field(title='sample')\n\n    @dataclasses.dataclass\n    class Model:\n        value: str = original\n    fields = dataclasses.fields(Model)\n    b0 = len(fields) == 1\n    b1 = bool(fields) and fields[0].default is original\n    b2 = bool(fields) and isinstance(fields[0].default, FieldInfo)\n    assert b0 and b1 and b2\n\ndef test_separate_fields_keep_their_defaults():\n    first = Field(title='first')\n    second = Field(title='second')\n\n    @dataclasses.dataclass\n    class Model:\n        a: str = first\n        b: str = second\n    fields = dataclasses.fields(Model)\n    b0 = len(fields) == 2\n    b1 = len(fields) > 0 and fields[0].default is first\n    b2 = len(fields) > 1 and fields[1].default is second\n    b3 = len(fields) > 1 and fields[0].default is not fields[1].default\n    assert b0 and b1 and b2 and b3\n\ndef test_field_metadata_remains_available_on_default():\n    original = Field(title='preserved', description='details')\n\n    @dataclasses.dataclass\n    class Model:\n        value: int = original\n    fields = dataclasses.fields(Model)\n    default = fields[0].default if fields else None\n    b0 = bool(fields) and default is original\n    b1 = getattr(default, 'title', None) == 'preserved'\n    b2 = getattr(default, 'description', None) == 'details'\n    b3 = isinstance(default, FieldInfo)\n    assert b0 and b1 and b2 and b3\n",
+  "initial_sha": "6f5487840982b5799c1cdb54fb9dfa714b85a8636d67c657918529c48f93f163",
+  "self_check": {
+   "test_original_field_is_dataclass_default": "b0 and b1 and b2",
+   "test_separate_fields_keep_their_defaults": "b0 and b1 and b2 and b3",
+   "test_field_metadata_remains_available_on_default": "b0 and b1 and b2 and b3"
+  },
+  "contracts": {
+   "test_original_field_is_dataclass_default": {
+    "D": "True",
+    "G": "b1",
+    "B": "not b1",
+    "match": true,
+    "excerpt_hash": "048db7e0747ecdb2ea8b82cf10be8de0caf817582ff990cd07a736c0e5e19323"
+   },
+   "test_separate_fields_keep_their_defaults": {
+    "D": "True",
+    "G": "b1 and b2",
+    "B": "not b1 or not b2",
+    "match": true,
+    "excerpt_hash": "048db7e0747ecdb2ea8b82cf10be8de0caf817582ff990cd07a736c0e5e19323"
+   },
+   "test_field_metadata_remains_available_on_default": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "048db7e0747ecdb2ea8b82cf10be8de0caf817582ff990cd07a736c0e5e19323"
+   }
+  },
+  "logs": {
+   "draft": [
+    "a962847d7e80f57d8b9d76aa08a85d14b65ddc737fecd6cb9d855e939f18016f",
+    [
+     [
+      0,
+      30.8,
+      "1,694",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "215edd53d7ef36f3b8cf20fa97be8496010f2216df6f13557a5271d10ad97dc8",
+    [
+     [
+      0,
+      27.5,
+      "2,155",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "4f556f3ff57f2bffd386856621517834fb496af95ff18c2e8cf6ac91f2f02ff7",
+    [
+     [
+      0,
+      22.6,
+      "2,511",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "36659723b2dbc1dade6c0f19c9e3b969f65a97d9425ae7310f110de62328a5ca",
+    [
+     [
+      0,
+      28.1,
+      "1,714",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0666-000": {
+  "source": "import datetime\nfrom chinese_calendar.utils import get_solar_terms\n\ndef test_full_year_2021_returns_the_expected_ordered_terms():\n    result = get_solar_terms(datetime.date(2021, 1, 1), datetime.date(2021, 12, 31))\n    expected = [(datetime.date(2021, 1, 5), '小寒'), (datetime.date(2021, 1, 20), '大寒'), (datetime.date(2021, 2, 3), '立春'), (datetime.date(2021, 2, 18), '雨水'), (datetime.date(2021, 3, 5), '惊蛰'), (datetime.date(2021, 3, 20), '春分'), (datetime.date(2021, 4, 4), '清明'), (datetime.date(2021, 4, 20), '谷雨'), (datetime.date(2021, 5, 5), '立夏'), (datetime.date(2021, 5, 21), '小满'), (datetime.date(2021, 6, 5), '芒种'), (datetime.date(2021, 6, 21), '夏至'), (datetime.date(2021, 7, 7), '小暑'), (datetime.date(2021, 7, 22), '大暑'), (datetime.date(2021, 8, 7), '立秋'), (datetime.date(2021, 8, 23), '处暑'), (datetime.date(2021, 9, 7), '白露'), (datetime.date(2021, 9, 23), '秋分'), (datetime.date(2021, 10, 8), '寒露'), (datetime.date(2021, 10, 23), '霜降'), (datetime.date(2021, 11, 7), '立冬'), (datetime.date(2021, 11, 22), '小雪'), (datetime.date(2021, 12, 7), '大雪'), (datetime.date(2021, 12, 21), '冬至')]\n    b0 = isinstance(result, list)\n    b1 = result == expected\n    b2 = len(result) == 24 if isinstance(result, list) else False\n    b3 = all((isinstance(item, tuple) and len(item) == 2 and isinstance(item[0], datetime.date) and isinstance(item[1], str) for item in result)) if isinstance(result, list) else False\n    assert b0 and b1 and b2 and b3\n\ndef test_range_includes_terms_on_both_endpoints():\n    result = get_solar_terms(datetime.date(2021, 2, 3), datetime.date(2021, 2, 18))\n    b0 = isinstance(result, list)\n    b1 = result == [(datetime.date(2021, 2, 3), '立春'), (datetime.date(2021, 2, 18), '雨水')]\n    b2 = all((datetime.date(2021, 2, 3) <= item[0] <= datetime.date(2021, 2, 18) for item in result)) if isinstance(result, list) and all((isinstance(item, tuple) and len(item) == 2 and isinstance(item[0], datetime.date) for item in result)) else False\n    b3 = all((isinstance(item[1], str) for item in result)) if isinstance(result, list) and all((isinstance(item, tuple) and len(item) == 2 for item in result)) else False\n    assert b0 and b1 and b2 and b3\n\ndef test_out_of_range_start_year_raises_not_implemented_error():\n    try:\n        result = get_solar_terms(datetime.date(1899, 12, 31), datetime.date(1900, 1, 31))\n        raised = False\n    except NotImplementedError:\n        result = None\n        raised = True\n    b0 = raised\n    b1 = result is None\n    b2 = isinstance(result, list)\n    assert b0 and b1 and (not b2)\n",
+  "initial_sha": "f695d4ff76c0c6ebe6e2045e96524366b550b0d25b594276cfe08f51f2ed738d",
+  "self_check": {
+   "test_full_year_2021_returns_the_expected_ordered_terms": "b0 and b1 and b2 and b3",
+   "test_range_includes_terms_on_both_endpoints": "b0 and b1 and b2 and b3",
+   "test_out_of_range_start_year_raises_not_implemented_error": "b0 and b1 and (not b2)"
+  },
+  "contracts": {
+   "test_full_year_2021_returns_the_expected_ordered_terms": {
+    "D": "True",
+    "G": "b1",
+    "B": "not b1",
+    "match": true,
+    "excerpt_hash": "e94476230dd40ee9dbe046d3305a3758c3268b5bf59d4da125bf6c35f148759b"
+   },
+   "test_range_includes_terms_on_both_endpoints": {
+    "D": "True",
+    "G": "b1",
+    "B": "not b1",
+    "match": true,
+    "excerpt_hash": "e94476230dd40ee9dbe046d3305a3758c3268b5bf59d4da125bf6c35f148759b"
+   },
+   "test_out_of_range_start_year_raises_not_implemented_error": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "1449a7094f9e7943f3f00833f4e11021ecc007382e75e3a30896714229c0dd80"
+   }
+  },
+  "logs": {
+   "draft": [
+    "4e0a214dfdd29ded61c1c323f7522c3a5d9093616af3ad13f7b1e75170058c2f",
+    [
+     [
+      0,
+      37.7,
+      "2,822",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "99bd41380855144ae13b30bb1b126ee0045689fcc5af3ed4e0abd7fc2512f277",
+    [
+     [
+      0,
+      30.5,
+      "8,270",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "d784bf39dac7fe4c77acd64ec47870eab8465002da90eb407d7f52648e7ca19d",
+    [
+     [
+      0,
+      26.9,
+      "3,113",
+      0
+     ],
+     [
+      1,
+      20.4,
+      "3,077",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "49e1710f660050b6dc4fe30c822d2978c452b46d7c6667dd8564e1625c46f177",
+    [
+     [
+      0,
+      18.1,
+      "7,252",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_titles_S16": {
+  "source": "import pydantic\nfrom pydantic import BaseModel, computed_field\n\ndef test_computed_field_description_defaults_to_docstring():\n\n    class Model(BaseModel):\n        value: str\n\n        @computed_field\n        @property\n        def computed(self) -> str:\n            \"\"\"Computed from the model value.\"\"\"\n            return self.value.upper()\n    schema = Model.model_json_schema()\n    properties = schema.get('properties', {})\n    computed = properties.get('computed', {})\n    b0 = isinstance(computed, dict) and computed.get('description') == 'Computed from the model value.'\n    b1 = isinstance(computed, dict) and computed.get('type') == 'string'\n    b2 = 'computed' in properties\n    assert b0 and b1 and b2\n\ndef test_explicit_computed_field_description_overrides_docstring():\n\n    class Model(BaseModel):\n        value: int\n\n        @computed_field(description='User supplied description')\n        @property\n        def computed(self) -> int:\n            \"\"\"Docstring description.\"\"\"\n            return self.value + 1\n    schema = Model.model_json_schema()\n    properties = schema.get('properties', {})\n    computed = properties.get('computed', {})\n    b0 = isinstance(computed, dict) and computed.get('description') == 'User supplied description'\n    b1 = isinstance(computed, dict) and computed.get('type') == 'integer'\n    b2 = 'computed' in properties\n    assert b0 and b1 and b2\n\ndef test_explicit_description_without_docstring_is_in_schema():\n\n    class Model(BaseModel):\n        value: int\n\n        @computed_field(description='Twice the model value')\n        @property\n        def computed(self) -> int:\n            return self.value * 2\n    schema = Model.model_json_schema()\n    properties = schema.get('properties', {})\n    computed = properties.get('computed', {})\n    b0 = isinstance(computed, dict) and computed.get('description') == 'Twice the model value'\n    b1 = isinstance(computed, dict) and computed.get('type') == 'integer'\n    b2 = 'computed' in properties\n    assert b0 and b1 and b2\n",
+  "initial_sha": "e4857a67c0861a5c2cf10a547979988b1b0c8fcd13b3f6b202f0ad57ef79a593",
+  "self_check": {
+   "test_computed_field_description_defaults_to_docstring": "b0 and b1 and b2",
+   "test_explicit_computed_field_description_overrides_docstring": "b0 and b1 and b2",
+   "test_explicit_description_without_docstring_is_in_schema": "b0 and b1 and b2"
+  },
+  "contracts": {
+   "test_computed_field_description_defaults_to_docstring": {
+    "D": "True",
+    "G": "b0",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "cd952f43119224fdf8e39b99505b941ac112dd35e05e4d14757047801de13dbe"
+   },
+   "test_explicit_computed_field_description_overrides_docstring": {
+    "D": "True",
+    "G": "b0",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "c7ec0f0b925c42ec9d4e10045c28a2e6d3ce4deba89529bb06cd15eb6b2c6979"
+   },
+   "test_explicit_description_without_docstring_is_in_schema": {
+    "D": "True",
+    "G": "b0",
+    "B": "False",
+    "match": true,
+    "excerpt_hash": "c7ec0f0b925c42ec9d4e10045c28a2e6d3ce4deba89529bb06cd15eb6b2c6979"
+   }
+  },
+  "logs": {
+   "draft": [
+    "d4d0ae355eb44e5082cfffbcc0a6e81b614f5f228cee5cd3769e878637009482",
+    [
+     [
+      0,
+      31.0,
+      "1,769",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "105e7c6c2437a8a15c131af1d6ca77efea1ffabcda34551d6304fff8fc97be89",
+    [
+     [
+      0,
+      26.6,
+      "2,319",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "911f01b4b3c18264b7d2b5a6d6c768d8b101d1fa0a7579c937bf6081fb4eaf11",
+    [
+     [
+      0,
+      19.9,
+      "2,072",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "000a892ac0cb2217d07cd6bbc8de8f5a9740e1aecca2e3c0b7010f5a1f51a135",
+    [
+     [
+      0,
+      26.8,
+      "6,287",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0689-000": {
+  "source": "import pytest\nfrom intake.source.utils import path_to_glob\n\ndef test_replaces_multiple_format_fields():\n    result = path_to_glob('{year}/{month}/{day}.csv')\n    b0 = result == '*/*/*.csv'\n    b1 = isinstance(result, str) and result.endswith('.csv')\n    assert b0 and b1\n\ndef test_collapses_adjacent_format_fields():\n    result = path_to_glob('data/{year:4}{month:02}{day:02}.csv')\n    b0 = result == 'data/*.csv'\n    b1 = isinstance(result, str) and result.count('*') == 1\n    assert b0 and b1\n\ndef test_preserves_non_string_and_existing_glob():\n    marker = object()\n    non_string = path_to_glob(marker)\n    glob = path_to_glob('data/*.csv')\n    b0 = non_string is marker\n    b1 = glob == 'data/*.csv'\n    assert b0 and b1\n",
+  "initial_sha": "ff09603d15e71a0b811d595b118986fa75759b2d73a5adafdb0247b1dd200597",
+  "self_check": {
+   "test_replaces_multiple_format_fields": "b0 and b1",
+   "test_collapses_adjacent_format_fields": "b0 and b1",
+   "test_preserves_non_string_and_existing_glob": "b0 and b1"
+  },
+  "contracts": {
+   "test_replaces_multiple_format_fields": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "bd6712260918dda11ff37cd09e3ad589f02a3fe9fabdcc10dcb4eefeb32ce9f1"
+   },
+   "test_collapses_adjacent_format_fields": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "1daeb389f4c4b24ec2f4c575fb468f6be7a2a8662625de741a7fce2d423eafc9"
+   },
+   "test_preserves_non_string_and_existing_glob": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "not b0 or not b1",
+    "match": true,
+    "excerpt_hash": "13822f5724af6474ea653d1a6b2409452bdfaef0a55a6a34ab2a9fc72e35d36b"
+   }
+  },
+  "logs": {
+   "draft": [
+    "e0c310fe8768235d48f51261143febc0d45645fa38a1fca505004f79ceb57263",
+    [
+     [
+      0,
+      20.1,
+      "1,960",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "8e349c32073f3ad7cb79e8da30dc797b957f6122facdcae636213c9411e39bb0",
+    [
+     [
+      0,
+      19.0,
+      "2,225",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "e60f8b93a668e14229e6c1ba00c9fb13c65a67599aa0909c8bf2282afb7ad44d",
+    [
+     [
+      0,
+      27.9,
+      "2,272",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "1ffa6d6d3a4e67aed64dcb3047897fdcf6706c4204b5ab2be4b612e2371bcb67",
+    [
+     [
+      0,
+      15.3,
+      "1,934",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_titles_S17": {
+  "source": "import warnings\nfrom pydantic import BaseModel, Field\n\ndef test_string_deprecation_warns_on_field_access():\n\n    class Model(BaseModel):\n        value: int = Field(deprecated='use replacement')\n    model = Model(value=3)\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always')\n        result = model.value\n    b0 = result == 3\n    b1 = any(('use replacement' in str(item.message) for item in caught))\n    b2 = any((issubclass(item.category, DeprecationWarning) for item in caught))\n    assert b0 and b1 and b2\n\ndef test_boolean_deprecation_warns_on_field_access():\n\n    class Model(BaseModel):\n        value: str = Field(deprecated=True)\n    model = Model(value='ready')\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always')\n        result = model.value\n    b0 = result == 'ready'\n    b1 = bool(caught)\n    b2 = all((issubclass(item.category, DeprecationWarning) for item in caught))\n    assert b0 and b1 and b2\n\ndef test_false_deprecation_is_silent_on_field_access():\n\n    class Model(BaseModel):\n        value: int = Field(deprecated=False)\n    model = Model(value=8)\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always')\n        result = model.value\n    b0 = result == 8\n    b1 = not caught\n    assert b0 and b1\n",
+  "initial_sha": "47d6ba0f58748dae340a676c6dc8d55105760a9a2a43b2cea83ba1593ecbeb4a",
+  "self_check": {
+   "test_string_deprecation_warns_on_field_access": "b0 and b1 and b2",
+   "test_boolean_deprecation_warns_on_field_access": "b0 and b1 and b2",
+   "test_false_deprecation_is_silent_on_field_access": "b0 and b1"
+  },
+  "contracts": {
+   "test_string_deprecation_warns_on_field_access": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "b0 and not b1",
+    "match": false,
+    "excerpt_hash": "0f8e604d92713bf6184718d01569a09bc3276cf31359c158c6d3d4502fa6b220"
+   },
+   "test_boolean_deprecation_warns_on_field_access": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "b0 and not b1",
+    "match": true,
+    "excerpt_hash": "96dd82748c3ef68868e99a3177a84526ef3b7deb0a709e3c10ecec5db7d30eda"
+   },
+   "test_false_deprecation_is_silent_on_field_access": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "b0 and not b1",
+    "match": true,
+    "excerpt_hash": "96dd82748c3ef68868e99a3177a84526ef3b7deb0a709e3c10ecec5db7d30eda"
+   }
+  },
+  "logs": {
+   "draft": [
+    "5a1e783fbdfcd2c790d9058953f6aea50deb186848c82ce85ae85c495d788dda",
+    [
+     [
+      0,
+      21.4,
+      "1,702",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "2f4e1278d8b642e1fe1b1a05a0b93a510450cfa0f89d9320815ae8782ac398c1",
+    [
+     [
+      0,
+      36.4,
+      "2,108",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "9dea7765c674b7fc00901cf063634971ecccc6e24315c4049b8769d3673369de",
+    [
+     [
+      0,
+      20.5,
+      "1,972",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "87f40ccbfd18d2e9fd9898fd48a076d67d2201f0527ecf57be18a186fd91771a",
+    [
+     [
+      0,
+      21.7,
+      "1,692",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0898-000": {
+  "source": "import pytest\nfrom fuzzywuzzy.process import extractOne\n\ndef test_cutoff_includes_equal_score_and_rejects_lower_score():\n    scorer = lambda query, choice: {'exact': 7, 'near': 6}[choice]\n    accepted = extractOne('q', ['near', 'exact'], scorer=scorer, score_cutoff=7)\n    rejected = extractOne('q', ['near'], scorer=scorer, score_cutoff=7)\n    b0 = isinstance(accepted, tuple) and len(accepted) == 2 and (accepted[0] == 'exact') and (accepted[1] == 7)\n    b1 = rejected is None\n    assert b0 and b1\n\ndef test_dictionary_result_preserves_best_value_and_key():\n    result = extractOne('q', {'low': 'near', 'best': 'exact'}, processor=None, scorer=lambda query, choice: {'near': 2, 'exact': 9}[choice])\n    b0 = isinstance(result, tuple) and len(result) == 3 and (result[0] == 'exact')\n    b1 = isinstance(result, tuple) and len(result) == 3 and (result[1] == 9)\n    b2 = isinstance(result, tuple) and len(result) == 3 and (result[2] == 'best')\n    assert b0 and b1 and b2\n\ndef test_empty_choices_returns_none():\n    result = extractOne('query', [], scorer=lambda query, choice: 1)\n    b0 = result is None\n    b1 = isinstance(result, tuple)\n    assert b0 and (not b1)\n",
+  "initial_sha": "c127ebefbd99de649be783195ad5a0da774c154029c68b128446a54a0b9cdea6",
+  "self_check": {
+   "test_cutoff_includes_equal_score_and_rejects_lower_score": "b0 and b1",
+   "test_dictionary_result_preserves_best_value_and_key": "b0 and b1 and b2",
+   "test_empty_choices_returns_none": "b0 and (not b1)"
+  },
+  "contracts": {
+   "test_cutoff_includes_equal_score_and_rejects_lower_score": {
+    "D": "True",
+    "G": "b0 and b1",
+    "B": "not b0 or not b1",
+    "match": true,
+    "excerpt_hash": "b5ac2170fc69c550d5b2272539329e66ec27f7106d0fb73d4a9bd6e6ff729f0b"
+   },
+   "test_dictionary_result_preserves_best_value_and_key": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b0 or not b1 or not b2",
+    "match": true,
+    "excerpt_hash": "9812027e64489a926a88906a17ea049c18bcd526b64f4d59d30d6f7f1860c064"
+   },
+   "test_empty_choices_returns_none": {
+    "D": "b0 or b1",
+    "G": "b0",
+    "B": "b1",
+    "match": true,
+    "excerpt_hash": "e2f706cefbddefa45d31c30335f2b27cd0ef9d1f7ed80e46e38d13b19cb230ba"
+   }
+  },
+  "logs": {
+   "draft": [
+    "f1fe8902a601451084f9955c5bfc41f41fc54d5ec738d597306240bc36f5512d",
+    [
+     [
+      0,
+      20.0,
+      "2,374",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "941ed06db1e12e23c9c87d8dbbfc9b15f20d22cdcf668e97086e83e81fe59053",
+    [
+     [
+      0,
+      32.5,
+      "2,780",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "f92bc742da8810235d827e4150c6eb906e51f09fb5c8916f7a0b81c29b368d57",
+    [
+     [
+      0,
+      27.9,
+      "2,644",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "53cb4ed04b2dc556e3614c46c6217dcc436debb684655fe397f20614a303e069",
+    [
+     [
+      0,
+      16.3,
+      "2,348",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_titles_S19": {
+  "source": "import pytest\nfrom pydantic import BaseModel, PrivateAttr, computed_field\n\ndef test_private_computed_field_defaults_out_of_repr():\n\n    class Model(BaseModel):\n        _value: int = PrivateAttr(default=7)\n\n        @computed_field\n        @property\n        def _computed_value(self) -> int:\n            return self._value\n    model = Model()\n    result = repr(model)\n    b0 = isinstance(result, str)\n    b1 = model._computed_value == 7\n    b2 = '_computed_value' not in result\n    b3 = '_value' not in result\n    assert b0 and b1 and b2 and b3\n\ndef test_public_computed_field_defaults_into_repr():\n\n    class Model(BaseModel):\n        value: int\n\n        @computed_field\n        @property\n        def doubled(self) -> int:\n            return self.value * 2\n    model = Model(value=4)\n    result = repr(model)\n    b0 = isinstance(result, str)\n    b1 = model.doubled == 8\n    b2 = 'doubled' in result\n    b3 = '8' in result\n    assert b0 and b1 and b2 and b3\n\ndef test_explicit_repr_overrides_visibility_defaults():\n\n    class Model(BaseModel):\n        _value: int = PrivateAttr(default=3)\n\n        @computed_field(repr=True)\n        @property\n        def exposed(self) -> int:\n            return self._value\n\n        @computed_field(repr=False)\n        @property\n        def hidden(self) -> int:\n            return self._value + 1\n    model = Model()\n    result = repr(model)\n    b0 = model.exposed == 3\n    b1 = model.hidden == 4\n    b2 = 'exposed' in result\n    b3 = 'hidden' not in result\n    assert b0 and b1 and b2 and b3\n",
+  "initial_sha": "2e2be5a4d95f43802b186e5729aa0ac46f404b9b8c4885e12420ce15d2b93784",
+  "self_check": {
+   "test_private_computed_field_defaults_out_of_repr": "b0 and b1 and b2 and b3",
+   "test_public_computed_field_defaults_into_repr": "b0 and b1 and b2 and b3",
+   "test_explicit_repr_overrides_visibility_defaults": "b0 and b1 and b2 and b3"
+  },
+  "contracts": {
+   "test_private_computed_field_defaults_out_of_repr": {
+    "D": "b0",
+    "G": "b2",
+    "B": "not b2",
+    "match": true,
+    "excerpt_hash": "aba7768cea989961d1d0d3f2811b04a7ae0efc5e7ef1a7fa890d9ee2b25fe681"
+   },
+   "test_public_computed_field_defaults_into_repr": {
+    "D": "b0",
+    "G": "b2",
+    "B": "not b2",
+    "match": true,
+    "excerpt_hash": "299d4fd1295b0cf8b27f7c687a47c47fff9b3b417e866e4682dc81d22cd752da"
+   },
+   "test_explicit_repr_overrides_visibility_defaults": {
+    "D": "True",
+    "G": "b2 and b3",
+    "B": "not b2 or not b3",
+    "match": true,
+    "excerpt_hash": "82441bfdbb8ac56422d20f1a8cc4a2f1b8888a57efe1838b099de9507bf7356d"
+   }
+  },
+  "logs": {
+   "draft": [
+    "efee2639497ec4204019feae10facd207dec991f2a811ffca03dee00d0bdd5f8",
+    [
+     [
+      0,
+      23.7,
+      "1,759",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "c8f471fdec54a0d88079e57adc83f8e4c1daab6012bba53fcfa1f3a8e5df13a9",
+    [
+     [
+      0,
+      34.5,
+      "2,235",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "91f1ebd1494010f74a9370fadab1f9a26503af35e2d7862472dff26f8c0c0992",
+    [
+     [
+      0,
+      30.9,
+      "7,064",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "e55d6c5a4de7b6bb9a647f9d5524d14978d1028c988ecc11b8535c7efba44667",
+    [
+     [
+      0,
+      16.7,
+      "1,777",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "0946-000": {
+  "source": "import msgpack\nfrom msgpack.fallback import ExtraData, unpackb\n\ndef test_unpackb_decodes_nested_values():\n    expected = {'items': [1, 'x', None], 'ok': True}\n    packed = msgpack.packb(expected)\n    result = unpackb(packed)\n    b0 = result == expected\n    b1 = isinstance(result, dict)\n    b2 = result.get('items') == [1, 'x', None] if isinstance(result, dict) else False\n    assert b0 and b1 and b2\n\ndef test_unpackb_accepts_bytearray_input():\n    expected = [3, 'a', False]\n    packed = bytearray(msgpack.packb(expected))\n    result = unpackb(packed)\n    b0 = result == expected\n    b1 = isinstance(result, list)\n    b2 = len(result) == 3 if isinstance(result, list) else False\n    assert b0 and b1 and b2\n\ndef test_unpackb_rejects_trailing_data():\n    packed = msgpack.packb(7) + msgpack.packb('extra')\n    caught = False\n    try:\n        unpackb(packed)\n    except ExtraData:\n        caught = True\n    b0 = caught\n    b1 = not isinstance(caught, int)\n    assert b0 and b1\n",
+  "initial_sha": "75cda11d9e6d1999158f0521717a585fbbaeb042b34bdd0d958a40b79523e019",
+  "self_check": {
+   "test_unpackb_decodes_nested_values": "b0 and b1 and b2",
+   "test_unpackb_accepts_bytearray_input": "b0 and b1 and b2",
+   "test_unpackb_rejects_trailing_data": "b0 and b1"
+  },
+  "contracts": {
+   "test_unpackb_decodes_nested_values": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b0",
+    "match": false,
+    "excerpt_hash": "36660fcb260884a087e79505121f3c8aebc5479e2637d6baeafc3b2eabd4b3e5"
+   },
+   "test_unpackb_accepts_bytearray_input": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "False",
+    "match": false,
+    "excerpt_hash": "32fe50425ba5f037d46a99078ba15b61264a6c5955b96a437192f97daf50ef87"
+   },
+   "test_unpackb_rejects_trailing_data": {
+    "D": "True",
+    "G": "b0",
+    "B": "not b0",
+    "match": true,
+    "excerpt_hash": "5da21eab930bcd234b673c1db8edbe5d263a273f75af9c36fc333c47b9de1dfa"
+   }
+  },
+  "logs": {
+   "draft": [
+    "6ed1020925eab1869359178e939548032c3b4c6715616e518b963f5be73396e7",
+    [
+     [
+      0,
+      36.4,
+      "6,383",
+      0
+     ],
+     [
+      1,
+      18.0,
+      "1,923",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "f18ef27f816331f8387cc58cf2ba848a5229f0e098766b919d55a302419580ea",
+    [
+     [
+      0,
+      30.8,
+      "2,266",
+      0
+     ],
+     [
+      1,
+      18.7,
+      "2,278",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "e6a0b57ddd92a94c2e8d65d2b7656592fb44cebd602f606155696c9a6ec4b11a",
+    [
+     [
+      0,
+      20.3,
+      "2,184",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "2407ed4d22a8902c77e40c56c887d52baa7d62ad3604ee4e0e20d544dc41a8b0",
+    [
+     [
+      0,
+      20.3,
+      "1,878",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "test_titles_S23": {
+  "source": "import warnings\nfrom pydantic import BaseModel, Field\n\ndef test_alias_and_schema_metadata():\n\n    class Model(BaseModel):\n        value: int = Field(alias='wire_value', title='Value title', description='Value description', json_schema_extra={'x-origin': 'computed'})\n    instance = Model(wire_value=3)\n    schema = Model.model_json_schema(by_alias=True)\n    properties = schema.get('properties', {})\n    field_schema = properties.get('wire_value', {})\n    b0 = getattr(instance, 'value', None) == 3\n    b1 = isinstance(field_schema, dict) and field_schema.get('title') == 'Value title'\n    b2 = isinstance(field_schema, dict) and field_schema.get('description') == 'Value description'\n    b3 = isinstance(field_schema, dict) and field_schema.get('x-origin') == 'computed'\n    b4 = 'wire_value' in properties and 'value' not in properties\n    assert b0 and b1 and b2 and b3 and b4\n\ndef test_deprecated_field_access_warns():\n\n    class Model(BaseModel):\n        old_value: int = Field(deprecated=True)\n    instance = Model(old_value=7)\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always')\n        result = instance.old_value\n    b0 = result == 7\n    b1 = any((isinstance(item.message, DeprecationWarning) for item in caught))\n    b2 = not any((isinstance(item.message, (TypeError, ValueError)) for item in caught))\n    assert b0 and b1 and b2\n\ndef test_alias_acceptance_and_schema_name():\n\n    class Model(BaseModel):\n        count: int = Field(alias='item_count', title='Count title', description='Count description', json_schema_extra={'x-unit': 'items'})\n    instance = Model(item_count=3)\n    schema = Model.model_json_schema(by_alias=False)\n    properties = schema.get('properties', {})\n    field_schema = properties.get('count', {})\n    b0 = getattr(instance, 'count', None) == 3\n    b1 = isinstance(field_schema, dict) and field_schema.get('title') == 'Count title'\n    b2 = isinstance(field_schema, dict) and field_schema.get('description') == 'Count description'\n    b3 = isinstance(field_schema, dict) and field_schema.get('x-unit') == 'items'\n    b4 = 'count' in properties and 'item_count' not in properties\n    assert b0 and b1 and b2 and b3 and b4\n",
+  "initial_sha": "5b118f26162640b59c9acbeb33b3cd4fa273203094fd355116165660f812f7d1",
+  "self_check": {
+   "test_alias_and_schema_metadata": "b0 and b1 and b2 and b3 and b4",
+   "test_deprecated_field_access_warns": "b0 and b1 and b2",
+   "test_alias_acceptance_and_schema_name": "b0 and b1 and b2 and b3 and b4"
+  },
+  "contracts": {
+   "test_alias_and_schema_metadata": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3 and b4",
+    "B": "not b0 or not b1 or not b2 or not b3 or not b4",
+    "match": true,
+    "excerpt_hash": "232baa04c51cefab8f4c2d21f9a7cbba959441e6667fdbd66dec85852dbc36a7"
+   },
+   "test_deprecated_field_access_warns": {
+    "D": "True",
+    "G": "b0 and b1 and b2",
+    "B": "not b1",
+    "match": true,
+    "excerpt_hash": "f1111d563ce3e93e5ac90a0fc5b209db8cb1f9ee50b5234b7ce079c47ea859d3"
+   },
+   "test_alias_acceptance_and_schema_name": {
+    "D": "True",
+    "G": "b0 and b1 and b2 and b3 and b4",
+    "B": "not b0 or not b1 or not b2 or not b3 or not b4",
+    "match": true,
+    "excerpt_hash": "c7d144a4c2f87cc2631971d7f1cd05966b563a0e20842c206476964b31b49924"
+   }
+  },
+  "logs": {
+   "draft": [
+    "2fdb90abd772d641e3a05da0f1979cb6692b6abd4661619a12fbc91a410d59dd",
+    [
+     [
+      0,
+      30.1,
+      "1,871",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "8fc28a3c277a6cc4ed69f656aa8c948e8d9b44480d7c379ded62a8fd6ad8289a",
+    [
+     [
+      0,
+      28.1,
+      "6,974",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "da7ea18d8fbe815a76bfd145804cd996cd70e469bdfdde4aaec1861ed035c48c",
+    [
+     [
+      0,
+      26.0,
+      "2,227",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "035a92978fc9c9ebf694380e601f5f19f9ba7824ffa2d87596098a3f2599fb18",
+    [
+     [
+      0,
+      18.5,
+      "1,886",
+      0
+     ]
+    ]
+   ]
+  }
+ },
+ "1231-000": {
+  "source": "import itertools\nfrom more_itertools.more import split_before\n\ndef test_splits_before_each_matching_item():\n    result = list(split_before('aBcdE', str.isupper))\n    b0 = result == [['a'], ['B', 'c', 'd'], ['E']]\n    b1 = result == [['a', 'B'], ['c', 'd', 'E']]\n    b2 = isinstance(result, list) and all((isinstance(segment, list) for segment in result))\n    assert b0 and (not b1) and b2\n\ndef test_maxsplit_leaves_remaining_items_together():\n    result = list(split_before(range(7), lambda n: n % 2 == 0, maxsplit=2))\n    b0 = result == [[0], [1, 2], [3, 4, 5, 6]]\n    b1 = result == [[0, 1], [2, 3], [4, 5, 6]]\n    b2 = sum(map(len, result)) == 7\n    assert b0 and (not b1) and b2\n\ndef test_zero_maxsplit_returns_unsplit_iterable():\n    result = list(split_before([3, 1, 4], lambda n: n % 2 == 0, maxsplit=0))\n    b0 = result == [[3, 1, 4]]\n    b1 = result == [[3], [1], [4]]\n    b2 = isinstance(result, list) and all((isinstance(segment, list) for segment in result))\n    assert b0 and (not b1) and b2\n",
+  "initial_sha": "fa6c3ac84aa2b5d623a991c2c3d4f7da9d4d987a79ebda40ad136f83a63a7600",
+  "self_check": {
+   "test_splits_before_each_matching_item": "b0 and not b1 and b2",
+   "test_maxsplit_leaves_remaining_items_together": "b0 and not b1 and b2",
+   "test_zero_maxsplit_returns_unsplit_iterable": "b0 and not b1 and b2"
+  },
+  "contracts": {
+   "test_splits_before_each_matching_item": {
+    "D": "True",
+    "G": "b0 and b2",
+    "B": "b1",
+    "match": true,
+    "excerpt_hash": "37065764a35084b7fe89e180146814663a9acefdb6886ce7f3da94bdff25eb9f"
+   },
+   "test_maxsplit_leaves_remaining_items_together": {
+    "D": "True",
+    "G": "b0 and b2",
+    "B": "b1",
+    "match": true,
+    "excerpt_hash": "e1c703406d2ddaed76fd0056e4fa34f8bea4c4f9a9b50867b4f1c86a890c8b3a"
+   },
+   "test_zero_maxsplit_returns_unsplit_iterable": {
+    "D": "True",
+    "G": "b0 and b2",
+    "B": "b1",
+    "match": true,
+    "excerpt_hash": "51ffe59ab2e010d7780ca6367a7e4a93faf71a21e22d823bcf531ac5aa4fbdb4"
+   }
+  },
+  "logs": {
+   "draft": [
+    "61f2829b032a079630c74d48d4b4630f25c93ee01c546f5c67ce51a99d35b222",
+    [
+     [
+      0,
+      31.2,
+      "2,213",
+      0
+     ]
+    ]
+   ],
+   "review": [
+    "23b24c0a4429f6444fa84be175c9591795d8461c5a63bc9b5365f3ccc801a2a2",
+    [
+     [
+      0,
+      37.9,
+      "2,625",
+      0
+     ]
+    ]
+   ],
+   "contract": [
+    "7559c89e679634d18586009c44d6472bee3d3b03ec2ad1c9f8df3966da2a2411",
+    [
+     [
+      0,
+      31.0,
+      "2,465",
+      0
+     ]
+    ]
+   ],
+   "self": [
+    "0906b5cf530b87d1e0c4901aa8b0c2b3d35d0a1612c592fda728fda3fb4f0f3c",
+    [
+     [
+      0,
+      15.2,
+      "2,203",
+      0
+     ]
+    ]
+   ]
+  }
+ }
+}
