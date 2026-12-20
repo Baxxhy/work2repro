@@ -1,0 +1,256 @@
+{
+ "pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S18": {
+  "text": "indicator : bool or str, default False — \"If True, adds a column to the output DataFrame called \"_merge\" with information on the source of each row. The column can be given a different name by providing a string argument. The column will have a Categorical type with the value of \"left_only\" for observations whose merge key only appears in the left DataFrame, \"right_only\" for observations whose merge key only appears in the right DataFrame, and \"both\" if the observation's merge key is found in both DataFrames.\"",
+  "code": "import pandas as pd\nimport pandas.testing as pdt\n\ntarget = pd.merge\n\ndef build_cases():\n    L = pd.DataFrame({'k':[1,2,2,4], 'lv':['a','b','c','d']})\n    R = pd.DataFrame({'k':[2,3,3,4], 'rv':['u','v','w','x']})\n    yield {'args':(L,R), 'kwargs':{'on':'k'}}\n    for how in ('inner','left','right','outer'):\n        for ind in (True, 'origin'):\n            yield {'args':(L,R), 'kwargs':{'on':'k','how':how,'indicator':ind}}\n    # Empty sides and disjoint keys expose all one-sided labels.\n    yield {'args':(L.iloc[:0],R), 'kwargs':{'on':'k','how':'outer','indicator':True}}\n    yield {'args':(L,R.iloc[:0]), 'kwargs':{'on':'k','how':'outer','indicator':'src'}}\n    # Null keys are matched by pandas merge and must be labeled as shared.\n    ln=pd.DataFrame({'k':[None,1], 'a':[0,1]}); rn=pd.DataFrame({'k':[None,2], 'b':[0,2]})\n    yield {'args':(ln,rn), 'kwargs':{'on':'k','how':'outer','indicator':True}}\n\ndef _keyset(df, keys):\n    vals=[]\n    for row in df[keys].itertuples(index=False, name=None):\n        vals.append(tuple(('__NA__',) if pd.isna(x) else ('__V__', x) for x in row))\n    return set(vals)\n\ndef check_case(case):\n    args=case['args']; kw=case['kwargs']\n    indicator=kw.get('indicator', False)\n    result=target(*args, **kw)\n    if indicator is False:\n        return\n    col='_merge' if indicator is True else indicator\n    assert col in result.columns\n    assert isinstance(result[col].dtype, pd.CategoricalDtype)\n    assert set(result[col].dropna().astype(object)).issubset({'left_only','right_only','both'})\n    on=kw.get('on')\n    if on is None:\n        lo=kw.get('left_on'); ro=kw.get('right_on')\n        if lo is not None and ro is not None and not kw.get('left_index') and not kw.get('right_index'):\n            lk=[lo] if isinstance(lo,str) else list(lo); rk=[ro] if isinstance(ro,str) else list(ro)\n            outkeys=lk\n        elif lo is None and ro is None and not kw.get('left_index') and not kw.get('right_index'):\n            lk=sorted(set(args[0].columns)&set(args[1].columns)); rk=lk; outkeys=lk\n        else:\n            return\n    else:\n        lk=[on] if isinstance(on,str) else list(on); rk=lk; outkeys=lk\n    if not all(isinstance(x,str) for x in lk+rk):\n        return\n    ls=_keyset(args[0],lk); rs=_keyset(args[1],rk)\n    if lk != rk:\n        # Result carries left-key names; aligned by key position.\n        pass\n    counts=[]\n    for row in result[outkeys].itertuples(index=False,name=None):\n        key=tuple(('__NA__',) if pd.isna(x) else ('__V__',x) for x in row)\n        expected='both' if key in ls and key in rs else ('left_only' if key in ls else 'right_only')\n        counts.append(expected)\n    assert list(result[col].astype(object)) == counts\n",
+  "ids": [
+   "line 9 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"on\": \"k\"}}",
+   "line 12 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"on\": \"k\", \"how\": \"inner\", \"indicator\": \"True\"}}",
+   "line 12 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"on\": \"k\", \"how\": \"inner\", \"indicator\": \"origin\"}}",
+   "line 12 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"on\": \"k\", \"how\": \"left\", \"indicator\": \"True\"}}",
+   "line 12 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"on\": \"k\", \"how\": \"left\", \"indicator\": \"origin\"}}",
+   "line 12 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"on\": \"k\", \"how\": \"right\", \"indicator\": \"True\"}}",
+   "line 12 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"on\": \"k\", \"how\": \"right\", \"indicator\": \"origin\"}}",
+   "line 12 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"on\": \"k\", \"how\": \"outer\", \"indicator\": \"True\"}}",
+   "line 12 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"on\": \"k\", \"how\": \"outer\", \"indicator\": \"origin\"}}",
+   "line 14 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"on\": \"k\", \"how\": \"outer\", \"indicator\": \"True\"}}",
+   "line 15 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"on\": \"k\", \"how\": \"outer\", \"indicator\": \"src\"}}",
+   "line 18 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"on\": \"k\", \"how\": \"outer\", \"indicator\": \"True\"}}"
+  ],
+  "signature": "(left: 'DataFrame | Series', right: 'DataFrame | Series', how: 'MergeHow' = 'inner', on: 'IndexLabel | AnyArrayLike | None' = None, left_on: 'IndexLabel | AnyArrayLike | None' = None, right_on: 'IndexLabel | AnyArrayLike | None' = None, left_index: 'bool' = False, right_index: 'bool' = False, sort: 'bool' = False, suffixes: 'Suffixes' = ('_x', '_y'), copy: 'bool | lib.NoDefault' = <no_default>, indicator: 'str | bool' = False, validate: 'str | None' = None) -> 'DataFrame'",
+  "repo": "pandas-dev__pandas",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    9
+   ],
+   "Formal1": [
+    12
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    9,
+    10,
+    12
+   ],
+   "Formal3": [
+    1,
+    3,
+    12
+   ]
+  }
+ },
+ "pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S7": {
+  "text": "how : {'left', 'right', 'outer', 'inner', 'cross', 'left_anti', 'right_anti'}, default 'inner' — \"Type of merge to be performed.\"",
+  "code": "import pandas as pd\n\ntarget = pd.merge\n_ALLOWED = {'left', 'right', 'outer', 'inner', 'cross', 'left_anti', 'right_anti'}\n\ndef build_cases():\n    left = pd.DataFrame({'key': [1, 2, 4], 'left_value': ['a', 'b', 'd']})\n    right = pd.DataFrame({'key': [2, 3, 4], 'right_value': ['B', 'C', 'D']})\n    yield {'args': (left, right), 'kwargs': {}}\n    for how in ('left', 'right', 'outer', 'inner', 'cross', 'left_anti', 'right_anti'):\n        yield {'args': (left, right), 'kwargs': {'how': how}}\n\ndef check_case(case):\n    how = case['kwargs'].get('how', 'inner')\n    try:\n        result = target(*case['args'], **case['kwargs'])\n    except Exception as exc:\n        if how in _ALLOWED:\n            raise AssertionError('documented merge type failed') from exc\n        return\n    if 'how' not in case['kwargs']:\n        try:\n            inner = target(*case['args'], **dict(case['kwargs'], how='inner'))\n        except Exception as exc:\n            raise AssertionError('explicit inner merge failed') from exc\n        pd.testing.assert_frame_equal(result, inner)\n",
+  "ids": [
+   "line 9 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {}}",
+   "line 11 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"how\": \"left\"}}",
+   "line 11 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"how\": \"right\"}}",
+   "line 11 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"how\": \"outer\"}}",
+   "line 11 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"how\": \"inner\"}}",
+   "line 11 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"how\": \"cross\"}}",
+   "line 11 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"how\": \"left_anti\"}}",
+   "line 11 {\"args\": [\"<DataFrame>\", \"<DataFrame>\"], \"kwargs\": {\"how\": \"right_anti\"}}"
+  ],
+  "signature": "(left: 'DataFrame | Series', right: 'DataFrame | Series', how: 'MergeHow' = 'inner', on: 'IndexLabel | AnyArrayLike | None' = None, left_on: 'IndexLabel | AnyArrayLike | None' = None, right_on: 'IndexLabel | AnyArrayLike | None' = None, left_index: 'bool' = False, right_index: 'bool' = False, sort: 'bool' = False, suffixes: 'Suffixes' = ('_x', '_y'), copy: 'bool | lib.NoDefault' = <no_default>, indicator: 'str | bool' = False, validate: 'str | None' = None) -> 'DataFrame'",
+  "repo": "pandas-dev__pandas",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    1
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    1,
+    2,
+    4
+   ],
+   "Formal3": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "pandas-dev__pandas.82fa2715.test_merge_antijoin.921feefe.lv1_S28": {
+  "text": "copy : bool — \"Whether to copy the data. When True and concat_axis is 0, forces a copy of the data to avoid modifying the original managers.\"",
+  "code": "import inspect\nimport pandas as pd\nfrom pandas import concat\n\ntarget = concat\n\ndef build_cases():\n    yield {\"args\": ([pd.DataFrame({\"x\": [1, 2]})],), \"kwargs\": {\"axis\": 0, \"copy\": True}}\n    yield {\"args\": ([pd.DataFrame({\"x\": [1]}), pd.DataFrame({\"x\": [2]})],), \"kwargs\": {\"axis\": 0, \"copy\": True}}\n    yield {\"args\": ([pd.DataFrame({\"x\": [1]}), pd.DataFrame({\"y\": [2]})],), \"kwargs\": {\"axis\": 0, \"copy\": True}}\n    yield {\"args\": ([pd.DataFrame({\"x\": [1]}), pd.DataFrame({\"x\": [2]})],), \"kwargs\": {\"axis\": 1, \"copy\": True}}\n    yield {\"args\": ([pd.Series([1, 2])],), \"kwargs\": {\"axis\": 0, \"copy\": True}}\n    yield {\"args\": ([pd.Series([1]), pd.Series([2])],), \"kwargs\": {\"axis\": 0, \"copy\": True}}\n    yield {\"args\": ([pd.DataFrame({\"x\": [1]})],), \"kwargs\": {\"axis\": 0, \"copy\": False}}\n\ndef check_case(case):\n    bound = inspect.signature(target).bind_partial(*case[\"args\"], **case[\"kwargs\"])\n    vals = bound.arguments\n    if vals.get(\"copy\", False) is not True or vals.get(\"axis\", 0) not in (0, \"index\", \"rows\"):\n        target(*case[\"args\"], **case[\"kwargs\"])\n        return\n    objs_arg = vals.get(\"objs\")\n    originals = list(objs_arg) if isinstance(objs_arg, (list, tuple)) else []\n    try:\n        result = target(*case[\"args\"], **case[\"kwargs\"])\n    except Exception as exc:\n        raise AssertionError(\"copy=True vertical concat failed\") from exc\n    if isinstance(result, pd.DataFrame) and originals and all(isinstance(o, pd.DataFrame) for o in originals):\n        before = [o.copy(deep=True) for o in originals]\n        if result.size:\n            value = result.iloc[0, 0]\n            result.iloc[0, 0] = value + \"_changed\" if isinstance(value, str) else value + 1\n            for old, snap in zip(originals, before):\n                pd.testing.assert_frame_equal(old, snap)\n    elif isinstance(result, pd.Series) and originals and all(isinstance(o, pd.Series) for o in originals):\n        before = [o.copy(deep=True) for o in originals]\n        if len(result):\n            value = result.iloc[0]\n            result.iloc[0] = value + \"_changed\" if isinstance(value, str) else value + 1\n            for old, snap in zip(originals, before):\n                pd.testing.assert_series_equal(old, snap)\n",
+  "ids": [
+   "line 8 {\"args\": [[\"...\"]], \"kwargs\": {\"axis\": \"0\", \"copy\": \"True\"}}",
+   "line 9 {\"args\": [[\"...\", \"...\"]], \"kwargs\": {\"axis\": \"0\", \"copy\": \"True\"}}",
+   "line 10 {\"args\": [[\"...\", \"...\"]], \"kwargs\": {\"axis\": \"0\", \"copy\": \"True\"}}",
+   "line 11 {\"args\": [[\"...\", \"...\"]], \"kwargs\": {\"axis\": \"1\", \"copy\": \"True\"}}",
+   "line 12 {\"args\": [[\"...\"]], \"kwargs\": {\"axis\": \"0\", \"copy\": \"True\"}}",
+   "line 13 {\"args\": [[\"...\", \"...\"]], \"kwargs\": {\"axis\": \"0\", \"copy\": \"True\"}}",
+   "line 14 {\"args\": [[\"...\"]], \"kwargs\": {\"axis\": \"0\", \"copy\": \"False\"}}"
+  ],
+  "signature": "(objs: 'Iterable[Series | DataFrame] | Mapping[HashableT, Series | DataFrame]', *, axis: 'Axis' = 0, join: 'str' = 'outer', ignore_index: 'bool' = False, keys: 'Iterable[Hashable] | None' = None, levels=None, names: 'list[HashableT] | None' = None, verify_integrity: 'bool' = False, sort: 'bool' = False, copy: 'bool | lib.NoDefault' = <no_default>) -> 'DataFrame | Series'",
+  "repo": "pandas-dev__pandas",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    2
+   ],
+   "Formal1": [
+    7
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    2,
+    3,
+    6
+   ],
+   "Formal3": [
+    1,
+    4,
+    7
+   ]
+  }
+ },
+ "pandas-dev__pandas.82fa2715.test_struct_accessor.3b465152.lv1_S14": {
+  "text": "Other pandas/numpy dtypes that can be converted via pa.from_numpy_dtype(). For other dtypes, attempts conversion using pa.from_numpy_dtype(). For dtype inputs that are not ArrowDtype, pa.DataType, DatetimeTZDtype, or None, the conversion must use pa.from_numpy_dtype(dtype) which accepts numpy-compatible dtype objects and returns the corresponding pyarrow DataType.",
+  "code": "import numpy as np\nimport pyarrow as pa\nfrom pandas.core.dtypes.dtypes import ArrowDtype\n\ntarget = ArrowDtype\n\ndef build_cases():\n    for d in [np.dtype('int8'), np.dtype('uint64'), np.dtype('float32'), np.dtype('bool'), np.dtype('datetime64[ns]'), np.dtype('timedelta64[us]')]:\n        yield {'args': (pa.from_numpy_dtype(d),), 'kwargs': {}}\n\ndef check_case(case):\n    arg = case['args'][0] if case['args'] else case['kwargs'].get('pyarrow_dtype')\n    assert isinstance(arg, pa.DataType)\n    result = target(*case['args'], **case['kwargs'])\n    assert isinstance(result, ArrowDtype)\n    assert result.pyarrow_dtype == arg\n",
+  "ids": [
+   "line 9 {\"args\": [\"<DataType>\"], \"kwargs\": {}}",
+   "line 9 {\"args\": [\"<DataType>\"], \"kwargs\": {}}",
+   "line 9 {\"args\": [\"<DataType>\"], \"kwargs\": {}}",
+   "line 9 {\"args\": [\"<DataType>\"], \"kwargs\": {}}",
+   "line 9 {\"args\": [\"<TimestampType>\"], \"kwargs\": {}}",
+   "line 9 {\"args\": [\"<DurationType>\"], \"kwargs\": {}}"
+  ],
+  "signature": "(pyarrow_dtype: 'pa.DataType') -> 'None'",
+  "repo": "pandas-dev__pandas",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    5
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    1,
+    5,
+    6
+   ],
+   "Formal3": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "pandas-dev__pandas.82fa2715.test_struct_accessor.3b465152.lv1_S2": {
+  "text": "Return the dtype object of each child field of the struct. Returns: pandas.Series — The data type of each child field ... values containing the corresponding ArrowDtype objects. Example: `s.struct.dtypes` yields `version int64[pyarrow]` / `project string[pyarrow]`, and for nested struct types `info struct<id: int32, name: string>[pyarrow]` / `value double[pyarrow]`.",
+  "code": "import pyarrow as pa\nfrom pandas import ArrowDtype, Series\nfrom pandas._testing import assert_series_equal\nfrom pandas.core.arrays.arrow.accessors import StructAccessor\n\n# The property getter is the implementation callable; each case supplies its accessor.\ntarget = StructAccessor.dtypes.fget\n\n\ndef build_cases():\n    types = [\n        pa.struct([('version', pa.int64()), ('project', pa.string())]),\n        pa.struct([\n            ('info', pa.struct([('id', pa.int32()), ('name', pa.string())])),\n            ('value', pa.float64()),\n        ]),\n        pa.struct([]),\n        pa.struct([\n            ('flag', pa.bool_()), ('items', pa.list_(pa.int16())),\n            ('when', pa.timestamp('ns', tz='UTC')),\n        ]),\n    ]\n    for typ in types:\n        data = Series([], dtype=ArrowDtype(typ))\n        yield {'args': (StructAccessor(data),), 'kwargs': {}}\n\n\ndef check_case(case):\n    args = case['args']\n    accessor = args[0]\n    struct_type = accessor._data.dtype.pyarrow_dtype\n    try:\n        result = target(*args, **case['kwargs'])\n    except Exception as err:\n        raise AssertionError('struct.dtypes must return a Series of child ArrowDtype values') from err\n    expected = Series(\n        [ArrowDtype(struct_type.field(i).type) for i in range(struct_type.num_fields)],\n        index=[struct_type.field(i).name for i in range(struct_type.num_fields)],\n        dtype=object,\n    )\n    assert_series_equal(result, expected)\n",
+  "ids": [
+   "line 25 {\"args\": [\"<StructAccessor>\"], \"kwargs\": {}}",
+   "line 25 {\"args\": [\"<StructAccessor>\"], \"kwargs\": {}}",
+   "line 25 {\"args\": [\"<StructAccessor>\"], \"kwargs\": {}}",
+   "line 25 {\"args\": [\"<StructAccessor>\"], \"kwargs\": {}}"
+  ],
+  "signature": "(self) -> 'Series'",
+  "repo": "pandas-dev__pandas",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    2
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    1,
+    2,
+    4
+   ],
+   "Formal3": [
+    1,
+    2,
+    3
+   ]
+  }
+ }
+}

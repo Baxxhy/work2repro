@@ -1,0 +1,256 @@
+{
+ "pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S11": {
+  "text": "build: BuildConfig instance containing build-related settings including targets, dependencies, and hooks",
+  "code": "import sys\nsys.path.insert(0, \"/testbed/src\")\nfrom hatch.project.config import ProjectConfig, BuildConfig\n\ntarget = ProjectConfig.build.func\n\ndef build_cases():\n    configs = [\n        {},\n        {\"build\": {\"directory\": \"dist\", \"dependencies\": [\"dep-a\"], \"hooks\": {\"custom\": {\"x\": 1}}, \"targets\": {\"wheel\": {\"dependencies\": [\"dep-b\"]}}}},\n        {\"build\": {\"targets\": {\"sdist\": {}}, \"dependencies\": []}},\n    ]\n    for config in configs:\n        yield {\"args\": (ProjectConfig(\".\", config),), \"kwargs\": {}}\n\ndef check_case(case):\n    try:\n        result = target(*case[\"args\"], **case[\"kwargs\"])\n    except Exception as exc:\n        raise AssertionError(\"build must provide a BuildConfig instance\") from exc\n    assert isinstance(result, BuildConfig), \"build must provide a BuildConfig instance\"\n",
+  "ids": [
+   "line 14 {\"args\": [\"<ProjectConfig>\"], \"kwargs\": {}}",
+   "line 14 {\"args\": [\"<ProjectConfig>\"], \"kwargs\": {}}",
+   "line 14 {\"args\": [\"<ProjectConfig>\"], \"kwargs\": {}}"
+  ],
+  "signature": "(self)",
+  "repo": "pypa__hatch",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    1
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    1,
+    2,
+    3
+   ],
+   "Formal3": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S23": {
+  "text": "Comprehensive validation with detailed error messages",
+  "code": "from hatchling.metadata.core import CoreMetadata, ProjectMetadata\n\ntarget = CoreMetadata.validate_fields\n\ndef build_cases():\n    for project in ({'name': 'demo', 'version': '1.2.3'}, {'name': 4}, {'name': 'demo', 'version': 'not a version'}, {'name': 'demo', 'description': 4}, {'name': 'demo', 'keywords': [1]}, {'name': 'bad name', 'version': '1.0'}, {'name': 'demo', 'authors': [1]}, {'name': 'demo', 'dependencies': [1]}, {'name': 'demo', 'readme': {'content-type': 'bogus', 'text': 'x'}}, {'name': 'demo', 'urls': {'bad': 1}}, {'name': 'demo', 'classifiers': [1]}):\n        instance = ProjectMetadata('/tmp', None, {'project': project}).core\n        yield {'args': (instance,), 'kwargs': {}}\n\ndef check_case(case):\n    try:\n        result = target(*case['args'], **case['kwargs'])\n    except Exception as exc:\n        message = str(exc)\n        assert message.strip(), 'validation exception must include a detailed error message'\n        assert len(message.strip()) >= 8, 'validation error message is not sufficiently descriptive'\n    else:\n        assert result is None\n",
+  "ids": [
+   "line 8 {\"args\": [\"<CoreMetadata>\"], \"kwargs\": {}}",
+   "line 8 {\"args\": [\"<CoreMetadata>\"], \"kwargs\": {}}",
+   "line 8 {\"args\": [\"<CoreMetadata>\"], \"kwargs\": {}}",
+   "line 8 {\"args\": [\"<CoreMetadata>\"], \"kwargs\": {}}",
+   "line 8 {\"args\": [\"<CoreMetadata>\"], \"kwargs\": {}}",
+   "line 8 {\"args\": [\"<CoreMetadata>\"], \"kwargs\": {}}",
+   "line 8 {\"args\": [\"<CoreMetadata>\"], \"kwargs\": {}}",
+   "line 8 {\"args\": [\"<CoreMetadata>\"], \"kwargs\": {}}",
+   "line 8 {\"args\": [\"<CoreMetadata>\"], \"kwargs\": {}}",
+   "line 8 {\"args\": [\"<CoreMetadata>\"], \"kwargs\": {}}",
+   "line 8 {\"args\": [\"<CoreMetadata>\"], \"kwargs\": {}}"
+  ],
+  "signature": "(self) -> 'None'",
+  "repo": "pypa__hatch",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    2
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    2,
+    6,
+    9
+   ],
+   "Formal3": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S62": {
+  "text": "Cross-platform command execution and process management; Platform-agnostic shell command formatting and execution; Handle cross-platform differences in command execution and path handling",
+  "code": "from hatch.utils.platform import Platform\n\n_instance = Platform()\ntarget = _instance.format_for_subprocess\n\ndef build_cases():\n    commands = ([\"tool\", \"two words\", \"\"], [], \"\", \"tool two words\", \"tool 'two words'\", 'tool \"two words\"', \"a\\\\b\\\\c\", \"python -c \\\"print(1)\\\"\")\n    for command in commands:\n        for shell in (False, True):\n            yield {\"args\": (command,), \"kwargs\": {\"shell\": shell}}\n\ndef check_case(case):\n    command = case[\"args\"][0]\n    shell = case[\"kwargs\"][\"shell\"]\n    try:\n        result = target(*case[\"args\"], **case[\"kwargs\"])\n    except Exception as exc:\n        raise AssertionError(\"command formatting must succeed for valid commands\") from exc\n    if isinstance(command, list) or shell or _instance.windows:\n        assert result == command\n    else:\n        import shlex\n        assert result == shlex.split(command)\n",
+  "ids": [
+   "line 10 {\"args\": [[\"...\", \"...\", \"...\"]], \"kwargs\": {\"shell\": \"False\"}}",
+   "line 10 {\"args\": [[\"...\", \"...\", \"...\"]], \"kwargs\": {\"shell\": \"True\"}}",
+   "line 10 {\"args\": [[]], \"kwargs\": {\"shell\": \"False\"}}",
+   "line 10 {\"args\": [[]], \"kwargs\": {\"shell\": \"True\"}}",
+   "line 10 {\"args\": [\"\"], \"kwargs\": {\"shell\": \"False\"}}",
+   "line 10 {\"args\": [\"\"], \"kwargs\": {\"shell\": \"True\"}}",
+   "line 10 {\"args\": [\"tool two words\"], \"kwargs\": {\"shell\": \"False\"}}",
+   "line 10 {\"args\": [\"tool two words\"], \"kwargs\": {\"shell\": \"True\"}}",
+   "line 10 {\"args\": [\"tool 'two words'\"], \"kwargs\": {\"shell\": \"False\"}}",
+   "line 10 {\"args\": [\"tool 'two words'\"], \"kwargs\": {\"shell\": \"True\"}}",
+   "line 10 {\"args\": [\"tool \\\"two words\\\"\"], \"kwargs\": {\"shell\": \"False\"}}",
+   "line 10 {\"args\": [\"tool \\\"two words\\\"\"], \"kwargs\": {\"shell\": \"True\"}}",
+   "line 10 {\"args\": [\"a\\\\b\\\\c\"], \"kwargs\": {\"shell\": \"False\"}}",
+   "line 10 {\"args\": [\"a\\\\b\\\\c\"], \"kwargs\": {\"shell\": \"True\"}}",
+   "line 10 {\"args\": [\"python -c \\\"print(1)\\\"\"], \"kwargs\": {\"shell\": \"False\"}}",
+   "line 10 {\"args\": [\"python -c \\\"print(1)\\\"\"], \"kwargs\": {\"shell\": \"True\"}}"
+  ],
+  "signature": "(command: 'str | list[str]', *, shell: 'bool') -> 'str | list[str]'",
+  "repo": "pypa__hatch",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    1
+   ],
+   "Formal1": [
+    14
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    1,
+    11,
+    13
+   ],
+   "Formal3": [
+    8,
+    10,
+    14
+   ]
+  }
+ },
+ "pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S10": {
+  "text": "Attributes: root: The root directory path of the project; config: Raw configuration dictionary from pyproject.toml; plugin_manager: Plugin manager instance for handling extensions and collectors. Initialize with project root and parsed config: ProjectConfig(root=..., config=..., plugin_manager=plugin_manager)",
+  "code": "from hatch.project.config import ProjectConfig\n\ntarget = ProjectConfig\n\n\ndef build_cases():\n    from pathlib import Path\n    from hatch.plugin.manager import PluginManager\n\n    yield {\"args\": (Path('/project'), {}, PluginManager()), \"kwargs\": {}}\n    yield {\"args\": (), \"kwargs\": {\"root\": Path('/workspace/app'), \"config\": {\"name\": \"demo\", \"env\": {\"x\": 1}}, \"plugin_manager\": PluginManager()}}\n    yield {\"args\": (\"relative/project\", {\"arbitrary\": [1, None]}, PluginManager()), \"kwargs\": {}}\n    yield {\"args\": (Path('/project with spaces'), {\"empty\": {}}, PluginManager()), \"kwargs\": {}}\n\n\ndef check_case(case):\n    try:\n        result = target(*case[\"args\"], **case[\"kwargs\"])\n    except Exception as exc:\n        raise AssertionError('ProjectConfig initialization must succeed for the supplied root, config, and plugin manager') from exc\n    root = case[\"kwargs\"].get(\"root\", case[\"args\"][0] if case[\"args\"] else None)\n    config = case[\"kwargs\"].get(\"config\", case[\"args\"][1] if len(case[\"args\"]) > 1 else None)\n    manager = case[\"kwargs\"].get(\"plugin_manager\", case[\"args\"][2] if len(case[\"args\"]) > 2 else None)\n    assert result.root == root\n    assert result.config == config\n    assert result.plugin_manager is manager\n",
+  "ids": [
+   "line 10 {\"args\": [\"<PosixPath>\", {}, \"<PluginManager>\"], \"kwargs\": {}}",
+   "line 11 {\"args\": [], \"kwargs\": {\"root\": \"<PosixPath>\", \"config\": {\"name\": \"...\", \"env\": \"...\"}, \"plugin_manager\": \"<PluginManager>\"}}",
+   "line 12 {\"args\": [\"relative/project\", {\"arbitrary\": \"...\"}, \"<PluginManager>\"], \"kwargs\": {}}",
+   "line 13 {\"args\": [\"<PosixPath>\", {\"empty\": \"...\"}, \"<PluginManager>\"], \"kwargs\": {}}"
+  ],
+  "signature": "(root, config, plugin_manager=None)",
+  "repo": "pypa__hatch",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    1
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    1,
+    2,
+    4
+   ],
+   "Formal3": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S74": {
+  "text": "The generated configuration includes project-specific settings like the package name for isort's known-first-party setting, derived from the environment metadata.",
+  "code": "import re\nfrom types import SimpleNamespace\nfrom pathlib import Path\nimport tomli as tomllib\nfrom hatch.cli.fmt.core import StaticAnalysisEnvironment\n\ntarget = StaticAnalysisEnvironment.construct_config_file\n\n\ndef build_cases():\n    for name, preview in ((\"My.App\", False), (\"demo-package\", True), (\"single_name\", False)):\n        env = SimpleNamespace(metadata=SimpleNamespace(name=name), root=Path(\"/nonexistent/hatch-oracle\"))\n        receiver = StaticAnalysisEnvironment(env)\n        yield {\"args\": (receiver,), \"kwargs\": {\"preview\": preview}}\n\n\ndef check_case(case):\n    receiver = case[\"args\"][0]\n    name = receiver.env.metadata.name\n    try:\n        contents = target(*case[\"args\"], **case[\"kwargs\"])\n    except Exception as exc:\n        raise AssertionError(\"configuration generation must produce a configuration\") from exc\n    assert isinstance(contents, str)\n    parsed = tomllib.loads(contents)\n    isort = parsed.get(\"lint\", {}).get(\"isort\", {})\n    first_party = isort.get(\"known-first-party\", [])\n    derived_names = {name, name.lower(), name.replace(\"-\", \"_\").lower()}\n    assert any(candidate in first_party for candidate in derived_names)\n",
+  "ids": [
+   "line 14 {\"args\": [\"<StaticAnalysisEnvironment>\"], \"kwargs\": {\"preview\": \"False\"}}",
+   "line 14 {\"args\": [\"<StaticAnalysisEnvironment>\"], \"kwargs\": {\"preview\": \"True\"}}",
+   "line 14 {\"args\": [\"<StaticAnalysisEnvironment>\"], \"kwargs\": {\"preview\": \"False\"}}"
+  ],
+  "signature": "(self, *, preview: 'bool') -> 'str'",
+  "repo": "pypa__hatch",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    1
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    1,
+    2,
+    3
+   ],
+   "Formal3": [
+    1,
+    2,
+    3
+   ]
+  }
+ }
+}

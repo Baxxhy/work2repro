@@ -1,0 +1,228 @@
+{
+ "pydantic__pydantic.e1dcaf9e.test_deprecated_fields.40a2ec54.lv1_S20": {
+  "text": "title: Title to use when including this computed field in JSON Schema",
+  "code": "from pydantic.fields import computed_field\n\ntarget = computed_field\n\ndef _sample_property():\n    def field(self) -> int:\n        return 1\n    field.__name__ = 's20_title_field'\n    field.__qualname__ = 's20_title_field'\n    return property(field)\n\ndef build_cases():\n    for title in ('Custom title', '', 'Title with punctuation: 42!'):\n        yield {'args': (), 'kwargs': {'title': title}}\n\ndef check_case(case):\n    # A supplied string title is the text to use in the generated schema.\n    title = case['kwargs'].get('title')\n    try:\n        decorator = target(*case['args'], **case['kwargs'])\n        decorated = decorator(_sample_property())\n    except Exception as exc:\n        raise AssertionError('computed_field must accept and apply the requested title') from exc\n    if isinstance(title, str):\n        info = getattr(decorated, 'decorator_info', None)\n        assert info is not None, 'computed field must retain metadata for schema generation'\n        assert info.title == title, 'computed field schema title must equal the supplied title'\n",
+  "ids": [
+   "line 14 {\"args\": [], \"kwargs\": {\"title\": \"Custom title\"}}",
+   "line 14 {\"args\": [], \"kwargs\": {\"title\": \"\"}}",
+   "line 14 {\"args\": [], \"kwargs\": {\"title\": \"Title with punctuation: 42!\"}}"
+  ],
+  "signature": "(func: 'PropertyT | None' = None, /, *, alias: 'str | None' = None, alias_priority: 'int | None' = None, title: 'str | None' = None, field_title_generator: 'Callable[[str, ComputedFieldInfo], str] | None' = None, description: 'str | None' = None, deprecated: 'Deprecated | str | bool | None' = None, examples: 'list[Any] | None' = None, json_schema_extra: 'JsonDict | Callable[[JsonDict], None] | None' = None, repr: 'bool | None' = None, return_type: 'Any' = PydanticUndefined) -> 'PropertyT | Calla",
+  "repo": "pydantic__pydantic",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    3
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    1,
+    2,
+    3
+   ],
+   "Formal3": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "pydantic__pydantic.e1dcaf9e.test_pipeline.c9b08962.lv1_S20": {
+  "text": "Parameters: value (_OutT): The value that the pipeline output must not be equal to. The type should match the current output type of the pipeline.",
+  "code": "from typing import Any, Annotated\nfrom pydantic import TypeAdapter, ValidationError\nfrom pydantic.experimental.pipeline import _Pipeline\n\ntarget = _Pipeline.not_eq\n\ndef build_cases():\n    from pydantic.experimental.pipeline import validate_as\n    for tp, equal, unequal in ((int, 7, 8), (str, 'blocked', 'allowed'), (list[int], [1, 2], [2, 3])):\n        yield {'args': (validate_as(tp), equal), 'kwargs': {}}\n\ndef check_case(case):\n    try:\n        pipeline = target(*case['args'], **case['kwargs'])\n    except Exception as exc:\n        raise AssertionError('not_eq must produce a pipeline') from exc\n    assert isinstance(pipeline, _Pipeline)\n    forbidden = case['args'][1] if len(case['args']) > 1 else case['kwargs']['value']\n    adapter = TypeAdapter(Annotated[Any, pipeline])\n    try:\n        adapter.validate_python(forbidden)\n    except Exception:\n        pass\n    else:\n        raise AssertionError('pipeline accepted its forbidden output value')\n",
+  "ids": [
+   "line 10 {\"args\": [\"<_Pipeline>\", \"7\"], \"kwargs\": {}}",
+   "line 10 {\"args\": [\"<_Pipeline>\", \"blocked\"], \"kwargs\": {}}",
+   "line 10 {\"args\": [\"<_Pipeline>\", [\"...\", \"...\"]], \"kwargs\": {}}"
+  ],
+  "signature": "(self: '_Pipeline[_InT, _OutT]', value: '_OutT') -> '_Pipeline[_InT, _OutT]'",
+  "repo": "pydantic__pydantic",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    3
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    1,
+    2,
+    3
+   ],
+   "Formal3": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "pydantic__pydantic.e1dcaf9e.test_pipeline.c9b08962.lv1_S36": {
+  "text": "Parameters: suffix (str): The suffix string to check for at the end of the input string.",
+  "code": "from pydantic.experimental.pipeline import _Pipeline\n\ntarget = _Pipeline.str_ends_with\n\ndef build_cases():\n    for suffix in ('', 'x', 'end', 'with spaces', '🙂'):\n        yield {'args': (_Pipeline(()), suffix), 'kwargs': {}}\n\ndef check_case(case):\n    try:\n        target(*case['args'], **case['kwargs'])\n    except Exception:\n        # The supplied specification describes the parameter only; it does not\n        # promise that the operation completes or specify its result.\n        pass\n",
+  "ids": [
+   "line 7 {\"args\": [\"<_Pipeline>\", \"\"], \"kwargs\": {}}",
+   "line 7 {\"args\": [\"<_Pipeline>\", \"x\"], \"kwargs\": {}}",
+   "line 7 {\"args\": [\"<_Pipeline>\", \"end\"], \"kwargs\": {}}",
+   "line 7 {\"args\": [\"<_Pipeline>\", \"with spaces\"], \"kwargs\": {}}",
+   "line 7 {\"args\": [\"<_Pipeline>\", \"🙂\"], \"kwargs\": {}}"
+  ],
+  "signature": "(self: '_Pipeline[_InT, str]', suffix: 'str') -> '_Pipeline[_InT, str]'",
+  "repo": "pydantic__pydantic",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    2
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    2,
+    3,
+    4
+   ],
+   "Formal3": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "pydantic__pydantic.e1dcaf9e.test_titles.e806bda8.lv1_S4": {
+  "text": "Convert a Pydantic FieldInfo object to a standard library dataclasses.Field object.\n\nThis function transforms a Pydantic field definition into a format that can be understood by the standard library's dataclasses module. It preserves important field attributes like description, kw_only behavior, and repr settings while making them compatible with stdlib dataclass construction.",
+  "code": "import dataclasses\nfrom pydantic.fields import FieldInfo\nfrom pydantic._internal._dataclasses import as_dataclass_field\n\ntarget = as_dataclass_field\n\ndef build_cases():\n    yield {'args': (FieldInfo(description='field description'),), 'kwargs': {}}\n    yield {'args': (FieldInfo(default=7, description='with default', kw_only=True, repr=False),), 'kwargs': {}}\n    yield {'args': (FieldInfo(default_factory=list, description='factory', kw_only=False, repr=True),), 'kwargs': {}}\n    yield {'args': (FieldInfo(),), 'kwargs': {}}\n\ndef check_case(case):\n    source = case['args'][0] if case['args'] else case['kwargs'].get('pydantic_field')\n    try:\n        result = target(*case['args'], **case['kwargs'])\n    except Exception as exc:\n        raise AssertionError('FieldInfo must be converted to a stdlib dataclasses.Field') from exc\n    assert isinstance(source, FieldInfo)\n    assert isinstance(result, dataclasses.Field)\n    assert result.repr == source.repr\n    if source.kw_only is not None:\n        assert result.kw_only == source.kw_only\n    if source.description is not None:\n        if hasattr(result, 'doc'):\n            assert result.doc == source.description\n        else:\n            assert result.metadata.get('description') == source.description\n",
+  "ids": [
+   "line 8 {\"args\": [\"<FieldInfo>\"], \"kwargs\": {}}",
+   "line 9 {\"args\": [\"<FieldInfo>\"], \"kwargs\": {}}",
+   "line 10 {\"args\": [\"<FieldInfo>\"], \"kwargs\": {}}",
+   "line 11 {\"args\": [\"<FieldInfo>\"], \"kwargs\": {}}"
+  ],
+  "signature": "(pydantic_field: 'FieldInfo') -> 'dataclasses.Field[Any]'",
+  "repo": "pydantic__pydantic",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    2
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    1,
+    2,
+    3
+   ],
+   "Formal3": [
+    1,
+    2,
+    4
+   ]
+  }
+ },
+ "pydantic__pydantic.e1dcaf9e.test_titles.e806bda8.lv1_S19": {
+  "text": "repr: whether to include this computed field in model repr. Default is `False` for private properties and `True` for public properties.\n\nPrivate properties decorated with `@computed_field` have `repr=False` by default.\n\nManage private vs public property visibility and representation",
+  "code": "from functools import cached_property\nfrom pydantic.fields import _wrapped_property_is_private\n\ntarget = _wrapped_property_is_private\n\ndef _make(name, cached=False):\n    def getter(self): return 1\n    getter.__name__ = name\n    return cached_property(getter) if cached else property(getter)\n\ndef build_cases():\n    for name, cached in [\n        (\"visible\", False), (\"_hidden\", False), (\"__private\", False),\n        (\"__dunder__\", False), (\"_\", False), (\"visible_cached\", True),\n        (\"_hidden_cached\", True), (\"__cached__\", True),\n    ]:\n        yield {\"args\": (_make(name, cached),), \"kwargs\": {}}\n\ndef check_case(case):\n    prop = case[\"args\"][0]\n    if isinstance(prop, cached_property):\n        name = prop.func.__name__\n    else:\n        assert isinstance(prop, property) and prop.fget is not None\n        name = prop.fget.__name__\n    expected_private = name.startswith(\"_\") and not (name.startswith(\"__\") and name.endswith(\"__\"))\n    try:\n        result = target(*case[\"args\"], **case[\"kwargs\"])\n    except Exception as exc:\n        raise AssertionError(\"private-property detection must complete normally\") from exc\n    assert result is expected_private\n",
+  "ids": [
+   "line 17 {\"args\": [\"<property>\"], \"kwargs\": {}}",
+   "line 17 {\"args\": [\"<property>\"], \"kwargs\": {}}",
+   "line 17 {\"args\": [\"<property>\"], \"kwargs\": {}}",
+   "line 17 {\"args\": [\"<property>\"], \"kwargs\": {}}",
+   "line 17 {\"args\": [\"<property>\"], \"kwargs\": {}}",
+   "line 17 {\"args\": [\"<cached_property>\"], \"kwargs\": {}}",
+   "line 17 {\"args\": [\"<cached_property>\"], \"kwargs\": {}}",
+   "line 17 {\"args\": [\"<cached_property>\"], \"kwargs\": {}}"
+  ],
+  "signature": "(property_: 'cached_property | property') -> 'bool'",
+  "repo": "pydantic__pydantic",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    2
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    2,
+    6,
+    8
+   ],
+   "Formal3": [
+    1,
+    2,
+    3
+   ]
+  }
+ }
+}

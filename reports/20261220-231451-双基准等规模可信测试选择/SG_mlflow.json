@@ -1,0 +1,244 @@
+{
+ "mlflow__mlflow.93dab383.test_databricks.cbc54e8c.lv1_S26": {
+  "text": "Authentication is handled automatically based on the credentials provided in host_creds (username/password, token, client certificates, AWS SigV4, etc.).",
+  "code": "from unittest.mock import patch\nfrom mlflow.utils.rest_utils import http_request as target, MlflowHostCreds\n\ndef build_cases():\n    return [\n      {\"args\": (MlflowHostCreds(\"http://example.test\", username=\"user\", password=\"pass\"), \"/\" , \"GET\"), \"kwargs\": {}},\n      {\"args\": (MlflowHostCreds(\"http://example.test\", token=\"bearer\"), \"/\", \"GET\"), \"kwargs\": {}},\n      {\"args\": (MlflowHostCreds(\"http://example.test\", client_cert_path=\"client.pem\"), \"/\", \"GET\"), \"kwargs\": {}},\n      {\"args\": (MlflowHostCreds(\"http://example.test\", aws_sigv4=True), \"/\", \"GET\"), \"kwargs\": {}},\n    ]\n\ndef check_case(case):\n    # The contract requires the request path to process host credentials automatically.\n    # Avoid network I/O while preserving the production callable.\n    with patch(\"mlflow.utils.rest_utils._get_http_response_with_retries\") as req:\n        req.return_value = object()\n        try:\n            target(*case[\"args\"], **case[\"kwargs\"])\n        except Exception as e:\n            raise AssertionError(\"credential-based request handling must complete\") from e\n",
+  "ids": [
+   "line 0 {\"args\": [\"<MlflowHostCreds>\", \"/\", \"GET\"], \"kwargs\": {}}",
+   "line 0 {\"args\": [\"<MlflowHostCreds>\", \"/\", \"GET\"], \"kwargs\": {}}",
+   "line 0 {\"args\": [\"<MlflowHostCreds>\", \"/\", \"GET\"], \"kwargs\": {}}",
+   "line 0 {\"args\": [\"<MlflowHostCreds>\", \"/\", \"GET\"], \"kwargs\": {}}"
+  ],
+  "signature": "(host_creds, endpoint, method, max_retries=None, backoff_factor=None, backoff_jitter=None, extra_headers=None, retry_codes=frozenset({504, 429, 500, 502, 503, 408}), timeout=None, raise_on_status=True, respect_retry_after_header=None, retry_timeout_seconds=None, **kwargs)",
+  "repo": "mlflow__mlflow",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    1
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    1,
+    2,
+    3
+   ],
+   "Formal3": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1_S7": {
+  "text": "def _format_args_string(grading_context_columns: list[str] | None, eval_values, indx) -> str: Format grading context columns into a structured string for LLM evaluation prompts. This function extracts values from specified grading context columns and formats them into a human-readable string that can be included in evaluation prompts for LLM-as-a-judge metrics. Parameters: grading_context_columns (list[str] | None): List of column names to extract values from. eval_values (dict): Dictionary containing the evaluation data, where keys are column names and values are either pandas Series or list-like objects containing the actual data. indx (int): Index position to extract the specific value from each column's data series. Returns: str: A formatted string containing the grading context information. Otherwise, returns a multi-line string with the format: \"Additional information used by the model:\\nkey: {column_name}\\nvalue:\\n{column_value}\\n...\" Each grading context item is formatted with a \"key:\" and \"value:\" structure",
+  "code": "import pandas as pd\nfrom mlflow.metrics.genai.genai_metric import _format_args_string\n\ntarget = _format_args_string\n\ndef build_cases():\n    yield {'args': ([], {}, 0), 'kwargs': {}}\n    yield {'args': (['a'], {'a': ['hello', 'there']}, 0), 'kwargs': {}}\n    yield {'args': (['a', 'b'], {'a': pd.Series(['x', 'y']), 'b': [3, 4]}, 1), 'kwargs': {}}\n    yield {'args': (['a'], {'a': [None]}, 0), 'kwargs': {}}\n\ndef check_case(case):\n    cols, values, indx = case['args']\n    try:\n        result = target(*case['args'], **case['kwargs'])\n    except Exception as exc:\n        raise AssertionError('target must format supported grading context inputs') from exc\n    assert isinstance(result, str)\n    if not cols:\n        assert result == ''\n        return\n    parts = []\n    for col in cols:\n        value = values[col]\n        if isinstance(value, pd.Series):\n            value = value.iloc[indx]\n        else:\n            value = value[indx]\n        parts.append(f'key: {col}\\nvalue:\\n{value}')\n    expected = 'Additional information used by the model:\\n' + '\\n'.join(parts)\n    assert result == expected\n",
+  "ids": [
+   "line 7 {\"args\": [[], {}, \"0\"], \"kwargs\": {}}",
+   "line 8 {\"args\": [[\"...\"], {\"a\": \"...\"}, \"0\"], \"kwargs\": {}}",
+   "line 9 {\"args\": [[\"...\", \"...\"], {\"a\": \"...\", \"b\": \"...\"}, \"1\"], \"kwargs\": {}}",
+   "line 10 {\"args\": [[\"...\"], {\"a\": \"...\"}, \"0\"], \"kwargs\": {}}"
+  ],
+  "signature": "(grading_context_columns: list[str] | None, eval_values, indx) -> str",
+  "repo": "mlflow__mlflow",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    3
+   ],
+   "Formal1": [
+    3
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    1,
+    2,
+    3
+   ],
+   "Formal3": [
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1_S29": {
+  "text": "def __str__(self): Return a string representation of the EvaluationMetric instance. Returns: str: A formatted string representation of the EvaluationMetric instance in the format \"EvaluationMetric(name=<name>, greater_is_better=<boolean>, ...)\" where additional attributes like long_name, version, metric_details, and metric_metadata are included only if they have non-None values.",
+  "code": "from mlflow.models.evaluation.base import EvaluationMetric\n\n\ntarget = EvaluationMetric.__str__\n\n\ndef build_cases():\n    fn = lambda *args, **kwargs: None\n    for kwargs in (\n        {},\n        {\"long_name\": \"long form\"},\n        {\"version\": \"v2\"},\n        {\"metric_details\": \"details\"},\n        {\"metric_metadata\": {\"source\": \"unit\", \"n\": 2}},\n        {\"long_name\": \"\", \"version\": \"\", \"metric_details\": \"\", \"metric_metadata\": {}},\n        {\"long_name\": \"L\", \"version\": \"v3\", \"metric_details\": \"D\", \"metric_metadata\": {\"k\": \"v\"}},\n    ):\n        instance = EvaluationMetric(fn, \"sample\", True, **kwargs)\n        yield {\"args\": (instance,), \"kwargs\": {}}\n    yield {\"args\": (EvaluationMetric(fn, \"loss\", False),), \"kwargs\": {}}\n\n\ndef check_case(case):\n    instance = case[\"args\"][0] if case[\"args\"] else None\n    try:\n        result = target(*case[\"args\"], **case[\"kwargs\"])\n    except Exception as exc:\n        raise AssertionError(\"EvaluationMetric.__str__ must return a string\") from exc\n    assert isinstance(result, str)\n    fields = [f\"name={instance.name}\", f\"greater_is_better={instance.greater_is_better}\"]\n    for attr in (\"long_name\", \"version\", \"metric_details\", \"metric_metadata\"):\n        value = getattr(instance, attr, None)\n        if value is not None:\n            fields.append(f\"{attr}={value}\")\n    assert result == \"EvaluationMetric(\" + \", \".join(fields) + \")\"\n",
+  "ids": [
+   "line 19 {\"args\": [\"<EvaluationMetric>\"], \"kwargs\": {}}",
+   "line 19 {\"args\": [\"<EvaluationMetric>\"], \"kwargs\": {}}",
+   "line 19 {\"args\": [\"<EvaluationMetric>\"], \"kwargs\": {}}",
+   "line 19 {\"args\": [\"<EvaluationMetric>\"], \"kwargs\": {}}",
+   "line 19 {\"args\": [\"<EvaluationMetric>\"], \"kwargs\": {}}",
+   "line 19 {\"args\": [\"<EvaluationMetric>\"], \"kwargs\": {}}",
+   "line 19 {\"args\": [\"<EvaluationMetric>\"], \"kwargs\": {}}",
+   "line 20 {\"args\": [\"<EvaluationMetric>\"], \"kwargs\": {}}"
+  ],
+  "signature": "(self)",
+  "repo": "mlflow__mlflow",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    7
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    6,
+    7,
+    8
+   ],
+   "Formal3": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1_S5": {
+  "text": "The function first normalizes the text by converting \"score\" and \"justification\" keywords to lowercase using case-insensitive regex replacement",
+  "code": "import re\nimport inspect\nfrom mlflow.metrics.genai.genai_metric import _extract_score_and_justification as target\n\ndef build_cases():\n    texts = [\n        \"score: 1\\njustification: fine\",\n        \"SCORE: 1\\nJUSTIFICATION: fine\",\n        \"Score: 1\\nJustification: fine\",\n        \"sCoRe: 1\\nJuStIfIcAtIoN: fine\",\n        \"prefix SCORE: 2 suffix JUSTIFICATION: reason\",\n        '{\"SCORE\": 0, \"Justification\": \"mixed case\"}',\n    ]\n    return [{\"args\": (text,), \"kwargs\": {}} for text in texts]\n\ndef _run(args, kwargs):\n    try:\n        return (\"return\", target(*args, **kwargs))\n    except Exception as exc:\n        return (\"raise\", type(exc), str(exc))\n\ndef check_case(case):\n    args = list(case[\"args\"])\n    kwargs = dict(case[\"kwargs\"])\n    bound = inspect.signature(target).bind(*args, **kwargs)\n    text = bound.arguments[\"text\"]\n    assert isinstance(text, str)\n    normalized = re.sub(r\"score|justification\", lambda m: m.group(0).lower(), text, flags=re.IGNORECASE)\n    # The specified normalization makes differently capitalized keyword spellings\n    # equivalent for the function's subsequent extraction behavior.\n    expected_args, expected_kwargs = list(args), dict(kwargs)\n    if \"text\" in kwargs:\n        expected_kwargs[\"text\"] = normalized\n    else:\n        position = list(inspect.signature(target).parameters).index(\"text\")\n        expected_args[position] = normalized\n    actual = _run(args, kwargs)\n    normalized_result = _run(expected_args, expected_kwargs)\n    assert actual[0] == \"return\", \"target must normalize and process the supplied text\"\n    assert normalized_result[0] == \"return\", \"lowercase keyword text must be processable\"\n    assert actual == normalized_result\n",
+  "ids": [
+   "line 0 {\"args\": [\"score: 1\\njustification: fine\"], \"kwargs\": {}}",
+   "line 0 {\"args\": [\"SCORE: 1\\nJUSTIFICATION: fine\"], \"kwargs\": {}}",
+   "line 0 {\"args\": [\"Score: 1\\nJustification: fine\"], \"kwargs\": {}}",
+   "line 0 {\"args\": [\"sCoRe: 1\\nJuStIfIcAtIoN: fine\"], \"kwargs\": {}}",
+   "line 0 {\"args\": [\"prefix SCORE: 2 suffix JUSTIFICATION: reason\"], \"kwargs\": {}}",
+   "line 0 {\"args\": [\"{\\\"SCORE\\\": 0, \\\"Justification\\\": \\\"mixed case\\\"}\"], \"kwargs\": {}}"
+  ],
+  "signature": "(text)",
+  "repo": "mlflow__mlflow",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    4
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    2,
+    3,
+    4
+   ],
+   "Formal3": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "mlflow__mlflow.93dab383.test_databricks.cbc54e8c.lv1_S31": {
+  "text": "Validate that total retry timeout is not less than single request timeout. This function performs a validation check to ensure that the total retry timeout duration is not configured to be shorter than the timeout for a single HTTP request. When the total retry timeout is less than the single request timeout, it can cause premature failures where the retry mechanism times out before a single long-running request has a chance to complete.",
+  "code": "import warnings\nfrom mlflow.utils.rest_utils import validate_deployment_timeout_config\n\ntarget = validate_deployment_timeout_config\n\ndef build_cases():\n    for timeout, retry in ((300, 120), (120, 600), (300, 300), (None, 120), (300, None), (None, None), (0, 0), (0, 1), (1, 0)):\n        yield {\"args\": (), \"kwargs\": {\"timeout\": timeout, \"retry_timeout_seconds\": retry}}\n\ndef check_case(case):\n    timeout = case[\"kwargs\"].get(\"timeout\", case[\"args\"][0] if case[\"args\"] else None)\n    retry = case[\"kwargs\"].get(\"retry_timeout_seconds\", case[\"args\"][1] if len(case[\"args\"]) > 1 else None)\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter(\"always\")\n        try:\n            target(*case[\"args\"], **case[\"kwargs\"])\n        except Exception as exc:\n            raise AssertionError(\"timeout validation must complete without raising for valid timeout values\") from exc\n    should_warn = timeout is not None and retry is not None and retry < timeout\n    assert len(caught) == (1 if should_warn else 0)\n",
+  "ids": [
+   "line 8 {\"args\": [], \"kwargs\": {\"timeout\": \"300\", \"retry_timeout_seconds\": \"120\"}}",
+   "line 8 {\"args\": [], \"kwargs\": {\"timeout\": \"120\", \"retry_timeout_seconds\": \"600\"}}",
+   "line 8 {\"args\": [], \"kwargs\": {\"timeout\": \"300\", \"retry_timeout_seconds\": \"300\"}}",
+   "line 8 {\"args\": [], \"kwargs\": {\"timeout\": \"None\", \"retry_timeout_seconds\": \"120\"}}",
+   "line 8 {\"args\": [], \"kwargs\": {\"timeout\": \"300\", \"retry_timeout_seconds\": \"None\"}}",
+   "line 8 {\"args\": [], \"kwargs\": {\"timeout\": \"None\", \"retry_timeout_seconds\": \"None\"}}",
+   "line 8 {\"args\": [], \"kwargs\": {\"timeout\": \"0\", \"retry_timeout_seconds\": \"0\"}}",
+   "line 8 {\"args\": [], \"kwargs\": {\"timeout\": \"0\", \"retry_timeout_seconds\": \"1\"}}",
+   "line 8 {\"args\": [], \"kwargs\": {\"timeout\": \"1\", \"retry_timeout_seconds\": \"0\"}}"
+  ],
+  "signature": "(timeout: int | None, retry_timeout_seconds: int | None)",
+  "repo": "mlflow__mlflow",
+  "sets": {
+   "All": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "First1": [
+    1
+   ],
+   "Review1": [
+    1
+   ],
+   "Formal1": [
+    1
+   ],
+   "First3": [
+    1,
+    2,
+    3
+   ],
+   "Review3": [
+    1,
+    2,
+    9
+   ],
+   "Formal3": [
+    1,
+    2,
+    9
+   ]
+  }
+ }
+}
