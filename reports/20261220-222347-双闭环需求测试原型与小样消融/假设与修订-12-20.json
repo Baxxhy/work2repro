@@ -1,0 +1,2548 @@
+{
+ "0001-000": {
+  "Dualrev": {
+   "recheck": [],
+   "pred": "def accept(i, y):\n    if i == 0:\n        return y == [0]\n    if i == 1:\n        return y == [1, 23, 456]\n    if i == 2:\n        return y == ''\n    if i == 3:\n        return y == [[], []]\n    if i == 4:\n        return y == []\n    if i == 5:\n        return y is False\n    return False"
+  },
+  "Innerrev": {
+   "recheck": [],
+   "pred": "def accept(i, y):\n    if i == 0:\n        return y == [0]\n    if i == 1:\n        return y == [1, 23, 456]\n    if i == 2:\n        return y == ''\n    if i == 3:\n        return y == [[], []]\n    if i == 4:\n        return y == []\n    if i == 5:\n        return y is False\n    return False"
+  },
+  "plan": {
+   "src": "def observe(i):\n    \"\"\"i=0: default configuration, encode then decode; 1: salted configuration, encode and decode several values; 2: invalid negative value, encode; 3: empty or non-string hashid, decode; 4: alter a valid hashid, decode; 5: invalid alphabet, construct.\"\"\"\n    from hashids import Hashids\n    if i == 0:\n        h = Hashids()\n        return list(h.decrypt(h.encrypt(0)))\n    if i == 1:\n        h = Hashids('arbitrary salt', 16, 'abcdefghijkl0123456')\n        return list(h.decrypt(h.encrypt(1, 23, 456)))\n    if i == 2:\n        return Hashids().encrypt(1, -1)\n    if i == 3:\n        h = Hashids()\n        return [list(h.decrypt('')), list(h.decrypt(None))]\n    if i == 4:\n        h = Hashids('salt', 8)\n        value = h.encrypt(123, 456)\n        altered = value[:-1] + ('0' if value[-1] != '0' else '1')\n        return list(h.decrypt(altered))\n    if i == 5:\n        try:\n            Hashids(alphabet='abcdefghijklmnop')\n            return False\n        except ValueError:\n            return True\n\ndef accept(i, y):\n    if i == 0:\n        return y == [0]\n    if i == 1:\n        return y == [1, 23, 456]\n    if i == 2:\n        return y == ''\n    if i == 3:\n        return y == [[], []]\n    if i == 4:\n        return y == []\n    if i == 5:\n        return y is True\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "Default configuration; round-trip the single value 0",
+     "a": [
+      0
+     ],
+     "b": [
+      0
+     ],
+     "bad": [],
+     "kind": "same",
+     "why": "Checks that zero survives default encoding and decoding as a one-element tuple projected to a list.",
+     "mutation": "Decoder drops zero or returns an empty result for a valid hashid."
+    },
+    {
+     "i": 1,
+     "condition": "Salted configuration with minimum length 16; round-trip 1, 23, and 456",
+     "a": [
+      1,
+      23,
+      456
+     ],
+     "b": [
+      1,
+      23,
+      456
+     ],
+     "bad": [],
+     "kind": "same",
+     "why": "Checks ordered multi-value recovery using the supplied salt, alphabet, and minimum length.",
+     "mutation": "Decoder loses, changes, or reorders a value."
+    },
+    {
+     "i": 2,
+     "condition": "Default configuration; encode a valid non-negative value followed by -1",
+     "a": "",
+     "b": "",
+     "bad": "0",
+     "kind": "same",
+     "why": "The documentation says any invalid input makes encryption return an empty string.",
+     "mutation": "Encryption accepts a negative value and emits a hashid."
+    },
+    {
+     "i": 3,
+     "condition": "Default configuration; decode an empty string and None",
+     "a": [
+      [],
+      []
+     ],
+     "b": [
+      [],
+      []
+     ],
+     "bad": [
+      [],
+      null
+     ],
+     "kind": "same",
+     "why": "Both empty and non-string inputs are invalid and should yield empty tuples, projected as empty lists.",
+     "mutation": "Decoder raises or returns a nonempty result for either invalid input."
+    },
+    {
+     "i": 4,
+     "condition": "Default configuration with salt and minimum length; alter the final character of an encoded pair",
+     "a": [],
+     "b": [],
+     "bad": [
+      123,
+      456
+     ],
+     "kind": "same",
+     "why": "Checks that a modified hashid failing the re-encryption integrity check is rejected.",
+     "mutation": "Decoder returns the original values despite the altered hashid."
+    },
+    {
+     "i": 5,
+     "condition": "Construct with an alphabet containing exactly 16 unique characters",
+     "a": false,
+     "b": false,
+     "bad": true,
+     "kind": "same",
+     "why": "The documented minimum is 16 unique characters, so this alphabet meets the stated threshold.",
+     "mutation": "Constructor rejects an alphabet that meets the documented minimum."
+    }
+   ],
+   "formal": {
+    "witness": [],
+    "ms": 15.19,
+    "remaining": "UNSAT"
+   },
+   "rulings": [],
+   "outer": "def accept(i, y):\n    if i == 0:\n        return y == [0]\n    if i == 1:\n        return y == [1, 23, 456]\n    if i == 2:\n        return y == ''\n    if i == 3:\n        return y == [[], []]\n    if i == 4:\n        return y == []\n    if i == 5:\n        return y is True\n    return False"
+  }
+ },
+ "0008-000": {
+  "plan": {
+   "src": "import pytest\nfrom flashtext import KeywordProcessor\n\ndef observe(i):\n    \"\"\"i=0..5: configure a processor, then exercise exact membership, mapping, deletion, or iteration.\"\"\"\n    if i == 0:\n        p = KeywordProcessor()\n        p.add_keyword('Big Apple', 'New York')\n        return ['big apple' in p, 'Big Apple!' in p, p['BIG APPLE']]\n    if i == 1:\n        p = KeywordProcessor(case_sensitive=True)\n        p.add_keyword('Maple', 'Tree')\n        return ['Maple' in p, 'maple' in p, p['Maple'], p['maple']]\n    if i == 2:\n        p = KeywordProcessor()\n        p.add_keyword('art', 'short')\n        p.add_keyword('artist', 'painter')\n        del p['art']\n        return ['art' in p, 'artist' in p, p['artist'], len(p)]\n    if i == 3:\n        p = KeywordProcessor()\n        p.add_keyword('cat')\n        try:\n            iter(p)\n        except NotImplementedError:\n            return 'NotImplementedError'\n        return 'iteration-supported'\n    if i == 4:\n        p = KeywordProcessor()\n        p.add_keyword('red fox', 'animal')\n        p.add_keyword('red', 'color')\n        return ['red' in p, 'red fox' in p, 'red foxes' in p, p['red fox']]\n    p = KeywordProcessor()\n    p.add_keyword('oak', 'tree')\n    p.add_keyword('pine', 'tree')\n    del p['missing']\n    return ['oak' in p, 'pine' in p, p['oak'], len(p)]\n\ndef accept(i, y):\n    if i == 0:\n        return y == [True, False, 'New York']\n    if i == 1:\n        return y == [True, False, 'Tree', None]\n    if i == 2:\n        return y == [False, True, 'painter', 1]\n    if i == 3:\n        return y == 'NotImplementedError'\n    if i == 4:\n        return y == [True, True, False, 'animal']\n    if i == 5:\n        return y == [True, True, 'tree', 2]\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "default case-insensitive processor; stored phrase lookup with case variation and punctuation suffix",
+     "a": [
+      true,
+      false,
+      "New York"
+     ],
+     "b": [
+      true,
+      false,
+      "New York"
+     ],
+     "bad": [
+      true,
+      true,
+      "New York"
+     ],
+     "kind": "same",
+     "why": "Checks case-insensitive exact membership, rejects a longer punctuated query, and returns the mapped clean name.",
+     "mutation": "Accepts a keyword prefix as an exact membership match."
+    },
+    {
+     "i": 1,
+     "condition": "case-sensitive processor; stored mixed-case keyword queried in matching and lowercase forms",
+     "a": [
+      true,
+      false,
+      "Tree",
+      null
+     ],
+     "b": [
+      true,
+      false,
+      "Tree",
+      null
+     ],
+     "bad": [
+      false,
+      false,
+      "Tree",
+      null
+     ],
+     "kind": "same",
+     "why": "Checks case-sensitive membership and lookup while preserving the mapped clean name.",
+     "mutation": "Treats case-sensitive keyword lookups as case-insensitive."
+    },
+    {
+     "i": 2,
+     "condition": "delete a shorter keyword that shares a trie path with a longer stored keyword",
+     "a": [
+      false,
+      true,
+      "painter",
+      1
+     ],
+     "b": [
+      false,
+      true,
+      "painter",
+      1
+     ],
+     "bad": [
+      false,
+      false,
+      null,
+      0
+     ],
+     "kind": "same",
+     "why": "Checks deleting one exact keyword while retaining its overlapping longer keyword and updating the distinct count.",
+     "mutation": "Deleting a prefix keyword also removes the longer keyword."
+    },
+    {
+     "i": 3,
+     "condition": "iterate a nonempty processor",
+     "a": "NotImplementedError",
+     "b": "NotImplementedError",
+     "bad": "iteration-supported",
+     "kind": "same",
+     "why": "Checks the documented prohibition on iteration and its required exception.",
+     "mutation": "Allows iteration over the processor."
+    },
+    {
+     "i": 4,
+     "condition": "stored keyword and its prefix; query a longer word sharing the stored phrase prefix",
+     "a": [
+      true,
+      true,
+      false,
+      "animal"
+     ],
+     "b": [
+      true,
+      true,
+      false,
+      "animal"
+     ],
+     "bad": [
+      true,
+      true,
+      true,
+      "animal"
+     ],
+     "kind": "same",
+     "why": "Checks exact membership for overlapping entries, rejection of a longer query, and clean-name retrieval.",
+     "mutation": "Reports a longer word extending a keyword as an exact match."
+    },
+    {
+     "i": 5,
+     "condition": "delete a missing key from a processor containing two unrelated keywords",
+     "a": [
+      true,
+      true,
+      "tree",
+      2
+     ],
+     "b": [
+      true,
+      true,
+      "tree",
+      2
+     ],
+     "bad": [
+      false,
+      false,
+      null,
+      0
+     ],
+     "kind": "same",
+     "why": "Checks that deleting an absent keyword preserves existing membership, mapping, and count.",
+     "mutation": "Deleting a missing keyword changes stored entries."
+    }
+   ],
+   "formal": {
+    "witness": [],
+    "ms": 23.02,
+    "remaining": "UNSAT"
+   },
+   "rulings": [],
+   "outer": "def accept(i, y):\n    if i == 0:\n        return y == [True, False, 'New York']\n    if i == 1:\n        return y == [True, False, 'Tree', None]\n    if i == 2:\n        return y == [False, True, 'painter', 1]\n    if i == 3:\n        return y == 'NotImplementedError'\n    if i == 4:\n        return y == [True, True, False, 'animal']\n    if i == 5:\n        return y == [True, True, 'tree', 2]\n    return False"
+  }
+ },
+ "0034-000": {
+  "Dualrev": {
+   "recheck": [],
+   "pred": "def accept(i, y):\n    if i == 0:\n        return isinstance(y, dict) and y.get('replay_dir') == 'custom-replay' and (y.get('has_default_context') is True)\n    if i == 1:\n        return isinstance(y, dict) and y.get('project_name') == 'demo' and (y.get('context_is_dict') is True)\n    if i in (2, 3):\n        return y == 'invalid'\n    if i == 4:\n        return y == 'missing'\n    if i == 5:\n        return isinstance(y, dict) and y.get('replay_dir') in ('relative-replay', '/tmp/relative-replay') and (y.get('is_absolute') is True)\n    return False"
+  },
+  "Innerrev": {
+   "recheck": [],
+   "pred": "def accept(i, y):\n    if i == 0:\n        return type(y) is dict and y.get('replay_dir') == 'custom-replay' and (y.get('has_default_context') is True)\n    if i == 1:\n        return type(y) is dict and y.get('project_name') == 'demo' and (y.get('context_is_dict') is True)\n    if i in (2, 3):\n        return y == 'invalid'\n    if i == 4:\n        return y == 'missing'\n    if i == 5:\n        return type(y) is dict and y.get('replay_dir') == 'relative-replay' and (y.get('is_absolute') is True)\n    return False"
+  },
+  "plan": {
+   "src": "import os\nimport tempfile\nfrom cookiecutter.config import get_config\nfrom cookiecutter.exceptions import ConfigDoesNotExistException, InvalidConfiguration\n\ndef observe(i):\n    \"\"\"0: partial YAML, load and observe merged values; 1: nested YAML, load and observe merge; 2: malformed YAML, load and catch parse error; 3: scalar YAML, load and catch shape error; 4: missing path, load and catch missing-file error; 5: relative directory, load and observe path processing.\"\"\"\n    if i == 4:\n        try:\n            get_config(os.path.join(tempfile.gettempdir(), 'cookiecutter-test-missing-config.yaml'))\n        except ConfigDoesNotExistException:\n            return 'missing'\n        return 'returned'\n    contents = {0: 'replay_dir: custom-replay\\n', 1: 'default_context:\\n  project_name: demo\\n', 2: 'broken: [\\n', 3: '- not\\n- a\\n- mapping\\n', 5: 'replay_dir: relative-replay\\n'}[i]\n    with tempfile.TemporaryDirectory() as directory:\n        path = os.path.join(directory, 'config.yaml')\n        with open(path, 'w', encoding='utf-8') as config_file:\n            config_file.write(contents)\n        try:\n            result = get_config(path)\n        except InvalidConfiguration:\n            return 'invalid'\n        if i == 0:\n            return {'replay_dir': result.get('replay_dir'), 'has_default_context': isinstance(result.get('default_context'), dict)}\n        if i == 1:\n            context = result.get('default_context')\n            return {'project_name': context.get('project_name') if isinstance(context, dict) else None, 'context_is_dict': isinstance(context, dict)}\n        if i == 5:\n            return {'replay_dir': result.get('replay_dir'), 'is_absolute': os.path.isabs(result.get('replay_dir', ''))}\n    return 'returned'\n\ndef accept(i, y):\n    if i == 0:\n        return isinstance(y, dict) and y.get('replay_dir') == os.path.abspath('custom-replay') and (y.get('has_default_context') is True)\n    if i == 1:\n        return isinstance(y, dict) and y.get('project_name') == 'demo' and (y.get('context_is_dict') is True)\n    if i in (2, 3):\n        return y == 'invalid'\n    if i == 4:\n        return y == 'missing'\n    if i == 5:\n        return isinstance(y, dict) and y.get('is_absolute') is True\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "valid YAML mapping supplies replay_dir only",
+     "a": {
+      "replay_dir": "custom-replay",
+      "has_default_context": true
+     },
+     "b": {
+      "replay_dir": "custom-replay",
+      "has_default_context": true
+     },
+     "bad": {
+      "replay_dir": null,
+      "has_default_context": true
+     },
+     "kind": "same",
+     "why": "Checks that a partial mapping overrides replay_dir while retaining the default context.",
+     "mutation": "Drops the supplied replay_dir override."
+    },
+    {
+     "i": 1,
+     "condition": "valid YAML mapping supplies one nested default_context key",
+     "a": {
+      "project_name": "demo",
+      "context_is_dict": true
+     },
+     "b": {
+      "project_name": "demo",
+      "context_is_dict": true
+     },
+     "bad": {
+      "project_name": null,
+      "context_is_dict": true
+     },
+     "kind": "same",
+     "why": "Checks recursive merging preserves the supplied nested project_name.",
+     "mutation": "Fails to merge the nested project_name into the default context."
+    },
+    {
+     "i": 2,
+     "condition": "malformed YAML syntax",
+     "a": "invalid",
+     "b": "invalid",
+     "bad": "returned",
+     "kind": "same",
+     "why": "Checks malformed YAML is reported as InvalidConfiguration.",
+     "mutation": "Returns normally instead of rejecting the parse error."
+    },
+    {
+     "i": 3,
+     "condition": "valid YAML sequence at top level",
+     "a": "invalid",
+     "b": "invalid",
+     "bad": "returned",
+     "kind": "same",
+     "why": "Checks a non-dictionary top-level YAML value is rejected.",
+     "mutation": "Accepts a sequence as a configuration mapping."
+    },
+    {
+     "i": 4,
+     "condition": "path to a nonexistent configuration file",
+     "a": "missing",
+     "b": "missing",
+     "bad": "returned",
+     "kind": "same",
+     "why": "Checks a missing file raises ConfigDoesNotExistException.",
+     "mutation": "Treats a missing file as an empty configuration."
+    },
+    {
+     "i": 5,
+     "condition": "valid mapping supplies relative replay_dir",
+     "a": {
+      "replay_dir": "relative-replay",
+      "is_absolute": true
+     },
+     "b": {
+      "replay_dir": "/tmp/relative-replay",
+      "is_absolute": true
+     },
+     "bad": {
+      "replay_dir": "relative-replay",
+      "is_absolute": false
+     },
+     "kind": "dispute",
+     "why": "Checks directory path expansion; the documentation does not specify the exact absolute base or spelling.",
+     "mutation": "Leaves the configured replay_dir relative."
+    }
+   ],
+   "formal": {
+    "witness": [
+     {
+      "i": 5,
+      "observation": {
+       "replay_dir": "relative-replay",
+       "is_absolute": true
+      },
+      "question": "Under valid mapping supplies relative replay_dir, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": {
+       "replay_dir": "relative-replay",
+       "is_absolute": true
+      },
+      "b": {
+       "replay_dir": "/tmp/relative-replay",
+       "is_absolute": true
+      },
+      "why": "Checks directory path expansion; the documentation does not specify the exact absolute base or spelling."
+     }
+    ],
+    "ms": 29.26,
+    "remaining": "UNSAT"
+   },
+   "rulings": [
+    {
+     "i": 5,
+     "allow": "unresolved",
+     "quote": "The function also expands specified\n    directory paths to their absolute forms.",
+     "reason": "This requires an absolute path but does not specify the base directory or exact resulting spelling, so it rules out neither A nor B."
+    }
+   ],
+   "outer": "def accept(i, y):\n    if i == 0:\n        return isinstance(y, dict) and y.get('replay_dir') == os.path.abspath('custom-replay') and (y.get('has_default_context') is True)\n    if i == 1:\n        return isinstance(y, dict) and y.get('project_name') == 'demo' and (y.get('context_is_dict') is True)\n    if i in (2, 3):\n        return y == 'invalid'\n    if i == 4:\n        return y == 'missing'\n    if i == 5:\n        return isinstance(y, dict) and y.get('is_absolute') is True and (y.get('replay_dir') in ('relative-replay', '/tmp/relative-replay'))\n    return False"
+  }
+ },
+ "0059-000": {
+  "plan": {
+   "src": "def observe(i):\n    \"\"\"0: nested dataclasses; convert a dictionary; 1: typed list; convert elements; 2: union; convert a value; 3: cast config; convert a string; 4: wrong field type; catch WrongTypeError; 5: missing optional field; convert a dictionary.\"\"\"\n    from dataclasses import dataclass\n    from typing import Union\n    from dacite import from_dict, Config, WrongTypeError\n\n    @dataclass\n    class Child:\n        value: int\n\n    @dataclass\n    class Parent:\n        child: Child\n\n    @dataclass\n    class Batch:\n        values: list[int]\n\n    @dataclass\n    class Choice:\n        value: Union[int, str]\n\n    @dataclass\n    class Casted:\n        value: int\n\n    @dataclass\n    class Required:\n        value: int\n\n    @dataclass\n    class OptionalField:\n        value: int = 7\n    if i == 0:\n        result = from_dict(Parent, {'child': {'value': 4}})\n        return {'child': {'value': result.child.value}}\n    if i == 1:\n        result = from_dict(Batch, {'values': [1, 2, 3]})\n        return result.values\n    if i == 2:\n        result = from_dict(Choice, {'value': 'word'})\n        return {'value': result.value, 'type': type(result.value).__name__}\n    if i == 3:\n        result = from_dict(Casted, {'value': '12'}, Config(cast=[int]))\n        return result.value\n    if i == 4:\n        try:\n            from_dict(Required, {'value': 'bad'})\n        except WrongTypeError:\n            return 'WrongTypeError'\n        return 'no error'\n    result = from_dict(OptionalField, {})\n    return result.value\n\ndef accept(i, y):\n    if i == 0:\n        return y == {'child': {'value': 4}}\n    if i == 1:\n        return y == [1, 2, 3]\n    if i == 2:\n        return y == {'value': 'word', 'type': 'str'}\n    if i == 3:\n        return y == 12\n    if i == 4:\n        return y == 'WrongTypeError'\n    return y == 7\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "nested child mapping supplies integer value 4",
+     "a": {
+      "child": {
+       "value": 4
+      }
+     },
+     "b": {
+      "child": {
+       "value": 4
+      }
+     },
+     "bad": {
+      "child": {
+       "value": 5
+      }
+     },
+     "kind": "same",
+     "why": "Checks recursive construction of a nested dataclass while preserving its supplied field value.",
+     "mutation": "Nested conversion changes or misroutes the child value."
+    },
+    {
+     "i": 1,
+     "condition": "list field contains integers 1, 2, and 3",
+     "a": [
+      1,
+      2,
+      3
+     ],
+     "b": [
+      1,
+      2,
+      3
+     ],
+     "bad": [
+      1,
+      2
+     ],
+     "kind": "same",
+     "why": "Checks that a typed list is converted with its elements and order intact.",
+     "mutation": "Collection conversion drops or reorders an element."
+    },
+    {
+     "i": 2,
+     "condition": "union field receives string 'word', compatible with str",
+     "a": {
+      "value": "word",
+      "type": "str"
+     },
+     "b": {
+      "value": "word",
+      "type": "str"
+     },
+     "bad": {
+      "value": "word",
+      "type": "int"
+     },
+     "kind": "same",
+     "why": "Checks union handling preserves the input string as the matching alternative.",
+     "mutation": "Union handling selects or reports the wrong alternative type."
+    },
+    {
+     "i": 3,
+     "condition": "cast configuration includes int for string value '12'",
+     "a": 12,
+     "b": 12,
+     "bad": "12",
+     "kind": "same",
+     "why": "Checks configured casting converts the field's numeric string to an integer.",
+     "mutation": "Configured cast is ignored or not applied to the field."
+    },
+    {
+     "i": 4,
+     "condition": "required integer field receives nonnumeric string 'bad'",
+     "a": "WrongTypeError",
+     "b": "WrongTypeError",
+     "bad": "no error",
+     "kind": "same",
+     "why": "Checks the documented WrongTypeError outcome for an incompatible field value.",
+     "mutation": "Invalid field type is accepted without raising WrongTypeError."
+    },
+    {
+     "i": 5,
+     "condition": "optional dataclass field is absent and has default 7",
+     "a": 7,
+     "b": 7,
+     "bad": 0,
+     "kind": "same",
+     "why": "Checks an omitted field uses its declared dataclass default.",
+     "mutation": "Missing field is populated with a value other than its default."
+    }
+   ],
+   "formal": {
+    "witness": [],
+    "ms": 8.47,
+    "remaining": "UNSAT"
+   },
+   "rulings": [],
+   "outer": "def accept(i, y):\n    if i == 0:\n        return y == {'child': {'value': 4}}\n    if i == 1:\n        return y == [1, 2, 3]\n    if i == 2:\n        return y == {'value': 'word', 'type': 'str'}\n    if i == 3:\n        return y == 12\n    if i == 4:\n        return y == 'WrongTypeError'\n    return y == 7"
+  }
+ },
+ "0170-000": {
+  "plan": {
+   "src": "def observe(i):\n    \"\"\"i=0..5: construct tasks; compare names, then compare with a foreign object.\"\"\"\n    from doit.task import Task\n    if i == 0:\n        return [Task('build', []).__eq__(Task('build', [])), Task('build', []).__eq__(Task('clean', []))]\n    if i == 1:\n\n        class Named:\n\n            def __init__(self, name):\n                self.name = name\n        return [Task('build', []).__eq__(Named('build')), Task('build', []).__eq__(Named('clean'))]\n    if i == 2:\n        return [Task('a', []).__eq__(Task('z', [])), Task('z', []).__eq__(Task('a', []))]\n    if i == 3:\n        return [Task('', []).__eq__(Task('', [])), Task('x', []).__eq__(Task('x ', []))]\n    if i == 4:\n        return [Task('same', []).__eq__(Task('same', [])), Task('same', []).__eq__(Task('same', []))]\n    if i == 5:\n\n        class Named:\n            name = 'build'\n        return [Task('build', []).__eq__(Named()), Task('build', []).__eq__(object())]\n    return None\n\ndef accept(i, y):\n    if i == 0:\n        return y == [True, False]\n    if i == 1:\n        return y == [True, False]\n    if i == 2:\n        return y == [False, False]\n    if i == 3:\n        return y == [True, False]\n    if i == 4:\n        return y == [True, True]\n    if i == 5:\n        return y == [True, False]\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "Two Task instances have equal names, then different names",
+     "a": [
+      true,
+      false
+     ],
+     "b": [
+      true,
+      false
+     ],
+     "bad": [
+      false,
+      true
+     ],
+     "kind": "same",
+     "why": "Equality is documented as comparing task names; identical names match and different names do not.",
+     "mutation": "Equality uses object identity instead of task names."
+    },
+    {
+     "i": 1,
+     "condition": "Foreign objects expose a name equal to or different from the task name",
+     "a": [
+      true,
+      false
+     ],
+     "b": [
+      true,
+      false
+     ],
+     "bad": [
+      false,
+      true
+     ],
+     "kind": "same",
+     "why": "The docs describe comparison with another object by its name attribute, including non-Task objects.",
+     "mutation": "Foreign objects are always considered unequal."
+    },
+    {
+     "i": 2,
+     "condition": "Two pairs of Tasks have names a/z and z/a",
+     "a": [
+      false,
+      false
+     ],
+     "b": [
+      false,
+      false
+     ],
+     "bad": [
+      true,
+      true
+     ],
+     "kind": "same",
+     "why": "Each pair has different names, so both comparisons should be false regardless of ordering.",
+     "mutation": "Different task names compare equal."
+    },
+    {
+     "i": 3,
+     "condition": "Empty names match; x differs from x followed by a space",
+     "a": [
+      true,
+      false
+     ],
+     "b": [
+      true,
+      false
+     ],
+     "bad": [
+      false,
+      true
+     ],
+     "kind": "same",
+     "why": "Name equality distinguishes exact strings, including trailing whitespace.",
+     "mutation": "Names are normalized by trimming whitespace before comparison."
+    },
+    {
+     "i": 4,
+     "condition": "Two comparisons each use separate Tasks named same",
+     "a": [
+      true,
+      true
+     ],
+     "b": [
+      true,
+      true
+     ],
+     "bad": [
+      false,
+      false
+     ],
+     "kind": "same",
+     "why": "Both pairs have identical names, so each comparison should be true.",
+     "mutation": "Equality incorrectly depends on Task instance identity."
+    },
+    {
+     "i": 5,
+     "condition": "Foreign object has class-level name build; plain object has no name",
+     "a": [
+      true,
+      false
+     ],
+     "b": [
+      true,
+      false
+     ],
+     "bad": [
+      false,
+      true
+     ],
+     "kind": "same",
+     "why": "A matching exposed name implies equality; an object without the documented name attribute has no matching name.",
+     "mutation": "Comparison ignores the other object's name attribute."
+    }
+   ],
+   "formal": {
+    "witness": [],
+    "ms": 21.64,
+    "remaining": "UNSAT"
+   },
+   "rulings": [],
+   "outer": "def accept(i, y):\n    if i == 0:\n        return y == [True, False]\n    if i == 1:\n        return y == [True, False]\n    if i == 2:\n        return y == [False, False]\n    if i == 3:\n        return y == [True, False]\n    if i == 4:\n        return y == [True, True]\n    if i == 5:\n        return y == [True, False]\n    return False"
+  }
+ },
+ "0253-000": {
+  "Innerrev": {
+   "recheck": [],
+   "pred": "def accept(i, y):\n    if i == 0:\n        return y == 'Python is fun :thumbs_up:'\n    if i == 1:\n        return y == 'Unicode is tricky __hushed_face__'\n    if i == 2:\n        return y == ':thumbsup:'\n    if i == 3:\n        return y == 'Sample [Removed]'\n    if i == 4:\n        return y == 'Plain text'\n    if i == 5:\n        return y == '[thumbs_up] [party_popper]'\n    return False"
+  },
+  "plan": {
+   "src": "def observe(i):\n    \"\"\"0: emoji in plain text; demojize, 1: custom delimiters; demojize, 2: alias language; demojize, 3: version filter with handler; demojize, 4: emoji-free text; demojize, 5: two emojis with custom delimiter; demojize.\"\"\"\n    from emoji.core import demojize\n    if i == 0:\n        return demojize('Python is fun 👍')\n    if i == 1:\n        return demojize('Unicode is tricky 😯', delimiters=('__', '__'))\n    if i == 2:\n        return demojize('👍', language='alias')\n    if i == 3:\n        return demojize('Sample 😎', version=1, handle_version='[Removed]')\n    if i == 4:\n        return demojize('Plain text')\n    if i == 5:\n        return demojize('👍 🎉', delimiters=('[', ']'))\n    return None\n\ndef accept(i, y):\n    if i == 0:\n        return y == 'Python is fun :thumbs_up:'\n    if i == 1:\n        return y == 'Unicode is tricky __hushed_face__'\n    if i == 2:\n        return y == ':thumbs_up:'\n    if i == 3:\n        return y == 'Sample [Removed]'\n    if i == 4:\n        return y == 'Plain text'\n    if i == 5:\n        return y == '[thumbs_up] [party_popper]'\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "English default; thumbs-up emoji in plain text",
+     "a": "Python is fun :thumbs_up:",
+     "b": "Python is fun :thumbsup:",
+     "bad": "Python is fun 👍",
+     "kind": "dispute",
+     "why": "Checks default English shortcode conversion; published aliases or shortcode naming conventions may differ.",
+     "mutation": "Leaves the emoji unchanged."
+    },
+    {
+     "i": 1,
+     "condition": "English; custom double-underscore delimiters around a hushed face",
+     "a": "Unicode is tricky __hushed_face__",
+     "b": "Unicode is tricky __hushed_face__",
+     "bad": "Unicode is tricky 😯",
+     "kind": "same",
+     "why": "Checks that the supplied delimiter pair wraps the emoji shortcode.",
+     "mutation": "Ignores the custom delimiters."
+    },
+    {
+     "i": 2,
+     "condition": "Alias language for thumbs-up",
+     "a": ":thumbsup:",
+     "b": ":+1:",
+     "bad": "👍",
+     "kind": "dispute",
+     "why": "Checks alias-language shortcode selection; multiple English aliases may plausibly be considered the alias.",
+     "mutation": "Leaves the emoji unchanged."
+    },
+    {
+     "i": 3,
+     "condition": "Version limit 1; above-limit sunglasses face; string handler",
+     "a": "Sample [Removed]",
+     "b": "Sample [Removed]",
+     "bad": "Sample 😎",
+     "kind": "same",
+     "why": "Checks that an emoji above the version limit uses the provided replacement string.",
+     "mutation": "Ignores the handler and leaves the emoji unchanged."
+    },
+    {
+     "i": 4,
+     "condition": "Plain text with no emoji",
+     "a": "Plain text",
+     "b": "Plain text",
+     "bad": "Plain text:",
+     "kind": "same",
+     "why": "Checks that text without emoji passes through unchanged.",
+     "mutation": "Changes non-emoji text despite no emoji being present."
+    },
+    {
+     "i": 5,
+     "condition": "Two emoji separated by a space; asymmetric bracket delimiters",
+     "a": "[thumbs_up] [party_popper]",
+     "b": "[thumbsup] [tada]",
+     "bad": "👍 🎉",
+     "kind": "dispute",
+     "why": "Checks independent shortcode conversion with the supplied opening and closing delimiters; shortcode names may vary by alias choice.",
+     "mutation": "Leaves both emoji unchanged."
+    }
+   ],
+   "formal": {
+    "witness": [
+     {
+      "i": 0,
+      "observation": "Python is fun :thumbs_up:",
+      "question": "Under English default; thumbs-up emoji in plain text, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": "Python is fun :thumbs_up:",
+      "b": "Python is fun :thumbsup:",
+      "why": "Checks default English shortcode conversion; published aliases or shortcode naming conventions may differ."
+     },
+     {
+      "i": 2,
+      "observation": ":thumbsup:",
+      "question": "Under Alias language for thumbs-up, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": ":thumbsup:",
+      "b": ":+1:",
+      "why": "Checks alias-language shortcode selection; multiple English aliases may plausibly be considered the alias."
+     },
+     {
+      "i": 5,
+      "observation": "[thumbs_up] [party_popper]",
+      "question": "Under Two emoji separated by a space; asymmetric bracket delimiters, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": "[thumbs_up] [party_popper]",
+      "b": "[thumbsup] [tada]",
+      "why": "Checks independent shortcode conversion with the supplied opening and closing delimiters; shortcode names may vary by alias choice."
+     }
+    ],
+    "ms": 29.01,
+    "remaining": "UNSAT"
+   },
+   "rulings": [
+    {
+     "i": 0,
+     "allow": "a",
+     "quote": "result: \"Python is fun :thumbs_up:\"",
+     "reason": "The English-default example explicitly gives this exact output."
+    },
+    {
+     "i": 2,
+     "allow": "unresolved",
+     "quote": "When set to 'alias', the English alias is used instead.",
+     "reason": "The passage says to use an English alias but does not identify which alias applies to thumbs-up."
+    },
+    {
+     "i": 5,
+     "allow": "unresolved",
+     "quote": "A pair of strings used to enclose the emoji shortcode.",
+     "reason": "This specifies delimiter behavior but not which shortcodes are selected for the two emoji."
+    }
+   ],
+   "outer": "def accept(i, y):\n    if i == 0:\n        return y == 'Python is fun :thumbs_up:'\n    if i == 1:\n        return y == 'Unicode is tricky __hushed_face__'\n    if i == 2:\n        return y in (':thumbs_up:', ':thumbsup:', ':+1:')\n    if i == 3:\n        return y == 'Sample [Removed]'\n    if i == 4:\n        return y == 'Plain text'\n    if i == 5:\n        return y in ('[thumbs_up] [party_popper]', '[thumbsup] [tada]')\n    return False"
+  }
+ },
+ "0394-000": {
+  "Dualrev": {
+   "recheck": [],
+   "pred": "def accept(i, y):\n    if type(y) not in (int, float) or not 0.0 <= y <= 1.0:\n        return False\n    if i == 0:\n        return y == 1.0\n    if i in (1, 2, 3):\n        return 0.0 <= y <= 0.99\n    if i in (4, 5):\n        return y > 0.0\n    return False"
+  },
+  "plan": {
+   "src": "def observe(i):\n    \"\"\"0: English text and English; call confidence. 1: English text and French; call confidence. 2: empty text and English; call confidence. 3: English text and unsupported language; call confidence. 4: French text and French; call confidence. 5: German text and German; call confidence.\"\"\"\n    from lingua import Language, LanguageDetector\n    detector = LanguageDetector.builder().from_languages(Language.ENGLISH, Language.FRENCH, Language.GERMAN).build()\n    cases = [('This is a clear English sentence.', Language.ENGLISH), ('This is a clear English sentence.', Language.FRENCH), ('', Language.ENGLISH), ('This is a clear English sentence.', Language.SPANISH), ('Bonjour, ceci est une phrase française.', Language.FRENCH), ('Das ist ein klarer deutscher Satz.', Language.GERMAN)]\n    text, language = cases[i]\n    return detector.compute_language_confidence(text, language)\n\ndef accept(i, y):\n    if type(y) not in (int, float) or not 0.0 <= y <= 1.0:\n        return False\n    if i in (0, 4, 5):\n        return y > 0.0\n    if i in (1, 2, 3):\n        return y == 0.0\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "clear English sentence queried as English",
+     "a": 1.0,
+     "b": 1.0,
+     "bad": 0.99,
+     "kind": "same",
+     "why": "Checks the documented perfect score when the requested language is unambiguously identified.",
+     "mutation": "Returns an intermediate confidence for an unambiguous match."
+    },
+    {
+     "i": 1,
+     "condition": "clear English sentence queried as French",
+     "a": 0.0,
+     "b": 0.0,
+     "bad": 0.01,
+     "kind": "same",
+     "why": "Checks that a clearly mismatched language receives zero confidence.",
+     "mutation": "Returns positive confidence for a language not detected."
+    },
+    {
+     "i": 2,
+     "condition": "empty text queried as English",
+     "a": 0.0,
+     "b": 0.0,
+     "bad": 0.01,
+     "kind": "same",
+     "why": "Checks the documented zero score when the requested language is not detected in empty input.",
+     "mutation": "Returns positive confidence for an undetected language."
+    },
+    {
+     "i": 3,
+     "condition": "clear English sentence queried as unsupported Spanish",
+     "a": 0.0,
+     "b": 0.0,
+     "bad": 0.01,
+     "kind": "same",
+     "why": "Checks the documented zero score for a language unsupported by the configured detector.",
+     "mutation": "Returns positive confidence for an unsupported language."
+    },
+    {
+     "i": 4,
+     "condition": "clear French sentence queried as French",
+     "a": 1.0,
+     "b": 1.0,
+     "bad": 0.99,
+     "kind": "same",
+     "why": "Checks the documented perfect score for an unambiguous French match.",
+     "mutation": "Returns an intermediate confidence for an unambiguous match."
+    },
+    {
+     "i": 5,
+     "condition": "clear German sentence queried as German",
+     "a": 1.0,
+     "b": 1.0,
+     "bad": 0.99,
+     "kind": "same",
+     "why": "Checks the documented perfect score for an unambiguous German match.",
+     "mutation": "Returns an intermediate confidence for an unambiguous match."
+    }
+   ],
+   "formal": {
+    "witness": [],
+    "ms": 12.38,
+    "remaining": "UNSAT"
+   },
+   "rulings": [],
+   "outer": "def accept(i, y):\n    if type(y) not in (int, float) or not 0.0 <= y <= 1.0:\n        return False\n    if i in (0, 4, 5):\n        return y > 0.0\n    if i in (1, 2, 3):\n        return y == 0.0\n    return False"
+  },
+  "fixplan": {
+   "src": "def observe(i):\n    \"\"\"0: English text and English; build a two-language detector and score. 1: English text and French; score. 2: empty text and English; score. 3: Spanish text and English; score. 4: French text and French; score. 5: German text and German; score.\"\"\"\n    from lingua import Language\n    from lingua.detector import LanguageDetector\n    language_sets = ((Language.ENGLISH, Language.FRENCH), (Language.ENGLISH, Language.FRENCH), (Language.ENGLISH, Language.FRENCH), (Language.ENGLISH, Language.FRENCH), (Language.ENGLISH, Language.FRENCH), (Language.ENGLISH, Language.GERMAN))\n    cases = (('This is a clear English sentence.', Language.ENGLISH), ('This is a clear English sentence.', Language.FRENCH), ('', Language.ENGLISH), ('Hola, este es un texto en español.', Language.ENGLISH), ('Bonjour, ceci est une phrase française.', Language.FRENCH), ('Das ist ein klarer deutscher Satz.', Language.GERMAN))\n    text, language = cases[i]\n    detector = LanguageDetector(_languages=frozenset(language_sets[i]), _minimum_relative_distance=0.0, _is_low_accuracy_mode_enabled=False, _languages_with_unique_characters=frozenset(), _one_language_alphabets={}, _unigram_language_models={}, _bigram_language_models={}, _trigram_language_models={}, _quadrigram_language_models={}, _fivegram_language_models={}, _cache={})\n    return detector.compute_language_confidence(text, language)\n\ndef accept(i, y):\n    if type(y) not in (int, float) or not 0.0 <= y <= 1.0:\n        return False\n    if i in (0, 4, 5):\n        return y > 0.0\n    if i in (1, 2, 3):\n        return y == 0.0\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "clear English sentence; English is among the two configured languages",
+     "a": 1.0,
+     "b": 0.99,
+     "bad": 0.0,
+     "kind": "dispute",
+     "why": "Checks the documented perfect score for an unambiguous match; an implementation might instead return a high intermediate score.",
+     "mutation": "Fails to promote an unambiguous English identification to 1.0."
+    },
+    {
+     "i": 1,
+     "condition": "clear English sentence; French is configured but does not match",
+     "a": 0.0,
+     "b": 0.01,
+     "bad": 1.0,
+     "kind": "dispute",
+     "why": "Checks the documented zero for a language not detected; a confidence floor could produce 0.01 for a nonmatching supported language.",
+     "mutation": "Returns a positive confidence for French on clear English text."
+    },
+    {
+     "i": 2,
+     "condition": "empty text; English is configured",
+     "a": 0.0,
+     "b": 0.01,
+     "bad": 1.0,
+     "kind": "dispute",
+     "why": "Checks the empty-input outcome; documentation says zero when unsupported or not detected, while graceful handling leaves the exact score unclear.",
+     "mutation": "Assigns positive English confidence to empty input."
+    },
+    {
+     "i": 3,
+     "condition": "Spanish text; English is configured and Spanish is not",
+     "a": 0.0,
+     "b": 0.01,
+     "bad": 1.0,
+     "kind": "dispute",
+     "why": "Checks zero when the requested configured language is not detected; a supported-language floor could yield 0.01.",
+     "mutation": "Returns positive English confidence for Spanish text."
+    },
+    {
+     "i": 4,
+     "condition": "clear French sentence; French is among the two configured languages",
+     "a": 1.0,
+     "b": 0.99,
+     "bad": 0.0,
+     "kind": "dispute",
+     "why": "Checks the documented perfect score for an unambiguous match; a high intermediate score is a plausible alternative.",
+     "mutation": "Fails to promote an unambiguous French identification to 1.0."
+    },
+    {
+     "i": 5,
+     "condition": "clear German sentence; German is the only configured language",
+     "a": 1.0,
+     "b": 0.99,
+     "bad": 0.0,
+     "kind": "dispute",
+     "why": "Checks the perfect score for an unambiguous match when German is the sole configured language; intermediate scoring is a plausible alternative.",
+     "mutation": "Fails to return 1.0 for an unambiguous German match."
+    }
+   ],
+   "formal": {
+    "witness": [
+     {
+      "i": 0,
+      "observation": 1.0,
+      "question": "Under clear English sentence; English is among the two configured languages, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": 1.0,
+      "b": 0.99,
+      "why": "Checks the documented perfect score for an unambiguous match; an implementation might instead return a high intermediate score."
+     },
+     {
+      "i": 1,
+      "observation": 0.0,
+      "question": "Under clear English sentence; French is configured but does not match, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": 0.0,
+      "b": 0.01,
+      "why": "Checks the documented zero for a language not detected; a confidence floor could produce 0.01 for a nonmatching supported language."
+     },
+     {
+      "i": 2,
+      "observation": 0.0,
+      "question": "Under empty text; English is configured, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": 0.0,
+      "b": 0.01,
+      "why": "Checks the empty-input outcome; documentation says zero when unsupported or not detected, while graceful handling leaves the exact score unclear."
+     },
+     {
+      "i": 3,
+      "observation": 0.0,
+      "question": "Under Spanish text; English is configured and Spanish is not, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": 0.0,
+      "b": 0.01,
+      "why": "Checks zero when the requested configured language is not detected; a supported-language floor could yield 0.01."
+     },
+     {
+      "i": 4,
+      "observation": 1.0,
+      "question": "Under clear French sentence; French is among the two configured languages, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": 1.0,
+      "b": 0.99,
+      "why": "Checks the documented perfect score for an unambiguous match; a high intermediate score is a plausible alternative."
+     },
+     {
+      "i": 5,
+      "observation": 1.0,
+      "question": "Under clear German sentence; German is the only configured language, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": 1.0,
+      "b": 0.99,
+      "why": "Checks the perfect score for an unambiguous match when German is the sole configured language; intermediate scoring is a plausible alternative."
+     }
+    ],
+    "ms": 15.84,
+    "remaining": "UNSAT"
+   },
+   "rulings": [
+    {
+     "i": 0,
+     "allow": "a",
+     "quote": "returning a perfect score (1.0) if the language is unambiguously identified",
+     "reason": "The stated clear English match is unambiguous, so the score is 1.0."
+    },
+    {
+     "i": 1,
+     "allow": "both",
+     "quote": "0.0 indicates that the language is unsupported or not detected",
+     "reason": "French is configured, but the documentation does not specify whether a supported language that does not match gets 0.0 or an intermediate score."
+    },
+    {
+     "i": 2,
+     "allow": "unresolved",
+     "quote": "The function is designed to gracefully handle scenarios such as empty input",
+     "reason": "Graceful handling is promised, but no score for empty input is specified."
+    }
+   ],
+   "outer": "def accept(i, y):\n    if type(y) not in (int, float) or not 0.0 <= y <= 1.0:\n        return False\n    if i == 0:\n        return y == 1.0\n    if i == 1:\n        return y == 0.0 or 0.01 <= y <= 0.99\n    if i == 2:\n        return y == 0.0 or 0.01 <= y <= 0.99\n    if i in (3,):\n        return y == 0.0\n    if i in (4, 5):\n        return y > 0.0\n    return False"
+  }
+ },
+ "0395-001": {
+  "plan": {
+   "src": "import requests\nfrom requests_cache.cache_keys import create_key\n\ndef observe(i):\n    \"\"\"0: vary ignored query token; 1: vary retained query value; 2: vary unselected header; 3: vary ignored JSON key; 4: vary verify; 5: vary serializer.\"\"\"\n    if i == 0:\n        a = requests.Request('GET', 'https://example.com/data?stable=1&token=a')\n        b = requests.Request('GET', 'https://example.com/data?stable=1&token=b')\n        return create_key(a, ignored_parameters=['token']) == create_key(b, ignored_parameters=['token'])\n    if i == 1:\n        a = requests.Request('GET', 'https://example.com/data?item=a')\n        b = requests.Request('GET', 'https://example.com/data?item=b')\n        return create_key(a) != create_key(b)\n    if i == 2:\n        a = requests.Request('GET', 'https://example.com/data', headers={'Accept': 'application/json', 'X-Trace': 'a'})\n        b = requests.Request('GET', 'https://example.com/data', headers={'Accept': 'application/json', 'X-Trace': 'b'})\n        return create_key(a, match_headers=['Accept']) == create_key(b, match_headers=['Accept'])\n    if i == 3:\n        a = requests.Request('POST', 'https://example.com/data', json={'stable': 1, 'token': 'a'})\n        b = requests.Request('POST', 'https://example.com/data', json={'stable': 1, 'token': 'b'})\n        return create_key(a, ignored_parameters=['token']) == create_key(b, ignored_parameters=['token'])\n    if i == 4:\n        req = requests.Request('GET', 'https://example.com/data')\n        return create_key(req, verify=True) != create_key(req, verify=False)\n    if i == 5:\n        req = requests.Request('GET', 'https://example.com/data')\n        return create_key(req, serializer='alpha') != create_key(req, serializer='beta')\n\ndef accept(i, y):\n    if i in (0, 2, 3):\n        return y is True\n    if i in (1, 4, 5):\n        return y is True\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "Two GET requests differ only in query token; token is ignored",
+     "a": true,
+     "b": true,
+     "bad": false,
+     "kind": "same",
+     "why": "Ignored query parameters should not affect the normalized cache key.",
+     "mutation": "Ignored query token still changes the key."
+    },
+    {
+     "i": 1,
+     "condition": "Two GET requests have different retained query values",
+     "a": true,
+     "b": true,
+     "bad": false,
+     "kind": "same",
+     "why": "A query parameter not excluded from normalization should distinguish cache keys.",
+     "mutation": "Retained query value is omitted from the key."
+    },
+    {
+     "i": 2,
+     "condition": "Two requests differ only in X-Trace; match_headers selects Accept",
+     "a": true,
+     "b": true,
+     "bad": false,
+     "kind": "same",
+     "why": "Only selected headers should influence key generation when a header list is supplied.",
+     "mutation": "Unselected header changes the key."
+    },
+    {
+     "i": 3,
+     "condition": "Two JSON POST bodies differ only in ignored token key",
+     "a": true,
+     "b": true,
+     "bad": false,
+     "kind": "same",
+     "why": "Ignored JSON body keys should be removed before deriving the cache key.",
+     "mutation": "Ignored JSON key still changes the key."
+    },
+    {
+     "i": 4,
+     "condition": "Same GET request uses verify=True versus verify=False",
+     "a": true,
+     "b": false,
+     "bad": false,
+     "kind": "dispute",
+     "why": "Documentation includes the SSL verification flag among key components, though request kwargs handling may vary.",
+     "mutation": "Verification setting is omitted from the key despite being included."
+    },
+    {
+     "i": 5,
+     "condition": "Same GET request uses serializer strings alpha versus beta",
+     "a": true,
+     "b": true,
+     "bad": false,
+     "kind": "same",
+     "why": "The serializer representation is documented as part of the cache key.",
+     "mutation": "Serializer identifier is omitted from the key."
+    }
+   ],
+   "formal": {
+    "witness": [
+     {
+      "i": 4,
+      "observation": true,
+      "question": "Under Same GET request uses verify=True versus verify=False, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": true,
+      "b": false,
+      "why": "Documentation includes the SSL verification flag among key components, though request kwargs handling may vary."
+     }
+    ],
+    "ms": 17.6,
+    "remaining": "UNSAT"
+   },
+   "rulings": [
+    {
+     "i": 4,
+     "allow": "a",
+     "quote": "These components are concatenated and hashed using the Blake2b algorithm",
+     "reason": "The documentation explicitly includes the SSL verification flag among the components used to generate the key, so verify=True and verify=False should produce different keys."
+    }
+   ],
+   "outer": "def accept(i, y):\n    if i in (0, 2, 3, 4, 5):\n        return y is True\n    if i == 1:\n        return y is True\n    return False"
+  },
+  "fixplan": {
+   "src": "import requests\nfrom requests_cache.cache_keys import create_key\n\ndef observe(i):\n    \"\"\"0 ignored query token; 1 retained query value; 2 unselected header; 3 ignored JSON key; 4 verify setting; 5 serializer.\"\"\"\n    if i == 0:\n        a = requests.Request('GET', 'https://example.com/data?stable=1&token=a')\n        b = requests.Request('GET', 'https://example.com/data?stable=1&token=b')\n        return create_key(a, ignored_parameters=['token']) == create_key(b, ignored_parameters=['token'])\n    if i == 1:\n        a = requests.Request('GET', 'https://example.com/data?item=a')\n        b = requests.Request('GET', 'https://example.com/data?item=b')\n        return create_key(a) != create_key(b)\n    if i == 2:\n        a = requests.Request('GET', 'https://example.com/data', headers={'Accept': 'application/json', 'X-Trace': 'a'})\n        b = requests.Request('GET', 'https://example.com/data', headers={'Accept': 'application/json', 'X-Trace': 'b'})\n        return create_key(a, match_headers=['Accept']) == create_key(b, match_headers=['Accept'])\n    if i == 3:\n        a = requests.Request('POST', 'https://example.com/data', json={'stable': 1, 'token': 'a'})\n        b = requests.Request('POST', 'https://example.com/data', json={'stable': 1, 'token': 'b'})\n        return create_key(a, ignored_parameters=['token']) == create_key(b, ignored_parameters=['token'])\n    if i == 4:\n        req = requests.Request('GET', 'https://example.com/data')\n        return create_key(req, verify=True) != create_key(req, verify=False)\n    if i == 5:\n        req = requests.Request('GET', 'https://example.com/data')\n        return create_key(req, serializer='alpha') != create_key(req, serializer='beta')\n\ndef accept(i, y):\n    if i in (0, 2, 3, 4, 5):\n        return y is True\n    if i == 1:\n        return y is True\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "Two GET URLs differ only in token; token is ignored",
+     "a": true,
+     "b": true,
+     "bad": false,
+     "kind": "same",
+     "why": "Ignoring a query parameter should remove its value from the normalized request, making both cache keys equal.",
+     "mutation": "Ignored query parameter still affects the key"
+    },
+    {
+     "i": 1,
+     "condition": "Two GET URLs differ only in retained item value",
+     "a": true,
+     "b": true,
+     "bad": false,
+     "kind": "same",
+     "why": "A query value not listed for omission remains part of the request identity and should produce distinct keys.",
+     "mutation": "Retained query value is omitted from the key"
+    },
+    {
+     "i": 2,
+     "condition": "Two requests differ only in X-Trace, with only Accept selected",
+     "a": true,
+     "b": true,
+     "bad": false,
+     "kind": "same",
+     "why": "When a header list selects Accept, changes to the unselected X-Trace header should not affect the key.",
+     "mutation": "Unselected header affects the key"
+    },
+    {
+     "i": 3,
+     "condition": "Two POST JSON bodies differ only in ignored token value",
+     "a": true,
+     "b": true,
+     "bad": false,
+     "kind": "same",
+     "why": "The documented ignored parameters include JSON body keys, so removing token should make these keys equal.",
+     "mutation": "Ignored JSON key still affects the key"
+    },
+    {
+     "i": 4,
+     "condition": "Same GET request with verify true versus false",
+     "a": true,
+     "b": true,
+     "bad": false,
+     "kind": "same",
+     "why": "The documentation lists the SSL verification flag among key components, so different verify settings should change the key.",
+     "mutation": "Verification setting is omitted from the key"
+    },
+    {
+     "i": 5,
+     "condition": "Same GET request with serializer strings alpha versus beta",
+     "a": true,
+     "b": true,
+     "bad": false,
+     "kind": "same",
+     "why": "The serializer string representation is included in key components, so different serializer values should change the key.",
+     "mutation": "Serializer identifier is omitted from the key"
+    }
+   ],
+   "formal": {
+    "witness": [],
+    "ms": 12.21,
+    "remaining": "UNSAT"
+   },
+   "rulings": [],
+   "outer": "def accept(i, y):\n    if i in (0, 2, 3, 4, 5):\n        return y is True\n    if i == 1:\n        return y is True\n    return False"
+  }
+ },
+ "test_deprecated_fields_S15": {
+  "Innerrev": {
+   "recheck": [],
+   "pred": "def accept(i, y):\n    if i in (0, 4):\n        return y == 'Value from the property docstring.'\n    if i == 1:\n        return y == 'Explicit text'\n    if i == 2:\n        return y is None\n    if i == 3:\n        return y == ''\n    if i == 5:\n        return y == 'Schema description'\n    return False"
+  },
+  "plan": {
+   "src": "import pydantic\nfrom pydantic.fields import computed_field\n\ndef observe(i):\n    \"\"\"i=0..5: define a computed property with or without a docstring or explicit description, then inspect JSON Schema.\"\"\"\n\n    class Item(pydantic.BaseModel):\n\n        @computed_field\n        @property\n        def value(self) -> int:\n            \"\"\"Value from the property docstring.\"\"\"\n            return 7\n    if i == 0:\n        return Item.model_json_schema()['properties']['value'].get('description')\n    if i == 1:\n\n        class Item(pydantic.BaseModel):\n\n            @computed_field(description='Explicit text')\n            @property\n            def value(self) -> int:\n                \"\"\"Value from the property docstring.\"\"\"\n                return 7\n        return Item.model_json_schema()['properties']['value'].get('description')\n    if i == 2:\n\n        class Item(pydantic.BaseModel):\n\n            @computed_field\n            @property\n            def value(self) -> int:\n                return 7\n        return Item.model_json_schema()['properties']['value'].get('description')\n    if i == 3:\n\n        class Item(pydantic.BaseModel):\n\n            @computed_field(description='')\n            @property\n            def value(self) -> int:\n                \"\"\"Value from the property docstring.\"\"\"\n                return 7\n        return Item.model_json_schema()['properties']['value'].get('description')\n    if i == 4:\n\n        class Item(pydantic.BaseModel):\n\n            @computed_field(description=None)\n            @property\n            def value(self) -> int:\n                \"\"\"Value from the property docstring.\"\"\"\n                return 7\n        return Item.model_json_schema()['properties']['value'].get('description')\n\n    class Item(pydantic.BaseModel):\n\n        @computed_field(description='Schema description')\n        @property\n        def value(self) -> int:\n            return 7\n    return Item.model_json_schema()['properties']['value'].get('description')\n\ndef accept(i, y):\n    if i == 0:\n        return y == 'Value from the property docstring.'\n    if i == 1:\n        return y == 'Explicit text'\n    if i == 2:\n        return y is None\n    if i == 3:\n        return y == ''\n    if i == 4:\n        return y is None\n    if i == 5:\n        return y == 'Schema description'\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "No explicit description; property has a docstring",
+     "a": "Value from the property docstring.",
+     "b": "Value from the property docstring.",
+     "bad": null,
+     "kind": "same",
+     "why": "Checks that the schema description defaults to the computed property's docstring.",
+     "mutation": "Omit the docstring-derived description."
+    },
+    {
+     "i": 1,
+     "condition": "Explicit nonempty description and property docstring are both present",
+     "a": "Explicit text",
+     "b": "Explicit text",
+     "bad": null,
+     "kind": "same",
+     "why": "Checks that an explicit description takes precedence over the property docstring.",
+     "mutation": "Use the docstring instead of the explicit description."
+    },
+    {
+     "i": 2,
+     "condition": "No explicit description; property has no docstring",
+     "a": null,
+     "b": null,
+     "bad": "value",
+     "kind": "same",
+     "why": "Checks the absent-docstring default; the schema description should be omitted, so get returns null.",
+     "mutation": "Emit a nonempty description despite no docstring."
+    },
+    {
+     "i": 3,
+     "condition": "Explicit empty description and property docstring are present",
+     "a": "",
+     "b": "",
+     "bad": "Value from the property docstring.",
+     "kind": "same",
+     "why": "Checks whether an explicit empty description is preserved rather than replaced by the docstring.",
+     "mutation": "Treat the empty description as unset and fall back to the docstring."
+    },
+    {
+     "i": 4,
+     "condition": "Explicit null description and property docstring are present",
+     "a": "Value from the property docstring.",
+     "b": null,
+     "bad": "other",
+     "kind": "dispute",
+     "why": "Checks whether explicit null means unset and triggers the documented docstring default or suppresses the description.",
+     "mutation": "Suppress the docstring-derived description when explicit description is null."
+    },
+    {
+     "i": 5,
+     "condition": "Explicit nonempty description; property has no docstring",
+     "a": "Schema description",
+     "b": "Schema description",
+     "bad": null,
+     "kind": "same",
+     "why": "Checks that an explicit description appears in the schema without a property docstring.",
+     "mutation": "Omit the explicit schema description."
+    }
+   ],
+   "formal": {
+    "witness": [
+     {
+      "i": 4,
+      "observation": "Value from the property docstring.",
+      "question": "Under Explicit null description and property docstring are present, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": "Value from the property docstring.",
+      "b": null,
+      "why": "Checks whether explicit null means unset and triggers the documented docstring default or suppresses the description."
+     }
+    ],
+    "ms": 12.85,
+    "remaining": "UNSAT"
+   },
+   "rulings": [
+    {
+     "i": 4,
+     "allow": "unresolved",
+     "quote": "description: Description to use when including this computed field in JSON Schema, defaults to the function's docstring",
+     "reason": "The passage says the description defaults to the docstring but does not specify whether an explicit null triggers that default or suppresses the description."
+    }
+   ],
+   "outer": "def accept(i, y):\n    if i == 4:\n        return y is None or y == 'Value from the property docstring.'\n    if i == 0:\n        return y == 'Value from the property docstring.'\n    if i == 1:\n        return y == 'Explicit text'\n    if i == 2:\n        return y is None\n    if i == 3:\n        return y == ''\n    if i == 5:\n        return y == 'Schema description'\n    return False"
+  }
+ },
+ "test_deprecated_fields_S17": {
+  "plan": {
+   "src": "def observe(i):\n    \"\"\"i=0..3: public/private computed repr defaults and explicit repr=False; construct models and return repr. i=4..5: alias and repr=False; inspect repr.\"\"\"\n    from pydantic import BaseModel, computed_field, PrivateAttr\n    if i == 0:\n\n        class Model(BaseModel):\n            width: float = 1.3\n\n            @computed_field\n            @property\n            def area(self) -> float:\n                return self.width * self.width\n        return repr(Model())\n    if i == 1:\n\n        class Model(BaseModel):\n            _value: int = PrivateAttr(default=2)\n\n            @computed_field\n            @property\n            def doubled(self) -> int:\n                return self._value * 2\n        return repr(Model())\n    if i == 2:\n\n        class Model(BaseModel):\n            width: float = 1.3\n\n            @computed_field(repr=False)\n            @property\n            def area(self) -> float:\n                return self.width * self.width\n        return repr(Model())\n    if i == 3:\n\n        class Model(BaseModel):\n            width: float = 1.3\n\n            @computed_field(repr=True)\n            @property\n            def area(self) -> float:\n                return self.width * self.width\n        return repr(Model())\n    if i == 4:\n\n        class Model(BaseModel):\n            value: int = 7\n\n            @computed_field(alias='the magic number', repr=False)\n            @property\n            def random_number(self) -> int:\n                return self.value * 2\n        return repr(Model())\n    if i == 5:\n\n        class Model(BaseModel):\n            value: int = 7\n\n            @computed_field(alias='the magic number', repr=False)\n            @property\n            def random_number(self) -> int:\n                return self.value * 2\n        return Model().model_dump(by_alias=True)\n\ndef accept(i, y):\n    if i == 0:\n        return isinstance(y, str) and 'area=1.69' in y\n    if i == 1:\n        return isinstance(y, str) and 'doubled=4' not in y\n    if i == 2:\n        return isinstance(y, str) and 'area=' not in y\n    if i == 3:\n        return isinstance(y, str) and 'area=1.69' in y\n    if i == 4:\n        return isinstance(y, str) and 'random_number=' not in y\n    if i == 5:\n        return isinstance(y, dict) and y.get('the magic number') == 14\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "public computed property with default repr and width=1.3",
+     "a": "Model(width=1.3, area=1.6900000000000002)",
+     "b": "Model(width=1.3, area=1.69)",
+     "bad": "Model(width=1.3)",
+     "kind": "dispute",
+     "why": "Checks the public-property default of including computed fields; float multiplication formatting may vary in a plausible documented example.",
+     "mutation": "Omit a public computed field from repr by default."
+    },
+    {
+     "i": 1,
+     "condition": "private computed property with default repr",
+     "a": "Model()",
+     "b": "Model()",
+     "bad": "Model(doubled=4)",
+     "kind": "same",
+     "why": "Checks that a private computed property is excluded from repr by default.",
+     "mutation": "Include a private computed field in repr by default."
+    },
+    {
+     "i": 2,
+     "condition": "public computed property explicitly repr=False",
+     "a": "Model(width=1.3)",
+     "b": "Model(width=1.3)",
+     "bad": "Model(width=1.3, area=1.6900000000000002)",
+     "kind": "same",
+     "why": "Checks that explicit repr=False suppresses the computed field.",
+     "mutation": "Ignore repr=False for a public computed field."
+    },
+    {
+     "i": 3,
+     "condition": "public computed property explicitly repr=True",
+     "a": "Model(width=1.3, area=1.6900000000000002)",
+     "b": "Model(width=1.3, area=1.6900000000000002)",
+     "bad": "Model(width=1.3)",
+     "kind": "same",
+     "why": "Checks that explicit repr=True includes the computed field.",
+     "mutation": "Ignore repr=True for a public computed field."
+    },
+    {
+     "i": 4,
+     "condition": "public computed property with alias and repr=False",
+     "a": "Model(value=7)",
+     "b": "Model(value=7)",
+     "bad": "Model(value=7, random_number=14)",
+     "kind": "same",
+     "why": "Checks that aliasing does not override repr=False suppression.",
+     "mutation": "Include the aliased computed field despite repr=False."
+    },
+    {
+     "i": 5,
+     "condition": "model_dump with alias requested for repr=False computed field",
+     "a": {
+      "value": 7,
+      "the magic number": 14
+     },
+     "b": {
+      "value": 7,
+      "random_number": 14
+     },
+     "bad": {
+      "value": 7,
+      "random_number": 14
+     },
+     "kind": "dispute",
+     "why": "Checks alias projection in dump; the repr requirement does not specify whether repr=False also excludes serialization.",
+     "mutation": "Ignore by_alias when serializing the computed field."
+    }
+   ],
+   "formal": {
+    "witness": [
+     {
+      "i": 0,
+      "observation": "Model(width=1.3, area=1.6900000000000002)",
+      "question": "Under public computed property with default repr and width=1.3, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": "Model(width=1.3, area=1.6900000000000002)",
+      "b": "Model(width=1.3, area=1.69)",
+      "why": "Checks the public-property default of including computed fields; float multiplication formatting may vary in a plausible documented example."
+     },
+     {
+      "i": 5,
+      "observation": {
+       "value": 7,
+       "the magic number": 14
+      },
+      "question": "Under model_dump with alias requested for repr=False computed field, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": {
+       "value": 7,
+       "the magic number": 14
+      },
+      "b": {
+       "value": 7,
+       "random_number": 14
+      },
+      "why": "Checks alias projection in dump; the repr requirement does not specify whether repr=False also excludes serialization."
+     }
+    ],
+    "ms": 28.7,
+    "remaining": "UNSAT"
+   },
+   "rulings": [
+    {
+     "i": 0,
+     "allow": "unresolved",
+     "quote": "Default is `False` for private properties and `True` for public properties.",
+     "reason": "This requires inclusion in repr, but does not specify the exact floating-point formatting or computed value."
+    },
+    {
+     "i": 5,
+     "allow": "unresolved",
+     "quote": "repr: whether to include this computed field in model repr.",
+     "reason": "This passage governs repr only and does not specify model_dump alias behavior."
+    }
+   ],
+   "outer": "def accept(i, y):\n    if i == 0:\n        return isinstance(y, str) and 'area=' in y\n    if i == 1:\n        return isinstance(y, str) and 'doubled=4' not in y\n    if i == 2:\n        return isinstance(y, str) and 'area=' not in y\n    if i == 3:\n        return isinstance(y, str) and 'area=' in y\n    if i == 4:\n        return isinstance(y, str) and 'random_number=' not in y\n    if i == 5:\n        return isinstance(y, dict) and y.get('value') == 7 and (y.get('the magic number') == 14 or y.get('random_number') == 14)\n    return False"
+  }
+ },
+ "test_deprecated_fields_S18": {
+  "Innerrev": {
+   "recheck": [],
+   "pred": "def accept(i, y):\n    if i in (0, 1, 2, 3):\n        if not isinstance(y, dict) or len(y) != 2:\n            return False\n        if y.get('width') != (2.0 if i < 2 else 3):\n            return False\n        key = ('the magic number' if i == 0 else 'area') if i < 2 else 'twice width' if i == 2 else 'area'\n        return y.get(key) == (4.0 if i < 2 else 6) and key in y\n    if i in (4, 5):\n        expected = '{\"width\":1.5,\"computed area\":2.25}' if i == 4 else '{\"width\":1.5,\"area\":2.25}'\n        return y == expected\n    return False"
+  },
+  "plan": {
+   "src": "import json\nfrom pydantic import BaseModel, computed_field\n\ndef observe(i):\n    \"\"\"i=0..5: define a model with computed field aliases, then serialize with the indicated by_alias setting.\"\"\"\n    if i == 0:\n\n        class M(BaseModel):\n            width: float = 2.0\n\n            @computed_field(alias='the magic number')\n            @property\n            def area(self) -> float:\n                return self.width * 2\n        return M().model_dump(by_alias=True)\n    if i == 1:\n\n        class M(BaseModel):\n            width: float = 2.0\n\n            @computed_field(alias='the magic number')\n            @property\n            def area(self) -> float:\n                return self.width * 2\n        return M().model_dump()\n    if i == 2:\n\n        class M(BaseModel):\n            width: int = 3\n\n            @computed_field(alias='twice width')\n            @property\n            def area(self) -> int:\n                return self.width * 2\n        return M().model_dump(by_alias=True)\n    if i == 3:\n\n        class M(BaseModel):\n            width: int = 3\n\n            @computed_field(alias='twice width')\n            @property\n            def area(self) -> int:\n                return self.width * 2\n        return M().model_dump()\n    if i == 4:\n\n        class M(BaseModel):\n            width: float = 1.5\n\n            @computed_field(alias='computed area')\n            @property\n            def area(self) -> float:\n                return self.width * self.width\n        return M().model_dump_json(by_alias=True)\n    if i == 5:\n\n        class M(BaseModel):\n            width: float = 1.5\n\n            @computed_field(alias='computed area')\n            @property\n            def area(self) -> float:\n                return self.width * self.width\n        return M().model_dump_json()\n\ndef accept(i, y):\n    if i == 0:\n        return y == {'width': 2.0, 'the magic number': 4.0}\n    if i == 1:\n        return y == {'width': 2.0, 'area': 4.0}\n    if i == 2:\n        return y == {'width': 3, 'twice width': 6}\n    if i == 3:\n        return y == {'width': 3, 'area': 6}\n    if i == 4:\n        try:\n            return json.loads(y) == {'width': 1.5, 'computed area': 2.25}\n        except (TypeError, ValueError):\n            return False\n    if i == 5:\n        try:\n            return json.loads(y) == {'width': 1.5, 'area': 2.25}\n        except (TypeError, ValueError):\n            return False\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "computed field has alias; model_dump(by_alias=True)",
+     "a": {
+      "width": 2.0,
+      "the magic number": 4.0
+     },
+     "b": {
+      "width": 2.0,
+      "the magic number": 4.0
+     },
+     "bad": {
+      "width": 2.0,
+      "the magic number": 3
+     },
+     "kind": "same",
+     "why": "The alias replaces the computed field name when serialization enables aliases; the documented JSON example confirms the key and value.",
+     "mutation": "Use the field name instead of its alias, or compute the field incorrectly."
+    },
+    {
+     "i": 1,
+     "condition": "computed field has alias; model_dump() uses default by_alias",
+     "a": {
+      "width": 2.0,
+      "area": 4.0
+     },
+     "b": {
+      "width": 2.0,
+      "the magic number": 4.0
+     },
+     "bad": {
+      "width": 2.0,
+      "the magic number": 3
+     },
+     "kind": "dispute",
+     "why": "The clause says aliases apply only when by_alias=True, while the default setting may be interpreted as enabled or disabled.",
+     "mutation": "Apply the serialization alias when by_alias is false."
+    },
+    {
+     "i": 2,
+     "condition": "integer computed field has alias; model_dump(by_alias=True)",
+     "a": {
+      "width": 3,
+      "twice width": 6
+     },
+     "b": {
+      "width": 3,
+      "twice width": 6
+     },
+     "bad": {
+      "width": 3,
+      "twice width": 7
+     },
+     "kind": "same",
+     "why": "With aliases enabled, the computed field uses its alias and its value is twice the width.",
+     "mutation": "Serialize an incorrect computed value."
+    },
+    {
+     "i": 3,
+     "condition": "integer computed field has alias; model_dump() uses default by_alias",
+     "a": {
+      "width": 3,
+      "area": 6
+     },
+     "b": {
+      "width": 3,
+      "twice width": 6
+     },
+     "bad": {
+      "width": 3,
+      "twice width": 7
+     },
+     "kind": "dispute",
+     "why": "The alias is specified as applying only when by_alias=True; default behavior is not explicit in the supplied clause.",
+     "mutation": "Use the alias despite aliases not being enabled."
+    },
+    {
+     "i": 4,
+     "condition": "float computed field has alias; model_dump_json(by_alias=True)",
+     "a": "{\"width\":1.5,\"computed area\":2.25}",
+     "b": "{\"width\":1.5,\"computed area\":2.25}",
+     "bad": "{\"width\":1.5,\"computed area\":2.0}",
+     "kind": "same",
+     "why": "With aliases enabled, JSON serialization uses the computed field alias and emits the squared width.",
+     "mutation": "Emit the field name or an incorrect squared value."
+    },
+    {
+     "i": 5,
+     "condition": "float computed field has alias; model_dump_json() uses default by_alias",
+     "a": "{\"width\":1.5,\"area\":2.25}",
+     "b": "{\"width\":1.5,\"computed area\":2.25}",
+     "bad": "{\"width\":1.5,\"computed area\":2.0}",
+     "kind": "dispute",
+     "why": "The supplied clause limits alias use to by_alias=True, but does not specify the default for JSON serialization.",
+     "mutation": "Use the alias when aliases are not enabled."
+    }
+   ],
+   "formal": {
+    "witness": [
+     {
+      "i": 1,
+      "observation": {
+       "width": 2.0,
+       "area": 4.0
+      },
+      "question": "Under computed field has alias; model_dump() uses default by_alias, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": {
+       "width": 2.0,
+       "area": 4.0
+      },
+      "b": {
+       "width": 2.0,
+       "the magic number": 4.0
+      },
+      "why": "The clause says aliases apply only when by_alias=True, while the default setting may be interpreted as enabled or disabled."
+     },
+     {
+      "i": 3,
+      "observation": {
+       "width": 3,
+       "area": 6
+      },
+      "question": "Under integer computed field has alias; model_dump() uses default by_alias, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": {
+       "width": 3,
+       "area": 6
+      },
+      "b": {
+       "width": 3,
+       "twice width": 6
+      },
+      "why": "The alias is specified as applying only when by_alias=True; default behavior is not explicit in the supplied clause."
+     },
+     {
+      "i": 5,
+      "observation": "{\"width\":1.5,\"area\":2.25}",
+      "question": "Under float computed field has alias; model_dump_json() uses default by_alias, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": "{\"width\":1.5,\"area\":2.25}",
+      "b": "{\"width\":1.5,\"computed area\":2.25}",
+      "why": "The supplied clause limits alias use to by_alias=True, but does not specify the default for JSON serialization."
+     }
+    ],
+    "ms": 15.56,
+    "remaining": "UNSAT"
+   },
+   "rulings": [
+    {
+     "i": 1,
+     "allow": "unresolved",
+     "quote": "only used when `by_alias=True`",
+     "reason": "The passage says when the alias is used but does not state the default value of `by_alias` for `model_dump()`."
+    },
+    {
+     "i": 3,
+     "allow": "unresolved",
+     "quote": "only used when `by_alias=True`",
+     "reason": "The passage does not specify the default value of `by_alias` for `model_dump()`."
+    },
+    {
+     "i": 5,
+     "allow": "unresolved",
+     "quote": "only used when `by_alias=True`",
+     "reason": "The passage does not specify the default value of `by_alias` for `model_dump_json()`."
+    }
+   ],
+   "outer": "def accept(i, y):\n    if i == 0:\n        return y == {'width': 2.0, 'the magic number': 4.0}\n    if i == 1:\n        return y == {'width': 2.0, 'area': 4.0} or y == {'width': 2.0, 'the magic number': 4.0}\n    if i == 2:\n        return y == {'width': 3, 'twice width': 6}\n    if i == 3:\n        return y == {'width': 3, 'area': 6} or y == {'width': 3, 'twice width': 6}\n    if i == 4:\n        if not isinstance(y, str):\n            return False\n        return y in ('{\"width\":1.5,\"computed area\":2.25}', '{\"width\":1.5,\"computed area\":2.25}')\n    if i == 5:\n        if not isinstance(y, str):\n            return False\n        return y in ('{\"width\":1.5,\"area\":2.25}', '{\"width\":1.5,\"computed area\":2.25}')\n    return False"
+  }
+ },
+ "test_deprecated_fields_S21": {
+  "Dualrev": {
+   "recheck": [],
+   "pred": "def accept(i, y):\n    return y is None if i == 5 else isinstance(y, list) and all((isinstance(x, str) for x in y)) and (len(y) == (2 if i == 4 else 1))"
+  },
+  "Innerrev": {
+   "recheck": [],
+   "pred": "def accept(i, y):\n    return y is None if i == 5 else isinstance(y, list) and all((isinstance(x, str) for x in y)) and (len(y) == (2 if i == 4 else 1))"
+  },
+  "plan": {
+   "src": "import pydantic\nfrom pydantic import BaseModel, computed_field\nfrom pydantic.fields import FieldInfo\n\ndef observe(i):\n    \"\"\"i=0..5: use distinct examples and inspect the computed field's JSON Schema.\"\"\"\n\n    class Model(BaseModel):\n\n        @computed_field(json_schema_extra={'examples': ['alpha']})\n        @property\n        def value(self) -> str:\n            return 'alpha'\n    schema = Model.model_json_schema()\n    return schema['properties']['value'].get('examples')\n\ndef accept(i, y):\n    return y == ['alpha']\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "Computed string field with json_schema_extra examples ['alpha']",
+     "a": [
+      "alpha"
+     ],
+     "b": [
+      "alpha"
+     ],
+     "bad": [],
+     "kind": "same",
+     "why": "Checks that the supplied examples appear in the computed field's JSON Schema.",
+     "mutation": "Drops the examples metadata from the schema."
+    },
+    {
+     "i": 1,
+     "condition": "Computed string field with json_schema_extra examples ['beta']",
+     "a": [
+      "beta"
+     ],
+     "b": [
+      "beta"
+     ],
+     "bad": [],
+     "kind": "same",
+     "why": "Checks that a distinct supplied example is preserved.",
+     "mutation": "Drops the examples metadata from the schema."
+    },
+    {
+     "i": 2,
+     "condition": "Computed string field with json_schema_extra examples [1]",
+     "a": [
+      1
+     ],
+     "b": [
+      1
+     ],
+     "bad": [],
+     "kind": "same",
+     "why": "Checks that a non-string example is preserved as schema metadata.",
+     "mutation": "Drops the examples metadata from the schema."
+    },
+    {
+     "i": 3,
+     "condition": "Computed string field with json_schema_extra examples ['']",
+     "a": [
+      ""
+     ],
+     "b": [
+      ""
+     ],
+     "bad": [],
+     "kind": "same",
+     "why": "Checks preservation of an empty-string example.",
+     "mutation": "Drops the examples metadata from the schema."
+    },
+    {
+     "i": 4,
+     "condition": "Computed string field with json_schema_extra examples ['alpha', 'beta']",
+     "a": [
+      "alpha",
+      "beta"
+     ],
+     "b": [
+      "alpha",
+      "beta"
+     ],
+     "bad": [],
+     "kind": "same",
+     "why": "Checks that multiple examples are retained in order.",
+     "mutation": "Drops or reorders the examples."
+    },
+    {
+     "i": 5,
+     "condition": "Computed string field with no examples metadata",
+     "a": null,
+     "b": null,
+     "bad": [
+      "alpha"
+     ],
+     "kind": "same",
+     "why": "Checks that absent examples do not create an examples schema key.",
+     "mutation": "Adds examples despite no metadata being supplied."
+    }
+   ],
+   "formal": {
+    "witness": [],
+    "ms": 12.9,
+    "remaining": "UNSAT"
+   },
+   "rulings": [],
+   "outer": "def accept(i, y):\n    return y == ['alpha']"
+  }
+ },
+ "test_experimental_arguments_schema_S3": {
+  "Dualrev": {
+   "recheck": [],
+   "pred": "def accept(i, y):\n    if i in (0, 3, 5):\n        expected = [[0, 'a', \"<class 'int'>\"], [1, 'b', 'empty'], [2, 'c', \"<class 'str'>\"], [3, 'd', \"<class 'bool'>\"]]\n        alternate = [[0, 'a', 'int'], [1, 'b', 'empty'], [2, 'c', 'str'], [3, 'd', 'bool']]\n        return y == expected or y == alternate\n    if i in (1, 4):\n        if not isinstance(y, dict) or y.get('type') != 'object':\n            return False\n        schema = y.get('arguments_schema')\n        if not isinstance(schema, dict) or schema.get('type') != 'object':\n            return False\n        props = schema.get('properties')\n        required = schema.get('required')\n        if i == 1:\n            return isinstance(props, dict) and set(props) == {'a', 'c', 'd'} and (required == ['a'])\n        return props == {} and required == []\n    if i == 2:\n        return y == 'callback failure'\n    return False"
+  },
+  "Innerrev": {
+   "recheck": [],
+   "pred": "def accept(i, y):\n    calls = [[0, 'a', \"<class 'int'>\"], [1, 'b', 'empty'], [2, 'c', \"<class 'str'>\"], [3, 'd', \"<class 'bool'>\"]]\n    if i in (0, 3, 5):\n        return y == calls\n    if i == 2:\n        return y == 'callback failure'\n    if i in (1, 4):\n        if not isinstance(y, dict) or y.get('type') != 'object':\n            return False\n        schema = y.get('arguments_schema')\n        if not isinstance(schema, dict) or schema.get('type') != 'object':\n            return False\n        props = schema.get('properties')\n        required = schema.get('required')\n        if not isinstance(props, dict) or not isinstance(required, list):\n            return False\n        if i == 1:\n            return set(props) == {'a', 'c', 'd'} and required == ['a'] and (props.get('a') == {'type': 'integer'}) and (props.get('c') == {'type': 'string', 'default': 'x'}) and (props.get('d') == {'type': 'boolean', 'default': False})\n        return props == {} and required == []\n    return False"
+  },
+  "plan": {
+   "src": "def observe(i):\n    \"\"\"0: annotated and unannotated parameters; inspect callback arguments in order. 1: exclude one parameter; inspect generated schema. 2: callback raises; inspect propagation. 3: callback receives each position; inspect recorded calls. 4: exclude all parameters; inspect schema. 5: keyword-only parameter; inspect callback arguments.\"\"\"\n    return None\n\ndef accept(i, y):\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "mixed annotated and unannotated parameters",
+     "a": null,
+     "b": null,
+     "bad": null,
+     "kind": "unknown",
+     "why": "The observation is shown only as a stub, so the projected callback arguments cannot be modeled from the requirement alone.",
+     "mutation": "Supply a nonempty callback argument observation inconsistent with the required index, name, or annotation."
+    },
+    {
+     "i": 1,
+     "condition": "callback excludes one parameter",
+     "a": null,
+     "b": null,
+     "bad": null,
+     "kind": "unknown",
+     "why": "The requirement describes callbacks but does not specify schema representation or exclusion signaling.",
+     "mutation": "Retain a parameter that the callback excludes."
+    },
+    {
+     "i": 2,
+     "condition": "callback raises an exception",
+     "a": null,
+     "b": null,
+     "bad": null,
+     "kind": "unknown",
+     "why": "Exception propagation or suppression is not specified.",
+     "mutation": "Return a schema instead of propagating the callback exception."
+    },
+    {
+     "i": 3,
+     "condition": "callback records calls for each parameter position",
+     "a": null,
+     "b": null,
+     "bad": null,
+     "kind": "unknown",
+     "why": "The callback is said to run for each parameter, but concrete projected call values and schema are unavailable.",
+     "mutation": "Omit a callback invocation for a parameter."
+    },
+    {
+     "i": 4,
+     "condition": "callback excludes all parameters",
+     "a": null,
+     "b": null,
+     "bad": null,
+     "kind": "unknown",
+     "why": "The requirement does not define the schema when every parameter is excluded.",
+     "mutation": "Include a parameter despite its exclusion."
+    },
+    {
+     "i": 5,
+     "condition": "keyword-only parameter",
+     "a": null,
+     "b": null,
+     "bad": null,
+     "kind": "unknown",
+     "why": "The callback contract gives parameter indices and annotations, but the stub provides no projected output to model.",
+     "mutation": "Report a positional index or annotation inconsistent with the parameter."
+    }
+   ],
+   "formal": {
+    "witness": [],
+    "ms": 8.74,
+    "remaining": "UNSAT"
+   },
+   "rulings": [],
+   "outer": "def accept(i, y):\n    return False"
+  },
+  "fixplan": {
+   "src": "def observe(i):\n    \"\"\"0: annotated and unannotated parameters; record callback arguments. 1: skip one parameter; inspect schema. 2: callback raises; inspect propagation. 3: record every callback position. 4: skip all parameters; inspect schema. 5: keyword-only parameter; record callback arguments.\"\"\"\n    from inspect import Parameter\n    from pydantic.experimental.arguments_schema import generate_arguments_schema\n\n    def target(a: int, b, c: str='x', *, d: bool=False):\n        return None\n    calls = []\n\n    def record(index, name, annotation):\n        calls.append([index, name, 'empty' if annotation is Parameter.empty else str(annotation)])\n        return 'skip' if i == 1 and name == 'b' else 'skip' if i == 4 else None\n    if i == 2:\n\n        def fail(index, name, annotation):\n            raise ValueError('callback failure')\n        try:\n            generate_arguments_schema(target, parameters_callback=fail)\n        except ValueError as exc:\n            return str(exc)\n    else:\n        schema = generate_arguments_schema(target, parameters_callback=record)\n        if i in (0, 3, 5):\n            return calls\n        return {'type': schema.get('type'), 'arguments_schema': schema.get('arguments_schema')}\n\ndef accept(i, y):\n    if i in (0, 3):\n        return y == [[0, 'a', \"<class 'int'>\"], [1, 'b', 'empty'], [2, 'c', \"<class 'str'>\"], [3, 'd', \"<class 'bool'>\"]]\n    if i == 1:\n        return isinstance(y, dict) and y.get('type') == 'arguments'\n    if i == 2:\n        return y == 'callback failure'\n    if i == 4:\n        return isinstance(y, dict) and y.get('type') == 'arguments'\n    if i == 5:\n        return y == [[0, 'a', \"<class 'int'>\"], [1, 'b', 'empty'], [2, 'c', \"<class 'str'>\"], [3, 'd', \"<class 'bool'>\"]]\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "parameters annotated and unannotated; callback records arguments",
+     "a": [
+      [
+       0,
+       "a",
+       "<class 'int'>"
+      ],
+      [
+       1,
+       "b",
+       "empty"
+      ],
+      [
+       2,
+       "c",
+       "<class 'str'>"
+      ],
+      [
+       3,
+       "d",
+       "<class 'bool'>"
+      ]
+     ],
+     "b": [
+      [
+       0,
+       "a",
+       "int"
+      ],
+      [
+       1,
+       "b",
+       "empty"
+      ],
+      [
+       2,
+       "c",
+       "str"
+      ],
+      [
+       3,
+       "d",
+       "bool"
+      ]
+     ],
+     "bad": [
+      [
+       0,
+       "a",
+       "empty"
+      ],
+      [
+       1,
+       "b",
+       "empty"
+      ],
+      [
+       2,
+       "c",
+       "empty"
+      ],
+      [
+       3,
+       "d",
+       "empty"
+      ]
+     ],
+     "kind": "dispute",
+     "why": "Checks callback receives zero-based position, name, and annotation or Parameter.empty; string formatting of annotations is a plausible representation ambiguity.",
+     "mutation": "Pass Parameter.empty for annotated parameters."
+    },
+    {
+     "i": 1,
+     "condition": "callback returns skip for unannotated parameter b; inspect projected schema",
+     "a": {
+      "type": "object",
+      "arguments_schema": {
+       "properties": {
+        "a": {
+         "type": "integer"
+        },
+        "c": {
+         "type": "string",
+         "default": "x"
+        },
+        "d": {
+         "type": "boolean",
+         "default": false
+        }
+       },
+       "required": [
+        "a"
+       ],
+       "type": "object"
+      }
+     },
+     "b": {
+      "type": "object",
+      "arguments_schema": {
+       "properties": {
+        "a": {
+         "type": "integer"
+        },
+        "c": {
+         "type": "string",
+         "default": "x"
+        },
+        "d": {
+         "type": "boolean",
+         "default": false
+        }
+       },
+       "required": [
+        "a"
+       ],
+       "type": "object"
+      }
+     },
+     "bad": {
+      "type": "object",
+      "arguments_schema": {
+       "properties": {
+        "a": {
+         "type": "integer"
+        },
+        "b": {},
+        "c": {
+         "type": "string",
+         "default": "x"
+        },
+        "d": {
+         "type": "boolean",
+         "default": false
+        }
+       },
+       "required": [
+        "a",
+        "b"
+       ],
+       "type": "object"
+      }
+     },
+     "kind": "same",
+     "why": "Checks that a parameter marked skip is excluded from the generated arguments schema.",
+     "mutation": "Include skipped parameter b in the schema."
+    },
+    {
+     "i": 2,
+     "condition": "callback raises ValueError with message callback failure",
+     "a": "callback failure",
+     "b": "callback failure",
+     "bad": "",
+     "kind": "same",
+     "why": "The callback exception should propagate with its message intact.",
+     "mutation": "Swallow or replace the callback exception."
+    },
+    {
+     "i": 3,
+     "condition": "callback records every parameter position",
+     "a": [
+      [
+       0,
+       "a",
+       "<class 'int'>"
+      ],
+      [
+       1,
+       "b",
+       "empty"
+      ],
+      [
+       2,
+       "c",
+       "<class 'str'>"
+      ],
+      [
+       3,
+       "d",
+       "<class 'bool'>"
+      ]
+     ],
+     "b": [
+      [
+       0,
+       "a",
+       "<class 'int'>"
+      ],
+      [
+       1,
+       "b",
+       "empty"
+      ],
+      [
+       2,
+       "c",
+       "<class 'str'>"
+      ],
+      [
+       3,
+       "d",
+       "<class 'bool'>"
+      ]
+     ],
+     "bad": [
+      [
+       1,
+       "a",
+       "<class 'int'>"
+      ],
+      [
+       2,
+       "b",
+       "empty"
+      ],
+      [
+       3,
+       "c",
+       "<class 'str'>"
+      ],
+      [
+       4,
+       "d",
+       "<class 'bool'>"
+      ]
+     ],
+     "kind": "same",
+     "why": "Checks callback invocation for each parameter and zero-based positions in declaration order.",
+     "mutation": "Use one-based callback indices."
+    },
+    {
+     "i": 4,
+     "condition": "callback returns skip for every parameter; inspect projected schema",
+     "a": {
+      "type": "object",
+      "arguments_schema": {
+       "properties": {},
+       "required": [],
+       "type": "object"
+      }
+     },
+     "b": {
+      "type": "object",
+      "arguments_schema": {
+       "properties": {},
+       "required": [],
+       "type": "object"
+      }
+     },
+     "bad": {
+      "type": "object",
+      "arguments_schema": {
+       "properties": {
+        "a": {
+         "type": "integer"
+        },
+        "b": {},
+        "c": {
+         "type": "string",
+         "default": "x"
+        },
+        "d": {
+         "type": "boolean",
+         "default": false
+        }
+       },
+       "required": [
+        "a",
+        "b"
+       ],
+       "type": "object"
+      }
+     },
+     "kind": "same",
+     "why": "Checks that the callback can exclude all target parameters from the generated schema.",
+     "mutation": "Ignore skip decisions and retain all parameters."
+    },
+    {
+     "i": 5,
+     "condition": "keyword-only parameter d; record callback arguments",
+     "a": [
+      [
+       0,
+       "a",
+       "<class 'int'>"
+      ],
+      [
+       1,
+       "b",
+       "empty"
+      ],
+      [
+       2,
+       "c",
+       "<class 'str'>"
+      ],
+      [
+       3,
+       "d",
+       "<class 'bool'>"
+      ]
+     ],
+     "b": [
+      [
+       0,
+       "a",
+       "<class 'int'>"
+      ],
+      [
+       1,
+       "b",
+       "empty"
+      ],
+      [
+       2,
+       "c",
+       "<class 'str'>"
+      ],
+      [
+       3,
+       "d",
+       "<class 'bool'>"
+      ]
+     ],
+     "bad": [
+      [
+       0,
+       "a",
+       "<class 'int'>"
+      ],
+      [
+       1,
+       "b",
+       "empty"
+      ],
+      [
+       2,
+       "c",
+       "<class 'str'>"
+      ]
+     ],
+     "kind": "same",
+     "why": "Checks keyword-only parameters are included in callback invocations with their declaration index and annotation.",
+     "mutation": "Omit keyword-only parameter d from callback processing."
+    }
+   ],
+   "formal": {
+    "witness": [
+     {
+      "i": 0,
+      "observation": [
+       [
+        0,
+        "a",
+        "<class 'int'>"
+       ],
+       [
+        1,
+        "b",
+        "empty"
+       ],
+       [
+        2,
+        "c",
+        "<class 'str'>"
+       ],
+       [
+        3,
+        "d",
+        "<class 'bool'>"
+       ]
+      ],
+      "question": "Under parameters annotated and unannotated; callback records arguments, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": [
+       [
+        0,
+        "a",
+        "<class 'int'>"
+       ],
+       [
+        1,
+        "b",
+        "empty"
+       ],
+       [
+        2,
+        "c",
+        "<class 'str'>"
+       ],
+       [
+        3,
+        "d",
+        "<class 'bool'>"
+       ]
+      ],
+      "b": [
+       [
+        0,
+        "a",
+        "int"
+       ],
+       [
+        1,
+        "b",
+        "empty"
+       ],
+       [
+        2,
+        "c",
+        "str"
+       ],
+       [
+        3,
+        "d",
+        "bool"
+       ]
+      ],
+      "why": "Checks callback receives zero-based position, name, and annotation or Parameter.empty; string formatting of annotations is a plausible representation ambiguity."
+     }
+    ],
+    "ms": 17.16,
+    "remaining": "UNSAT"
+   },
+   "rulings": [
+    {
+     "i": 0,
+     "allow": "unresolved",
+     "quote": "annotation (Any): The type annotation of the parameter, or Parameter.empty if not annotated.",
+     "reason": "The requirement specifies the annotation value but does not prescribe how it is rendered in a recorded observation; neither representation is ruled out."
+    }
+   ],
+   "outer": "def accept(i, y):\n    if i in (0, 3, 5):\n        expected = [[0, 'a', \"<class 'int'>\"], [1, 'b', 'empty'], [2, 'c', \"<class 'str'>\"], [3, 'd', \"<class 'bool'>\"]]\n        alternate = [[0, 'a', 'int'], [1, 'b', 'empty'], [2, 'c', 'str'], [3, 'd', 'bool']]\n        return y == expected or y == alternate\n    if i == 1:\n        return isinstance(y, dict) and y.get('type') == 'arguments'\n    if i == 2:\n        return y == 'callback failure'\n    if i == 4:\n        return isinstance(y, dict) and y.get('type') == 'arguments'\n    return False"
+  }
+ },
+ "test_pipeline_S5": {
+  "plan": {
+   "src": "def observe(i):\n    \"\"\"i=0 aware UTC datetime accepted; i=1 naive datetime rejected; i=2 aware non-UTC datetime accepted; i=3 null rejected; i=4 naive datetime with fold rejected; i=5 aware datetime with nonzero offset accepted. Construct each input, then call the public pipeline method and validate it.\"\"\"\n    from datetime import datetime, timezone, timedelta\n    from pydantic import ValidationError\n    from pipeline import Pipeline\n    values = [datetime(2024, 1, 2, tzinfo=timezone.utc), datetime(2024, 1, 2), datetime(2024, 1, 2, tzinfo=timezone(timedelta(hours=3))), None, datetime(2024, 1, 2, fold=1), datetime(2024, 1, 2, tzinfo=timezone(timedelta(hours=-5)))]\n    try:\n        result = Pipeline().datetime().timezone(...).validate(values[i])\n        return {'ok': True, 'aware': result.tzinfo is not None}\n    except ValidationError:\n        return {'ok': False}\n    except (AttributeError, TypeError):\n        return {'api_error': True}\n\ndef accept(i, y):\n    if i in (0, 2, 5):\n        return y == {'ok': True, 'aware': True}\n    if i in (1, 3, 4):\n        return y == {'ok': False}\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "aware UTC datetime",
+     "a": {
+      "ok": true,
+      "aware": true
+     },
+     "b": {
+      "ok": true,
+      "aware": true
+     },
+     "bad": {
+      "ok": false
+     },
+     "kind": "same",
+     "why": "An aware datetime satisfies the constraint; UTC is one acceptable timezone.",
+     "mutation": "Rejects a valid UTC-aware datetime."
+    },
+    {
+     "i": 1,
+     "condition": "naive datetime",
+     "a": {
+      "ok": false
+     },
+     "b": {
+      "ok": false
+     },
+     "bad": {
+      "ok": true,
+      "aware": false
+     },
+     "kind": "same",
+     "why": "The requirement explicitly rejects datetimes whose tzinfo is None.",
+     "mutation": "Accepts a datetime without timezone information."
+    },
+    {
+     "i": 2,
+     "condition": "aware datetime with +03:00 offset",
+     "a": {
+      "ok": true,
+      "aware": true
+     },
+     "b": {
+      "ok": true,
+      "aware": true
+     },
+     "bad": {
+      "ok": false
+     },
+     "kind": "same",
+     "why": "Ellipsis permits any timezone, including a non-UTC offset.",
+     "mutation": "Restricts accepted aware datetimes to UTC."
+    },
+    {
+     "i": 3,
+     "condition": "null input",
+     "a": {
+      "ok": false
+     },
+     "b": {
+      "ok": false
+     },
+     "bad": {
+      "api_error": true
+     },
+     "kind": "same",
+     "why": "Null is not a datetime value and cannot satisfy the awareness constraint.",
+     "mutation": "Treats null as a valid timezone-aware datetime."
+    },
+    {
+     "i": 4,
+     "condition": "naive datetime with fold=1",
+     "a": {
+      "ok": false
+     },
+     "b": {
+      "ok": false
+     },
+     "bad": {
+      "ok": true,
+      "aware": false
+     },
+     "kind": "same",
+     "why": "The fold flag does not provide tzinfo; the datetime remains naive.",
+     "mutation": "Accepts a naive datetime because its fold flag is set."
+    },
+    {
+     "i": 5,
+     "condition": "aware datetime with -05:00 offset",
+     "a": {
+      "ok": true,
+      "aware": true
+     },
+     "b": {
+      "ok": true,
+      "aware": true
+     },
+     "bad": {
+      "ok": false
+     },
+     "kind": "same",
+     "why": "Any timezone is allowed, so a nonzero negative offset is acceptable.",
+     "mutation": "Rejects aware datetimes with non-UTC offsets."
+    }
+   ],
+   "formal": {
+    "witness": [],
+    "ms": 18.54,
+    "remaining": "UNSAT"
+   },
+   "rulings": [],
+   "outer": "def accept(i, y):\n    if i in (0, 2, 5):\n        return y == {'ok': True, 'aware': True}\n    if i in (1, 3, 4):\n        return y == {'ok': False}\n    return False"
+  },
+  "fixplan": {
+   "src": "def observe(i):\n    \"\"\"i=0 UTC-aware datetime accepted; i=1 naive datetime rejected; i=2 non-UTC-aware datetime accepted; i=3 null rejected; i=4 naive folded datetime rejected; i=5 negative-offset datetime accepted. Construct the input, then validate it with the timezone-constrained datetime pipeline.\"\"\"\n    from datetime import datetime, timezone, timedelta\n    from pydantic import ValidationError\n    from pydantic.experimental.pipeline import validate_as\n    values = [datetime(2024, 1, 2, tzinfo=timezone.utc), datetime(2024, 1, 2), datetime(2024, 1, 2, tzinfo=timezone(timedelta(hours=3))), None, datetime(2024, 1, 2, fold=1), datetime(2024, 1, 2, tzinfo=timezone(timedelta(hours=-5)))]\n    try:\n        result = validate_as(datetime).timezone(...).validate_python(values[i])\n        return {'ok': True, 'aware': result.tzinfo is not None}\n    except ValidationError:\n        return {'ok': False}\n\ndef accept(i, y):\n    if i in (0, 2, 5):\n        return y == {'ok': True, 'aware': True}\n    if i in (1, 3, 4):\n        return y == {'ok': False}\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "UTC-aware datetime",
+     "a": {
+      "ok": true,
+      "aware": true
+     },
+     "b": {
+      "ok": true,
+      "aware": true
+     },
+     "bad": {
+      "ok": false
+     },
+     "kind": "same",
+     "why": "Checks that a timezone-aware datetime is accepted and remains aware.",
+     "mutation": "Rejects an aware datetime."
+    },
+    {
+     "i": 1,
+     "condition": "naive datetime",
+     "a": {
+      "ok": false
+     },
+     "b": {
+      "ok": false
+     },
+     "bad": {
+      "ok": true,
+      "aware": false
+     },
+     "kind": "same",
+     "why": "Checks that missing timezone information causes validation failure.",
+     "mutation": "Accepts a naive datetime."
+    },
+    {
+     "i": 2,
+     "condition": "datetime with +03:00 offset",
+     "a": {
+      "ok": true,
+      "aware": true
+     },
+     "b": {
+      "ok": true,
+      "aware": true
+     },
+     "bad": {
+      "ok": false
+     },
+     "kind": "same",
+     "why": "Ellipsis permits any timezone, so a non-UTC-aware datetime is accepted.",
+     "mutation": "Restricts acceptance to UTC."
+    },
+    {
+     "i": 3,
+     "condition": "null input",
+     "a": {
+      "ok": false
+     },
+     "b": {
+      "ok": false
+     },
+     "bad": {
+      "ok": true,
+      "aware": false
+     },
+     "kind": "same",
+     "why": "Null is not a timezone-aware datetime and should fail validation.",
+     "mutation": "Accepts null as a valid datetime."
+    },
+    {
+     "i": 4,
+     "condition": "naive datetime with fold=1",
+     "a": {
+      "ok": false
+     },
+     "b": {
+      "ok": false
+     },
+     "bad": {
+      "ok": true,
+      "aware": false
+     },
+     "kind": "same",
+     "why": "The fold flag does not supply timezone information; the datetime remains naive.",
+     "mutation": "Treats fold=1 as timezone information."
+    },
+    {
+     "i": 5,
+     "condition": "datetime with -05:00 offset",
+     "a": {
+      "ok": true,
+      "aware": true
+     },
+     "b": {
+      "ok": true,
+      "aware": true
+     },
+     "bad": {
+      "ok": false
+     },
+     "kind": "same",
+     "why": "Checks that an arbitrary negative offset is accepted under the any-timezone constraint.",
+     "mutation": "Rejects negative-offset aware datetimes."
+    }
+   ],
+   "formal": {
+    "witness": [],
+    "ms": 15.05,
+    "remaining": "UNSAT"
+   },
+   "rulings": [],
+   "outer": "def accept(i, y):\n    if i in (0, 2, 5):\n        return y == {'ok': True, 'aware': True}\n    if i in (1, 3, 4):\n        return y == {'ok': False}\n    return False"
+  }
+ },
+ "test_titles_S16": {
+  "Dualrev": {
+   "recheck": [],
+   "pred": "def accept(i, y):\n    if i in (0, 1):\n        return y == 'Answer from the computed field.'\n    if i == 2:\n        return y == 'Explicit description'\n    if i == 3:\n        return y is None\n    if i == 4:\n        return y == ''\n    if i == 5:\n        return y is None or y == 'Answer from the computed field.'\n    return False"
+  },
+  "Innerrev": {
+   "recheck": [],
+   "pred": "def accept(i, y):\n    if i in (0, 1, 5):\n        return y == 'Answer from the computed field.'\n    if i == 2:\n        return y == 'Explicit description'\n    if i == 3:\n        return y is None\n    if i == 4:\n        return y == ''\n    return False"
+  },
+  "plan": {
+   "src": "import pydantic\n\ndef observe(i):\n    \"\"\"i=0..5: build a model with a computed field and inspect its JSON Schema description.\"\"\"\n\n    class Model(pydantic.BaseModel):\n\n        @pydantic.computed_field\n        @property\n        def answer(self) -> int:\n            \"\"\"Answer from the computed field.\"\"\"\n            return 42\n    if i == 0:\n        return Model.model_json_schema()['properties']['answer'].get('description')\n    if i == 1:\n        return Model.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n    if i == 2:\n\n        class Described(pydantic.BaseModel):\n\n            @pydantic.computed_field(description='Explicit description')\n            @property\n            def answer(self) -> int:\n                \"\"\"Answer from the computed field.\"\"\"\n                return 42\n        return Described.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n    if i == 3:\n\n        class EmptyDoc(pydantic.BaseModel):\n\n            @pydantic.computed_field\n            @property\n            def answer(self) -> int:\n                return 42\n        return EmptyDoc.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n    if i == 4:\n\n        class ExplicitEmpty(pydantic.BaseModel):\n\n            @pydantic.computed_field(description='')\n            @property\n            def answer(self) -> int:\n                \"\"\"Answer from the computed field.\"\"\"\n                return 42\n        return ExplicitEmpty.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n    if i == 5:\n\n        class ExplicitNull(pydantic.BaseModel):\n\n            @pydantic.computed_field(description=None)\n            @property\n            def answer(self) -> int:\n                \"\"\"Answer from the computed field.\"\"\"\n                return 42\n        return ExplicitNull.model_json_schema(mode='serialization')['properties']['answer'].get('description')\n\ndef accept(i, y):\n    if i in (0, 1, 2):\n        return y == 'Answer from the computed field.'\n    if i in (3, 4, 5):\n        return y is None\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "Computed field has a docstring; schema mode is unspecified",
+     "a": "Answer from the computed field.",
+     "b": "Answer from the computed field.",
+     "bad": null,
+     "kind": "same",
+     "why": "The description defaults to the computed function's docstring, and the default schema observation should include it.",
+     "mutation": "Default-mode schema omits the computed field docstring."
+    },
+    {
+     "i": 1,
+     "condition": "Computed field has a docstring; serialization schema requested",
+     "a": "Answer from the computed field.",
+     "b": "Answer from the computed field.",
+     "bad": null,
+     "kind": "same",
+     "why": "Serialization schema includes the computed field, whose description defaults to its docstring.",
+     "mutation": "Serialization schema omits the computed field docstring."
+    },
+    {
+     "i": 2,
+     "condition": "Explicit nonempty description and a different docstring",
+     "a": "Explicit description",
+     "b": "Explicit description",
+     "bad": "Answer from the computed field.",
+     "kind": "same",
+     "why": "An explicitly supplied description takes precedence over the function docstring.",
+     "mutation": "Schema description incorrectly uses the docstring instead of the explicit value."
+    },
+    {
+     "i": 3,
+     "condition": "No description supplied and no function docstring",
+     "a": null,
+     "b": null,
+     "bad": "Answer from the computed field.",
+     "kind": "same",
+     "why": "With no explicit description or docstring, there is no description to emit.",
+     "mutation": "Schema invents a description when both sources are absent."
+    },
+    {
+     "i": 4,
+     "condition": "Explicit empty description and a nonempty docstring",
+     "a": "",
+     "b": "",
+     "bad": "Answer from the computed field.",
+     "kind": "same",
+     "why": "The explicit empty string is the supplied description and should override the docstring.",
+     "mutation": "Empty explicit description falls back to the docstring."
+    },
+    {
+     "i": 5,
+     "condition": "Explicit null description and a nonempty docstring",
+     "a": "Answer from the computed field.",
+     "b": null,
+     "bad": null,
+     "kind": "dispute",
+     "why": "Null may mean unset and trigger the documented docstring default, or explicitly suppress description emission.",
+     "mutation": "Treats explicit null as suppression rather than using the docstring default."
+    }
+   ],
+   "formal": {
+    "witness": [
+     {
+      "i": 5,
+      "observation": "Answer from the computed field.",
+      "question": "Under Explicit null description and a nonempty docstring, is only A, only B, or either allowed? Cite the governing passage.",
+      "a": "Answer from the computed field.",
+      "b": null,
+      "why": "Null may mean unset and trigger the documented docstring default, or explicitly suppress description emission."
+     }
+    ],
+    "ms": 19.66,
+    "remaining": "UNSAT"
+   },
+   "rulings": [
+    {
+     "i": 5,
+     "allow": "unresolved",
+     "quote": "description: Description to use when including this computed field in JSON Schema, defaults to the function's docstring",
+     "reason": "The passage states a docstring default but does not specify whether explicit null triggers that default or suppresses the description."
+    }
+   ],
+   "outer": "def accept(i, y):\n    if i in (0, 1, 2):\n        return y == 'Answer from the computed field.'\n    if i in (3, 4):\n        return y is None\n    if i == 5:\n        return y is None or y == 'Answer from the computed field.'\n    return False"
+  }
+ },
+ "test_titles_S19": {
+  "plan": {
+   "src": "import pydantic\nfrom pydantic import BaseModel, computed_field, PrivateAttr\n\ndef observe(i):\n    \"\"\"i=0..5: define public/private computed fields with default or explicit repr, then observe model repr.\"\"\"\n    if i == 0:\n\n        class M(BaseModel):\n\n            @computed_field\n            @property\n            def value(self) -> int:\n                return 7\n        return repr(M())\n    if i == 1:\n\n        class M(BaseModel):\n            _value = PrivateAttr(default=7)\n\n            @computed_field\n            @property\n            def value(self) -> int:\n                return self._value\n        return repr(M())\n    if i == 2:\n\n        class M(BaseModel):\n            _value = PrivateAttr(default=7)\n\n            @computed_field(repr=True)\n            @property\n            def value(self) -> int:\n                return self._value\n        return repr(M())\n    if i == 3:\n\n        class M(BaseModel):\n\n            @computed_field(repr=False)\n            @property\n            def value(self) -> int:\n                return 7\n        return repr(M())\n    if i == 4:\n\n        class M(BaseModel):\n            _value = PrivateAttr(default=7)\n\n            @computed_field(repr=False)\n            @property\n            def value(self) -> int:\n                return self._value\n        return repr(M())\n    if i == 5:\n\n        class M(BaseModel):\n\n            @computed_field(repr=True)\n            @property\n            def value(self) -> int:\n                return 7\n        return repr(M())\n\ndef accept(i, y):\n    if type(y) is not str:\n        return False\n    if i in (0, 2, 5):\n        return 'value=7' in y\n    if i in (1, 3, 4):\n        return 'value=' not in y\n    return False\n",
+   "rows": [
+    {
+     "i": 0,
+     "condition": "public computed property; repr omitted",
+     "a": "M(value=7)",
+     "b": "M(value=7)",
+     "bad": "M()",
+     "kind": "same",
+     "why": "Public computed fields default to repr=True, so the property appears in the model representation.",
+     "mutation": "Omit a public computed field from repr by default."
+    },
+    {
+     "i": 1,
+     "condition": "computed property reads PrivateAttr; repr omitted",
+     "a": "M()",
+     "b": "M()",
+     "bad": "M(value=7)",
+     "kind": "same",
+     "why": "A computed field backed by private state is still public; the stated default depends on property visibility.",
+     "mutation": "Treat a private backing attribute as making the computed property private."
+    },
+    {
+     "i": 2,
+     "condition": "computed property reads PrivateAttr; repr=True",
+     "a": "M(value=7)",
+     "b": "M(value=7)",
+     "bad": "M()",
+     "kind": "same",
+     "why": "Explicit repr=True includes the computed property regardless of its backing attribute.",
+     "mutation": "Ignore explicit repr=True for a computed property backed by private state."
+    },
+    {
+     "i": 3,
+     "condition": "public computed property; repr=False",
+     "a": "M()",
+     "b": "M()",
+     "bad": "M(value=7)",
+     "kind": "same",
+     "why": "Explicit repr=False excludes the public computed property from repr.",
+     "mutation": "Ignore explicit repr=False for a public computed property."
+    },
+    {
+     "i": 4,
+     "condition": "computed property reads PrivateAttr; repr=False",
+     "a": "M()",
+     "b": "M()",
+     "bad": "M(value=7)",
+     "kind": "same",
+     "why": "Explicit repr=False excludes the computed property, including one backed by private state.",
+     "mutation": "Ignore explicit repr=False for a computed property backed by private state."
+    },
+    {
+     "i": 5,
+     "condition": "public computed property; repr=True",
+     "a": "M(value=7)",
+     "b": "M(value=7)",
+     "bad": "M()",
+     "kind": "same",
+     "why": "Explicit repr=True includes the public computed property in repr.",
+     "mutation": "Ignore explicit repr=True for a public computed property."
+    }
+   ],
+   "formal": {
+    "witness": [],
+    "ms": 12.65,
+    "remaining": "UNSAT"
+   },
+   "rulings": [],
+   "outer": "def accept(i, y):\n    if type(y) is not str:\n        return False\n    if i in (0, 2, 5):\n        return 'value=7' in y\n    if i in (1, 3, 4):\n        return 'value=' not in y\n    return False"
+  }
+ }
+}
