@@ -1,0 +1,3666 @@
+{
+ "0017-000": {
+  "family": "from pinject.bindings import default_get_arg_names_from_class_name\n\ndef check(i, j):\n    \"\"\"Axis i selects CamelCase and acronym patterns; axis j selects prefixes and edge forms.\"\"\"\n    bases = ('FooBar', 'HTTPServer', 'XMLHttpRequest', 'Foo2Bar')\n    forms = ('', '_', '__', '___')\n    expected_bases = ('foo_bar', 'http_server', 'xml_http_request', 'foo2_bar')\n    name = forms[j] + bases[i]\n    expected = [expected_bases[i]]\n    result = default_get_arg_names_from_class_name(name)\n    assert result == expected\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    0
+   ]
+  ],
+  "models": {
+   "valid": "j <= 1",
+   "models": [
+    {
+     "behavior": "Splits every uppercase letter in an acronym into a separate word.",
+     "observable": "The result equals the expected one-element snake_case list.",
+     "expected": "True",
+     "alternative": "i != 1 and i != 2",
+     "sensitive": "i == 1 or i == 2"
+    },
+    {
+     "behavior": "Splits digits from adjacent letters into separate words.",
+     "observable": "The result equals the expected one-element snake_case list.",
+     "expected": "True",
+     "alternative": "i != 3",
+     "sensitive": "i == 3"
+    },
+    {
+     "behavior": "Strips exactly one leading underscore and leaves any additional underscores in the output name.",
+     "observable": "The result equals the expected one-element snake_case list.",
+     "expected": "True",
+     "alternative": "j <= 1",
+     "sensitive": "j > 1"
+    },
+    {
+     "behavior": "Does not strip a leading underscore.",
+     "observable": "The result equals the expected one-element snake_case list.",
+     "expected": "True",
+     "alternative": "j == 0",
+     "sensitive": "j == 1"
+    },
+    {
+     "behavior": "Rejects names with more than one leading underscore by returning an empty list.",
+     "observable": "The result equals the expected one-element snake_case list.",
+     "expected": "True",
+     "alternative": "j <= 1",
+     "sensitive": "j > 1"
+    },
+    {
+     "behavior": "Lowercases the name but does not insert underscores at CamelCase boundaries.",
+     "observable": "The result equals the expected one-element snake_case list.",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "from pinject.bindings import default_get_arg_names_from_class_name\n\ndef test_camel_case_class_name_becomes_snake_case():\n    result = default_get_arg_names_from_class_name('FooBar')\n    assert result == ['foo_bar']\n\ndef test_leading_underscore_is_stripped():\n    result = default_get_arg_names_from_class_name('_MyClass')\n    assert result == ['my_class']\n\ndef test_invalid_name_returns_empty_list():\n    result = default_get_arg_names_from_class_name('_')\n    assert result == []\n",
+  "history": {
+   "family": [
+    "320e77b2ea235a416bbb1dea8eefce917644072d3622d2f13b896ee42849284c",
+    [
+     [
+      0,
+      63.2,
+      "6,601",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "1469db7a0f0aedfb14b4c631db188975fca07c446bcc4279d7af907768230926",
+    [
+     [
+      0,
+      55.4,
+      "2,090",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "9ed581ca192bf1610e68446c4d65241f405d084b6a570a645c0608f5439b8899",
+    [
+     [
+      0,
+      55.2,
+      "2,739",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "d78467d9bbf8bd36bf8f998bc6cab3dcbd2ac13c3203f6b12c29428045a47edf",
+    [
+     [
+      0,
+      42.5,
+      "1,803",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "test_deprecated_fields_S3": {
+  "family": "import importlib\n\ndef check(i, j):\n    \"\"\"Axis i selects an input kind; axis j selects its concrete behavior.\"\"\"\n    module_names = ('pydantic.deprecated.fields', 'pydantic.fields', 'pydantic')\n    function_names = ('ensure_property', 'as_property', 'property')\n    module = None\n    for module_name in module_names:\n        try:\n            module = importlib.import_module(module_name)\n            break\n        except ImportError:\n            pass\n    func = None\n    for function_name in function_names:\n        candidate = getattr(module, function_name, None) if module is not None else None\n        if callable(candidate):\n            func = candidate\n            break\n\n    class ExistingDescriptor:\n\n        def __get__(self, instance, owner=None):\n            return ('descriptor', instance is None)\n\n        def __set__(self, instance, value):\n            instance.stored = value\n\n        def __delete__(self, instance):\n            del instance.stored\n    values = (None, 17, 'text', object())\n    if i == 0:\n        value = ExistingDescriptor()\n        expected_identity = True\n        expected_property = False\n    elif i == 1:\n\n        def value(instance):\n            return values[j]\n        expected_identity = False\n        expected_property = True\n    elif i == 2:\n        value = values[j]\n        expected_identity = False\n        expected_property = True\n    else:\n\n        class ReadOnlyDescriptor:\n\n            def __get__(self, instance, owner=None):\n                return 'read-only'\n        value = ReadOnlyDescriptor()\n        expected_identity = True\n        expected_property = False\n    result = func(value) if func is not None else None\n    valid = func is not None\n    if valid and expected_identity:\n        valid = result is value and callable(getattr(result, '__get__', None))\n    elif valid and expected_property:\n        valid = isinstance(result, property) and result.fget is value if callable(value) else isinstance(result, property) and callable(result.fget)\n        valid = valid and all((callable(getattr(result, name, None)) for name in ('__get__', '__set__', '__delete__')))\n    assert valid is True\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Wraps every input in a new property, including existing descriptors.",
+     "observable": "result is value",
+     "expected": "i == 0 or i == 3",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Treats any object with __get__ as an existing descriptor, even if it lacks __set__ and __delete__.",
+     "observable": "result is value",
+     "expected": "i == 0 or i == 3",
+     "alternative": "True",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Returns non-callable inputs unchanged instead of wrapping them in a property.",
+     "observable": "isinstance(result, property)",
+     "expected": "i != 0 and i != 3",
+     "alternative": "i == 1",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "For callable inputs, returns a property whose getter is a wrapper rather than the input function.",
+     "observable": "result.fget is value",
+     "expected": "i == 1",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "For non-callable inputs, returns a property whose getter is not callable.",
+     "observable": "callable(result.fget)",
+     "expected": "i == 2",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Returns a property for non-callable inputs but uses a constant getter that ignores the input.",
+     "observable": "result.fget is value",
+     "expected": "i == 1",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Builds the required property but leaves its descriptor protocol methods unavailable or non-callable.",
+     "observable": "all((callable(getattr(result, name, None)) for name in ('__get__', '__set__', '__delete__'))))",
+     "expected": "i == 1 or i == 2",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Treats only descriptors with both __get__ and __set__ as already valid, wrapping read-only descriptors.",
+     "observable": "result is value",
+     "expected": "i == 3",
+     "alternative": "False",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import importlib\n\ndef test_preserves_existing_data_descriptor_identity():\n    module = importlib.import_module('pydantic.deprecated.fields')\n    func = getattr(module, 'ensure_property', None) or getattr(module, 'as_property', None)\n    if func is None:\n        func = getattr(importlib.import_module('pydantic.fields'), 'ensure_property', None)\n\n    class Descriptor:\n\n        def __get__(self, instance, owner=None):\n            return instance\n\n        def __set__(self, instance, value):\n            instance.value = value\n\n        def __delete__(self, instance):\n            del instance.value\n    descriptor = Descriptor()\n    result = func(descriptor) if func is not None else None\n    assert func is not None and result is descriptor\n\ndef test_wraps_callable_in_property():\n    module = importlib.import_module('pydantic.deprecated.fields')\n    func = getattr(module, 'ensure_property', None) or getattr(module, 'as_property', None)\n    if func is None:\n        func = getattr(importlib.import_module('pydantic.fields'), 'ensure_property', None)\n\n    def getter(instance):\n        return instance.value\n    result = func(getter) if func is not None else None\n    assert isinstance(result, property) and result.fget is getter\n\ndef test_wraps_non_descriptor_value_in_property():\n    module = importlib.import_module('pydantic.deprecated.fields')\n    func = getattr(module, 'ensure_property', None) or getattr(module, 'as_property', None)\n    if func is None:\n        func = getattr(importlib.import_module('pydantic.fields'), 'ensure_property', None)\n    value = object()\n    result = func(value) if func is not None else None\n    assert isinstance(result, property) and result.fget is value and all((callable(getattr(result, name, None)) for name in ('__get__', '__set__', '__delete__')))\n",
+  "history": {
+   "family": [
+    "74ae25b47122bfb681272e52e11e3eecf8dd7abe61615958de29359e84fbdf8c",
+    [
+     [
+      0,
+      63.5,
+      "13,997",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "421f2f7e07ab4691a149d997830b58c502d89f65c118b51e2ebc0817efe46157",
+    [
+     [
+      0,
+      46.9,
+      "1,796",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "153fd9e43e311ecdc99bd9387b8b96ffee52560b2ea8c2c184b84151ca7d6344",
+    [
+     [
+      0,
+      54.1,
+      "2,447",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "24905dd49a7ad5c7100366431b05afa24f216d3626a24736c8269646791d4468",
+    [
+     [
+      0,
+      42.4,
+      "2,211",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "test_deprecated_fields_S4": {
+  "family": "import pydantic\nfrom typing import Annotated\n\ndef check(i, j):\n    \"\"\"i varies field-name and alias cases. j varies field type and model composition.\"\"\"\n    names = ('old_name', 'legacy_name', 'retired', 'prior')\n    aliases = (None, 'wire_name', 'old-wire', 'previous')\n    types = (str, int, bool, float)\n    field_name = names[i]\n    alias = aliases[i]\n    field_type = types[j]\n\n    class Model(pydantic.BaseModel):\n        deprecated_field: Annotated[field_type, pydantic.Field(deprecated=True)]\n        current_field: str\n    field = Model.model_fields['deprecated_field']\n    expected_alias = alias if alias is not None else 'deprecated_field'\n    outcome = isinstance(Model.model_fields, dict) and 'deprecated_field' in Model.model_fields and ('current_field' in Model.model_fields) and (field.alias == expected_alias) and (field.deprecated is True) and (Model.model_fields['current_field'].deprecated in (False, None))\n    assert outcome is True\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    3
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "The declared field name is renamed to field_name.",
+     "observable": "'deprecated_field' in Model.model_fields",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "The input alias is ignored and the alias is always None.",
+     "observable": "field.alias == expected_alias",
+     "expected": "i == 0 or False",
+     "alternative": "i == 0",
+     "sensitive": "i != 0"
+    },
+    {
+     "behavior": "An alias is applied even when alias is None, using an empty string.",
+     "observable": "field.alias == expected_alias",
+     "expected": "True",
+     "alternative": "i != 0",
+     "sensitive": "i == 0"
+    },
+    {
+     "behavior": "The deprecated marker is omitted for bool fields.",
+     "observable": "field.deprecated is True",
+     "expected": "True",
+     "alternative": "j != 2",
+     "sensitive": "j == 2"
+    },
+    {
+     "behavior": "The deprecated marker is set on current_field as well.",
+     "observable": "Model.model_fields['current_field'].deprecated in (False, None)",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import pydantic\nfrom typing import Annotated\n\ndef test_deprecated_field_metadata_is_preserved():\n\n    class Model(pydantic.BaseModel):\n        old_name: Annotated[str, pydantic.Field(deprecated=True)]\n    field = Model.model_fields['old_name']\n    assert field.deprecated is True\n\ndef test_deprecated_field_can_coexist_with_current_field():\n\n    class Model(pydantic.BaseModel):\n        legacy_name: Annotated[int, pydantic.Field(deprecated=True)]\n        current_name: str\n    fields = Model.model_fields\n    assert 'legacy_name' in fields and 'current_name' in fields\n\ndef test_field_name_is_used_as_default_alias():\n\n    class Model(pydantic.BaseModel):\n        retired: Annotated[bool, pydantic.Field(deprecated=True)]\n    field = Model.model_fields['retired']\n    assert field.alias == 'retired'\n",
+  "history": {
+   "family": [
+    "505e8370a40246e223718a69235c2b253d748e600cb4bbfd12357882552f30c2",
+    [
+     [
+      0,
+      64.7,
+      "6,543",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "fb2b48e6276cb7a9ccad82ee938815a45055471a55f175e5aca29fdf38ee09a8",
+    [
+     [
+      0,
+      46.9,
+      "1,452",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "f4f13b3249b39fb51b03b73465d418ae716200d7f2bbb722487c6e092449e07f",
+    [
+     [
+      0,
+      45.3,
+      "1,924",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "5b156768304ba74cd234b1692f22b7242b07f6757dd277442cd56e3921d3f68b",
+    [
+     [
+      0,
+      30.0,
+      "1,661",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "0472-000": {
+  "family": "from bleach.html5lib_shim import convert_entities\n\ndef check(i, j):\n    \"\"\"Axis i varies entity spelling and validity; axis j varies surrounding text.\"\"\"\n    entity_cases = (('&amp;', '&'), ('&#169;', '©'), ('&#x1F642;', '🙂'), ('&unknown;', '&unknown;'))\n    contexts = (('', ''), ('left ', ''), ('', ' right'), ('before ', ' after'))\n    entity, expected_entity = entity_cases[i]\n    prefix, suffix = contexts[j]\n    text = prefix + entity + suffix\n    expected = prefix + expected_entity + suffix\n    result = convert_entities(text)\n    assert isinstance(result, str) and result == expected\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    1
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Converts named entities but leaves numeric character references unchanged.",
+     "observable": "result == expected",
+     "expected": "i != 3",
+     "alternative": "i == 0",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Converts decimal numeric references but leaves hexadecimal references unchanged.",
+     "observable": "result == expected",
+     "expected": "i != 3",
+     "alternative": "i < 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Converts hexadecimal numeric references but leaves decimal numeric references unchanged.",
+     "observable": "result == expected",
+     "expected": "i != 3",
+     "alternative": "i == 0 or i == 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Decodes unknown named entities by dropping their delimiters and retaining the name.",
+     "observable": "result == expected",
+     "expected": "i != 3",
+     "alternative": "i != 3",
+     "sensitive": "False"
+    },
+    {
+     "behavior": "Only converts an entity when it is the entire input string.",
+     "observable": "result == expected",
+     "expected": "i != 3",
+     "alternative": "i != 3 or j == 0",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Only converts entities when surrounded by text on both sides.",
+     "observable": "result == expected",
+     "expected": "i != 3",
+     "alternative": "i == 3 or j == 3",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import pytest\nfrom bleach.html5lib_shim import convert_entities\n\ndef test_named_and_numeric_entities_in_surrounding_text():\n    assert convert_entities('before &amp; after and &#169;') == 'before & after and ©'\n\ndef test_supplementary_plane_numeric_entity():\n    assert convert_entities('smile: &#x1F642;') == 'smile: 🙂'\n\ndef test_unrecognized_entity_is_preserved():\n    assert convert_entities('left &unknown; right') == 'left &unknown; right'\n",
+  "history": {
+   "family": [
+    "f288189df71163cc441f9cebf465d7dbb601fffe263fd408c750a93facd2cee4",
+    [
+     [
+      0,
+      59.1,
+      "6,681",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "231b600efdd4273a5cf6a319cead343625b035d36a0c35a7861fbde491aae450",
+    [
+     [
+      0,
+      30.0,
+      "1,667",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "6edeae7497140d20acd863f21399141bcee0e0458ba1b6e8302d5d086ac32a04",
+    [
+     [
+      0,
+      39.4,
+      "2,177",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "8393cd53fcbfc75cc6f0253bda1cb4ab08a1f4dd5ec6797397fe15b3b75a3473",
+    [
+     [
+      0,
+      32.6,
+      "1,801",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "test_deprecated_fields_S15": {
+  "family": "import pydantic\n\ndef check(i, j):\n    \"\"\"Axis i selects a docstring and explicit-description case. Axis j varies the field annotation.\"\"\"\n    docstrings = ('Function docstring.', 'A short summary.\\n\\nLonger details.', '', None)\n    annotations = (int, str, float, bool)\n    docstring = docstrings[i]\n    annotation = annotations[j]\n    expected_description = docstring or None\n\n    def sample(value):\n        return value\n    sample.__annotations__ = {'value': annotation}\n    sample.__doc__ = docstring\n    decorated = pydantic.validate_call(sample)\n    schema = decorated.__pydantic_core_schema__\n    config = schema.get('config', {}) if isinstance(schema, dict) else {}\n    observed = config.get('description')\n    assert observed == expected_description\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    1
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Description uses the raw docstring, so an empty string remains an empty description instead of becoming None.",
+     "observable": "config description equals the expected description",
+     "expected": "i < 2",
+     "alternative": "i < 2",
+     "sensitive": "False"
+    },
+    {
+     "behavior": "Description is always None, ignoring nonempty docstrings.",
+     "observable": "config description equals the expected description",
+     "expected": "i < 2",
+     "alternative": "i >= 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Description is taken from the first docstring line only.",
+     "observable": "config description equals the expected description",
+     "expected": "i < 2",
+     "alternative": "i != 1",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Description is omitted from config rather than stored as None for empty or missing docstrings.",
+     "observable": "config contains the description key",
+     "expected": "True",
+     "alternative": "i < 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Description is taken from the sample function's annotation or type instead of its docstring.",
+     "observable": "config description equals the expected description",
+     "expected": "i < 2",
+     "alternative": "False",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import pydantic\n\ndef test_validate_call_uses_function_docstring_as_schema_description():\n\n    def sample(value: int):\n        \"\"\"Function docstring.\"\"\"\n        return value\n    decorated = pydantic.validate_call(sample)\n    schema = decorated.__pydantic_core_schema__\n    config = schema.get('config', {}) if isinstance(schema, dict) else {}\n    assert config.get('description') == 'Function docstring.'\n\ndef test_validate_call_uses_first_line_of_multiline_docstring_as_description():\n\n    def sample(value: str):\n        \"\"\"A short summary.\n\n        Longer details.\n        \"\"\"\n        return value\n    decorated = pydantic.validate_call(sample)\n    schema = decorated.__pydantic_core_schema__\n    config = schema.get('config', {}) if isinstance(schema, dict) else {}\n    assert config.get('description') == 'A short summary.'\n\ndef test_validate_call_omits_description_when_docstring_is_empty():\n\n    def sample(value: float):\n        return value\n    sample.__doc__ = ''\n    decorated = pydantic.validate_call(sample)\n    schema = decorated.__pydantic_core_schema__\n    config = schema.get('config', {}) if isinstance(schema, dict) else {}\n    assert config.get('description') is None\n",
+  "history": {
+   "family": [
+    "c3d4d2f6b7a5ebd8a5d105f598d16ac832b7cb13a137adec0089e4bb3e58935a",
+    [
+     [
+      0,
+      56.5,
+      "1,916",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "9c8706f62803b544a3441df55a56c9fcf775ac6d8f21083db1690782cd15ea2e",
+    [
+     [
+      0,
+      25.2,
+      "1,398",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "73b7e7826e3807ca35fece92052a2e5495c079639a4b2de68ee924fbc482e328",
+    [
+     [
+      0,
+      28.5,
+      "1,878",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "7b929700dbab84fc249f5b63f736897f9dafbae49bf5457223b1137d91b9e608",
+    [
+     [
+      0,
+      29.5,
+      "1,676",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "1232-000": {
+  "family": "import more_itertools\n\ndef check(i, j):\n    \"\"\"Axis i selects input length relative to chunk size: empty, exact, short remainder, or one-item remainder.\"\"\"\n    'Axis j selects chunk size: singleton, equal to input, larger than input, or an intermediate size.'\n    n = (1, 4, 6, 3)[j]\n    length = (0, n, n + 2, n + 1)[i]\n    values = [f'item-{k}' for k in range(length)]\n    strict = i in (0, 1)\n    if strict:\n        expected = [values[k:k + n] for k in range(0, length, n)]\n        observed = list(more_itertools.chunked(iter(values), n, strict=True))\n        outcome = observed == expected and all((type(chunk) is list for chunk in observed))\n    else:\n        try:\n            observed = list(more_itertools.chunked(iter(values), n, strict=True))\n        except ValueError as error:\n            outcome = str(error) == 'iterable is not divisible by n.'\n        else:\n            outcome = False\n    assert outcome is True\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Strict mode ignores strict=True and always yields ordinary chunks, including a short final chunk.",
+     "observable": "outcome",
+     "expected": "i < 2",
+     "alternative": "True",
+     "sensitive": "i < 2"
+    },
+    {
+     "behavior": "Strict mode rejects every input, including evenly divisible inputs.",
+     "observable": "outcome",
+     "expected": "i < 2",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Strict mode accepts a nondivisible input but yields no chunks.",
+     "observable": "outcome",
+     "expected": "i < 2",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Strict mode accepts a nondivisible input when the remainder has one item, but rejects other nonzero remainders.",
+     "observable": "outcome",
+     "expected": "i < 2",
+     "alternative": "i < 2 or i == 3",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Strict mode rejects empty input as nondivisible.",
+     "observable": "outcome",
+     "expected": "i < 2",
+     "alternative": "i != 0",
+     "sensitive": "i == 0"
+    },
+    {
+     "behavior": "Strict mode rejects an input exactly one chunk long as nondivisible.",
+     "observable": "outcome",
+     "expected": "i < 2",
+     "alternative": "i != 1",
+     "sensitive": "i == 1"
+    },
+    {
+     "behavior": "Strict mode yields tuples instead of lists for valid chunks.",
+     "observable": "outcome",
+     "expected": "i < 2",
+     "alternative": "False",
+     "sensitive": "i < 2"
+    },
+    {
+     "behavior": "Strict mode produces the correct chunks but uses non-list chunk objects.",
+     "observable": "outcome",
+     "expected": "i < 2",
+     "alternative": "False",
+     "sensitive": "i < 2"
+    }
+   ]
+  },
+  "free": "import more_itertools\n\ndef test_default_chunks_are_lists_and_keep_the_remainder():\n    result = list(more_itertools.chunked(iter(range(8)), 3))\n    assert result == [[0, 1, 2], [3, 4, 5], [6, 7]] and all((type(chunk) is list for chunk in result))\n\ndef test_strict_mode_yields_equal_sized_chunks_for_divisible_input():\n    result = list(more_itertools.chunked(iter('abcdef'), 3, strict=True))\n    assert result == [['a', 'b', 'c'], ['d', 'e', 'f']]\n\ndef test_strict_mode_rejects_incomplete_final_chunk():\n    try:\n        list(more_itertools.chunked(iter([1, 2, 3, 4]), 3, strict=True))\n    except ValueError:\n        raised = True\n    else:\n        raised = False\n    assert raised\n",
+  "history": {
+   "family": [
+    "06931c198fbe6efe2152687d0dea175c4c60ddb552011829861cb0aa82d95d62",
+    [
+     [
+      0,
+      62.1,
+      "7,174",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "bce9f54c029eff9565932cf48fd64b64f1ef79e356cd6a05185f691216bf9a1d",
+    [
+     [
+      0,
+      17.1,
+      "2,058",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "66f2b517f2c7ab6d782f3ecd952a88c5e14be011bd768a7fd6119b349d396f85",
+    [
+     [
+      0,
+      24.1,
+      "2,647",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "454ac08f66dd4feaecb64b8c8de9b60668636bb4b9caed4f77f142408d2eec09",
+    [
+     [
+      0,
+      21.4,
+      "2,287",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "1233-000": {
+  "family": "import warnings\nfrom more_itertools.more import zip_equal, UnequalIterablesError\n\ndef check(i, j):\n    \"\"\"Axis i varies input length relationships. Axis j varies sequence and iterator forms.\"\"\"\n    lengths = ((0, 0), (1, 1), (2, 1), (1, 2))[i]\n    left_values = tuple(range(lengths[0]))\n    right_values = tuple('abcd'[:lengths[1]])\n\n    def make_iterable(values, mode):\n        if mode == 0:\n            return values\n        if mode == 1:\n            return iter(values)\n        if mode == 2:\n            return (value for value in values)\n        return iter(list(values))\n    left = make_iterable(left_values, j)\n    right = make_iterable(right_values, (j + 1) % 4)\n    expected_equal = lengths[0] == lengths[1]\n    try:\n        with warnings.catch_warnings():\n            warnings.simplefilter('ignore', DeprecationWarning)\n            observed = list(zip_equal(left, right))\n        outcome = ('rows', observed)\n    except UnequalIterablesError:\n        outcome = ('unequal', None)\n    expected_rows = list(zip(left_values, right_values))\n    expected = ('rows', expected_rows) if expected_equal else ('unequal', None)\n    assert outcome == expected\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Uses ordinary zip, silently truncating the longer iterable.",
+     "observable": "outcome == ('rows', expected_rows)",
+     "expected": "i == 0 or i == 1",
+     "alternative": "i == 0 or i == 1",
+     "sensitive": "False"
+    },
+    {
+     "behavior": "Raises UnequalIterablesError whenever lengths differ, including only when iteration reaches the mismatch.",
+     "observable": "outcome == ('unequal', None)",
+     "expected": "i == 2 or i == 3",
+     "alternative": "i == 2 or i == 3",
+     "sensitive": "False"
+    },
+    {
+     "behavior": "Rejects equal-length inputs when one or both inputs lack len().",
+     "observable": "outcome == ('rows', expected_rows)",
+     "expected": "i == 0 or i == 1",
+     "alternative": "(i == 0 or i == 1) and j == 0",
+     "sensitive": "j != 0"
+    },
+    {
+     "behavior": "Checks only sized inputs for length equality, then silently truncates mismatches involving an unsized input.",
+     "observable": "outcome == ('unequal', None)",
+     "expected": "i == 2 or i == 3",
+     "alternative": "(i == 2 or i == 3) and j == 0",
+     "sensitive": "j != 0"
+    },
+    {
+     "behavior": "Raises UnequalIterablesError for every call, even with equal-length inputs.",
+     "observable": "outcome == ('unequal', None)",
+     "expected": "i == 2 or i == 3",
+     "alternative": "True",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import warnings\nfrom more_itertools.more import UnequalIterablesError, zip_equal\n\ndef test_equal_length_inputs_yield_corresponding_tuples():\n    left = [10, 20, 30]\n    right = iter('abc')\n    with warnings.catch_warnings():\n        warnings.simplefilter('ignore', DeprecationWarning)\n        result = list(zip_equal(left, right))\n    assert result == [(10, 'a'), (20, 'b'), (30, 'c')]\n\ndef test_unequal_sized_inputs_raise_during_iteration():\n    left = [1, 2]\n    right = iter(['x'])\n    try:\n        with warnings.catch_warnings():\n            warnings.simplefilter('ignore', DeprecationWarning)\n            list(zip_equal(left, right))\n    except UnequalIterablesError:\n        raised = True\n    else:\n        raised = False\n    assert raised\n\ndef test_empty_inputs_produce_no_rows():\n    left = iter(())\n    right = []\n    with warnings.catch_warnings():\n        warnings.simplefilter('ignore', DeprecationWarning)\n        result = list(zip_equal(left, right))\n    assert result == []\n",
+  "history": {
+   "family": [
+    "590c7aa357a60a7cf3b48a47d6200ed271566fa4aab97412feef2d3c13aca38d",
+    [
+     [
+      0,
+      56.5,
+      "7,031",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "84127965a257020627616f10044ac27d4d9c8f6bc35cefeee86088f770b4c995",
+    [
+     [
+      0,
+      22.3,
+      "2,070",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "89fbe2f2b589df0e35c3630992ac390e19debd069a2ac46e4b3e998eb0f1cf85",
+    [
+     [
+      0,
+      23.7,
+      "2,633",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "f07add0b7d49f3a286953e88f644e89afc92524a7564ed48ce6c89a3a7fc5ad2",
+    [
+     [
+      0,
+      37.8,
+      "2,329",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "test_deprecated_fields_S20": {
+  "family": "def check(i, j):\n    \"\"\"i selects the field type; j selects the title and default scenario.\"\"\"\n    from pydantic import BaseModel\n    from pydantic.fields import Field\n    field_types = (('text', str, 'string'), ('enabled', bool, 'boolean'), ('count', int, 'integer'), ('labels', list[str], 'array'))\n    titles = ('Readable value', 'Feature enabled', 'Item count', 'Labels')\n    name, annotation, json_type = field_types[i]\n    title = titles[j]\n\n    class Example(BaseModel):\n        pass\n    Example.__annotations__ = {name: annotation}\n    setattr(Example, name, Field(default=None if j == 3 else ..., title=title))\n    schema = Example.model_json_schema()\n    prop = schema.get('properties', {}).get(name, {})\n    expected = prop.get('title') == title and prop.get('type') == json_type\n    assert expected\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    3
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Ignore Field(title=...) and generate the title from the field name.",
+     "observable": "prop.get('title') == title",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Use the field name as the JSON Schema type instead of the annotation's type.",
+     "observable": "prop.get('type') == json_type",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Omit the title when the field has a non-required default.",
+     "observable": "prop.get('title') == title",
+     "expected": "True",
+     "alternative": "j != 3",
+     "sensitive": "j == 3"
+    },
+    {
+     "behavior": "Omit the type when the field has a non-required default.",
+     "observable": "prop.get('type') == json_type",
+     "expected": "True",
+     "alternative": "j != 3",
+     "sensitive": "j == 3"
+    },
+    {
+     "behavior": "Treat bool as an integer in the generated schema.",
+     "observable": "prop.get('type') == json_type",
+     "expected": "True",
+     "alternative": "i != 1",
+     "sensitive": "i == 1"
+    },
+    {
+     "behavior": "Treat list[str] as a string in the generated schema.",
+     "observable": "prop.get('type') == json_type",
+     "expected": "True",
+     "alternative": "i != 3",
+     "sensitive": "i == 3"
+    }
+   ]
+  },
+  "free": "import pytest\nfrom pydantic import BaseModel, Field\n\ndef test_string_field_schema_has_requested_title():\n\n    class Example(BaseModel):\n        value: str = Field(title='Readable value')\n    prop = Example.model_json_schema()['properties']['value']\n    assert prop['title'] == 'Readable value' and prop['type'] == 'string'\n\ndef test_integer_field_schema_has_requested_title():\n\n    class Example(BaseModel):\n        count: int = Field(title='Item count')\n    prop = Example.model_json_schema()['properties']['count']\n    assert prop['title'] == 'Item count' and prop['type'] == 'integer'\n\ndef test_optional_list_field_schema_has_title_and_nullable_array_type():\n\n    class Example(BaseModel):\n        labels: list[str] | None = Field(default=None, title='Labels')\n    prop = Example.model_json_schema()['properties']['labels']\n    assert prop['title'] == 'Labels' and prop['anyOf'] == [{'items': {'type': 'string'}, 'type': 'array'}, {'type': 'null'}]\n",
+  "history": {
+   "family": [
+    "a99baf6e23345a0afa7808a1e43be78af1884a359df71f54b34a4decc73da58b",
+    [
+     [
+      0,
+      50.5,
+      "2,281",
+      0
+     ],
+     [
+      1,
+      34.4,
+      "2,145",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "98b44b57de9450ca071a5fc9c943ed5e1357ee16e2d61c1a2200f8c351eeef32",
+    [
+     [
+      0,
+      28.6,
+      "1,419",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "45b2cd6ce27fabb2b702b34486d6b92a20ce248c9dea7ad71909605e9cc2a85c",
+    [
+     [
+      0,
+      37.1,
+      "1,938",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "e11c994b347ec38e016b61f0263bb610cc8fa9c10c09a0653ebd1a41f819445f",
+    [
+     [
+      0,
+      21.0,
+      "1,660",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "0002-000": {
+  "family": "import math\nfrom sacrebleu.compat import corpus_bleu\n\ndef check(i, j):\n    \"\"\"Axis i varies candidate/reference length and match quality; axis j varies smoothing behavior.\"\"\"\n    candidates = ['a b c d', 'a b c', 'a b c d', 'a b c d']\n    references = [[['a b c d']], [['a b c d']], [['a b c d'], ['a b c']], [['a b c d']]]\n    expected_counts = [[4, 3, 2, 1], [3, 2, 1, 0], [4, 3, 2, 1], [0, 0, 0, 0]]\n    expected_totals = [[4, 3, 2, 1], [3, 2, 1, 0], [4, 3, 2, 1], [4, 3, 2, 1]]\n    expected_sys_len = [4, 3, 4, 4]\n    expected_ref_len = [4, 4, 4, 4]\n    smooth_methods = ['none', 'floor', 'add-k', 'exp']\n    smooth_method = smooth_methods[j]\n    result = corpus_bleu([candidates[i]], references[i], smooth_method=smooth_method, smooth_value=0.1 if j in (1, 2) else None, use_effective_order=j == 3)\n    counts_ok = getattr(result, 'counts', None) == expected_counts[i]\n    totals_ok = getattr(result, 'totals', None) == expected_totals[i]\n    lengths_ok = getattr(result, 'sys_len', None) == expected_sys_len[i] and getattr(result, 'ref_len', None) == expected_ref_len[i]\n    score = getattr(result, 'score', None)\n    score_ok = isinstance(score, (int, float)) and math.isfinite(score) and (0 <= score <= 100)\n    assert counts_ok and totals_ok and lengths_ok and score_ok\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Counts every matching n-gram occurrence instead of clipping counts to the maximum reference count.",
+     "observable": "counts equals the documented count vector",
+     "expected": "i != 3",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Uses only the first reference when choosing reference length, so the candidate-shorter case reports length 4 instead of 4? In case i=1, it reports the candidate length 3.",
+     "observable": "lengths_ok",
+     "expected": "True",
+     "alternative": "i == 1",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Reports candidate length as reference length in the candidate-shorter case.",
+     "observable": "ref_len equals 4",
+     "expected": "True",
+     "alternative": "i != 1",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Leaves higher-order totals at zero when the candidate has no matching 4-grams.",
+     "observable": "totals equals the documented total vector",
+     "expected": "True",
+     "alternative": "i != 3",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Applies effective order for every smoothing method, omitting zero-match higher orders from the score calculation.",
+     "observable": "score_ok",
+     "expected": "True",
+     "alternative": "True",
+     "sensitive": "False"
+    },
+    {
+     "behavior": "Rejects or fails to score the 'none' smoothing method when any n-gram order has zero matches.",
+     "observable": "score_ok",
+     "expected": "True",
+     "alternative": "i == 0 and j == 0",
+     "sensitive": "i == 0 and j == 0"
+    },
+    {
+     "behavior": "Uses only the first reference stream when aggregating matches, losing the extra unigram match available from the second reference in case i=2.",
+     "observable": "counts equals the documented count vector",
+     "expected": "i != 3",
+     "alternative": "i != 2 and i != 3",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Returns a non-finite score for the all-zero-match case with smoothing method 'none'.",
+     "observable": "score_ok",
+     "expected": "True",
+     "alternative": "not (i == 3 and j == 0)",
+     "sensitive": "i == 3 and j == 0"
+    }
+   ]
+  },
+  "free": "import math\nfrom sacrebleu.compat import corpus_bleu\n\ndef test_exact_match_reports_bleu_statistics():\n    result = corpus_bleu(['a b c d'], [['a b c d']], smooth_method='none')\n    assert result.counts == [4, 3, 2, 1] and result.totals == [4, 3, 2, 1] and (result.sys_len == 4) and (result.ref_len == 4) and (result.score == 100)\n\ndef test_multiple_references_choose_closest_reference_length():\n    result = corpus_bleu(['a b c d'], [['a b c d'], ['a b c']], smooth_method='none')\n    assert result.counts == [4, 3, 2, 1] and result.totals == [4, 3, 2, 1] and (result.sys_len == 4) and (result.ref_len == 4) and (result.score == 100)\n\ndef test_lowercase_option_matches_case_insensitive_reference():\n    result = corpus_bleu(['A B C D'], [['a b c d']], smooth_method='none', lowercase=True)\n    assert result.counts == [4, 3, 2, 1] and result.totals == [4, 3, 2, 1] and (result.sys_len == 4) and (result.ref_len == 4) and (result.score == 100)\n",
+  "history": {
+   "family": [
+    "2450ed65dd3e1ca82d19147fb63b74c8060baebcfef1c1aed30a3ec1711bc48e",
+    [
+     [
+      0,
+      50.4,
+      "2,830",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "206811f253e0b331ed7e89920f71baa74e101a5fad35df99dd8a6cb57542a23a",
+    [
+     [
+      0,
+      16.7,
+      "2,224",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "14d9c7e5daf5b5db7766027b7ce00a46aeea761deec3fb6f16bd8202868e105f",
+    [
+     [
+      0,
+      24.5,
+      "2,895",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "a6c26f0c48e4f949950441bb464dfdf29d7cf464e233850c22e3774fb0c10219",
+    [
+     [
+      0,
+      27.1,
+      "2,544",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "test_deprecated_fields_S21": {
+  "family": "import json\nfrom pydantic import BaseModel, Field\n\ndef check(i, j):\n    \"\"\"Axis i selects a JSON-compatible example value; axis j selects its field type.\"\"\"\n    examples_by_i = [['cedar'], [{'kind': 'sample', 'count': 2}, {'kind': 'other', 'count': 5}], [], [None, True, 7, 'leaf']]\n    fields_by_j = [('name', str, 'string'), ('payload', dict, 'object'), ('count', int, 'integer'), ('active', bool, 'boolean')]\n    examples = examples_by_i[i]\n    field_name, field_type, schema_type = fields_by_j[j]\n\n    class Item(BaseModel):\n        value: field_type = Field(examples=examples)\n    schema = Item.model_json_schema()\n    property_schema = schema.get('properties', {}).get('value')\n    observed = isinstance(property_schema, dict) and property_schema.get('examples') == json.loads(json.dumps(examples)) and (property_schema.get('type') == schema_type)\n    expected = True\n    assert observed == expected\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    2
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Examples are omitted from the generated property schema.",
+     "observable": "property_schema contains an examples entry equal to the JSON-compatible input examples.",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Examples are emitted under the field schema's singular example key.",
+     "observable": "property_schema contains an examples entry equal to the JSON-compatible input examples.",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Only the first example is emitted in the examples list.",
+     "observable": "property_schema contains an examples entry equal to the JSON-compatible input examples.",
+     "expected": "True",
+     "alternative": "i == 2",
+     "sensitive": "i != 2"
+    },
+    {
+     "behavior": "Examples are emitted without JSON-compatible normalization.",
+     "observable": "property_schema contains an examples entry equal to the JSON-compatible input examples.",
+     "expected": "True",
+     "alternative": "True",
+     "sensitive": "False"
+    },
+    {
+     "behavior": "Examples are attached at the top level of the schema instead of to the value property.",
+     "observable": "property_schema contains an examples entry equal to the JSON-compatible input examples.",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import json\nfrom pydantic import BaseModel, Field\n\ndef test_examples_preserve_scalar_values_for_string_field():\n\n    class Item(BaseModel):\n        value: str = Field(examples=[None, True, 7, 'leaf'])\n    schema = Item.model_json_schema()\n    property_schema = schema['properties']['value']\n    assert property_schema['examples'] == [None, True, 7, 'leaf'] and property_schema['type'] == 'string'\n\ndef test_examples_preserve_nested_objects_for_dict_field():\n    examples = [{'kind': 'sample', 'count': 2}, {'kind': 'other', 'count': 5}]\n\n    class Item(BaseModel):\n        value: dict = Field(examples=examples)\n    schema = Item.model_json_schema()\n    property_schema = schema['properties']['value']\n    assert property_schema['examples'] == json.loads(json.dumps(examples)) and property_schema['type'] == 'object'\n\ndef test_empty_examples_are_included_for_integer_field():\n\n    class Item(BaseModel):\n        value: int = Field(examples=[])\n    schema = Item.model_json_schema()\n    property_schema = schema['properties']['value']\n    assert property_schema['examples'] == [] and property_schema['type'] == 'integer'\n",
+  "history": {
+   "family": [
+    "8cbacfdc01f474b0beba9bda44ea70204119653e5d2506dd67fc7dd9b7ca53d7",
+    [
+     [
+      0,
+      45.8,
+      "2,122",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "d9df9ee4292f1a55b08ba0edafa7db533ee7f626403f877d06e2d808aeab2f9e",
+    [
+     [
+      0,
+      22.9,
+      "1,451",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "39154b06514a5b396b568d8b170634cd960a9f78d611a0ebe4f635772736397d",
+    [
+     [
+      0,
+      31.2,
+      "1,928",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "0b003c6c20f32387c7ff4804b8d36fe73f8d09ab7128d212a8fe64d0e17bb6eb",
+    [
+     [
+      0,
+      16.9,
+      "1,729",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "0031-000": {
+  "family": "import pytest\nfrom cookiecutter.generate import apply_overwrites_to_context\n\ndef check(i, j):\n    \"\"\"Axis i selects an existing value shape; axis j selects its overwrite behavior.\"\"\"\n    originals = [('scalar', 'old'), ('choice', ['red', 'blue']), ('multi', ['red', 'blue', 'green']), ('nested', {'count': 2, 'label': 'old'})]\n    behaviors = ['valid', 'invalid', 'new_key', 'unrelated']\n    shape, original = originals[i]\n    behavior = behaviors[j]\n    context = {'value': original}\n    if behavior == 'valid':\n        if shape == 'scalar':\n            overwrite = {'value': 'new'}\n            expected = 'new'\n            raises = False\n        elif shape == 'choice':\n            overwrite = {'value': 'blue'}\n            expected = 'blue'\n            raises = False\n        elif shape == 'multi':\n            overwrite = {'value': ['green', 'red']}\n            expected = ['green', 'red']\n            raises = False\n        else:\n            overwrite = {'value': {'count': 5, 'label': 'new'}}\n            expected = {'count': 5, 'label': 'new'}\n            raises = False\n    elif behavior == 'invalid':\n        if shape == 'choice':\n            overwrite = {'value': 'purple'}\n            expected = original\n            raises = True\n        elif shape == 'multi':\n            overwrite = {'value': ['red', 'purple']}\n            expected = original\n            raises = True\n        elif shape == 'scalar':\n            overwrite = {'value': 'new'}\n            expected = 'new'\n            raises = False\n        else:\n            overwrite = {'value': {'count': 5}}\n            expected = {'count': 5, 'label': 'old'}\n            raises = False\n    elif behavior == 'new_key':\n        overwrite = {'value': {'added': 7}} if shape == 'nested' else {'extra': 'added'}\n        expected = {'count': 2, 'label': 'old', 'added': 7} if shape == 'nested' else original\n        raises = False\n    else:\n        overwrite = {'unrecognized': 'skip'}\n        expected = original\n        raises = False\n    caught = False\n    try:\n        apply_overwrites_to_context(context, overwrite, in_dictionary_variable=behavior == 'new_key')\n    except ValueError:\n        caught = True\n    if shape == 'nested':\n        observed = context['value']\n    else:\n        observed = context['value']\n    expected_context = expected\n    assert caught == raises and observed == expected_context and (behavior != 'new_key' or ('extra' in context) == (shape != 'nested'))\n",
+  "choice": [
+   [
+    1,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    0
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Rejects every overwrite for an existing key.",
+     "observable": "The final value at context['value'] equals the expected value.",
+     "expected": "(i == 0 and j != 3) or (i == 1 and j != 1 and j != 3) or (i == 2 and j != 1 and j != 3) or (i == 3 and j != 3)",
+     "alternative": "j == 3",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Accepts invalid choice and multi-choice values instead of raising ValueError.",
+     "observable": "A ValueError was caught.",
+     "expected": "(i == 1 and j == 1) or (i == 2 and j == 1)",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Rejects scalar overwrites when the overwrite value is a string.",
+     "observable": "A ValueError was caught.",
+     "expected": "(i == 1 and j == 1) or (i == 2 and j == 1)",
+     "alternative": "(i == 0 and j == 0) or (i == 0 and j == 1)",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Ignores nested dictionary overwrites entirely.",
+     "observable": "The final value at context['value'] equals the expected value.",
+     "expected": "(i == 0 and j != 3) or (i == 1 and j != 1 and j != 3) or (i == 2 and j != 1 and j != 3) or (i == 3 and j != 3)",
+     "alternative": "i != 3 or j == 3",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Adds unknown top-level keys even when in_dictionary_variable is false.",
+     "observable": "The key 'extra' is present in context.",
+     "expected": "(i != 3 and j == 2)",
+     "alternative": "(i != 3 and j == 2) or (i != 3 and j != 2)",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Fails to add new keys inside nested dictionary variables.",
+     "observable": "The final value at context['value'] equals the expected value.",
+     "expected": "(i == 0 and j != 3) or (i == 1 and j != 1 and j != 3) or (i == 2 and j != 1 and j != 3) or (i == 3 and j != 3)",
+     "alternative": "i != 3 or j == 3",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import pytest\nfrom cookiecutter.generate import apply_overwrites_to_context\n\ndef test_updates_existing_values_in_place_and_returns_none():\n    context = {'name': 'old', 'settings': {'count': 2, 'label': 'keep'}}\n    result = apply_overwrites_to_context(context, {'name': 'new', 'settings': {'count': 5}})\n    assert result is None and context == {'name': 'new', 'settings': {'count': 5, 'label': 'keep'}}\n\ndef test_rejects_invalid_choice_and_preserves_original_list():\n    context = {'color': ['red', 'blue']}\n    with pytest.raises(ValueError):\n        apply_overwrites_to_context(context, {'color': 'purple'})\n    assert context == {'color': ['red', 'blue']}\n\ndef test_nested_dictionary_variable_allows_new_keys():\n    context = {'settings': {'count': 2}}\n    apply_overwrites_to_context(context, {'settings': {'added': 7}}, in_dictionary_variable=True)\n    assert context == {'settings': {'count': 2, 'added': 7}}\n",
+  "history": {
+   "family": [
+    "e7d20f5934dcee4848eb2029fb8565d430327ed5a99efa3407c3ee3d316b664b",
+    [
+     [
+      0,
+      66.2,
+      "3,060",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "04c65b6652f285bb89d7e05fbf7e71fbc5e1e7db49adf398dc2e1326056b1f71",
+    [
+     [
+      0,
+      25.3,
+      "2,521",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "b588672e41dc270acfef6aa1b71f2c43789bd4474ccbfabad640d861ed26b7fd",
+    [
+     [
+      0,
+      39.3,
+      "3,237",
+      0
+     ],
+     [
+      1,
+      25.5,
+      "3,248",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "ad60780268d3cba5bba3ea5c6751ba0e10a77f8bafc63d06ad1012189bd7e543",
+    [
+     [
+      0,
+      29.1,
+      "2,797",
+      0
+     ],
+     [
+      1,
+      14.8,
+      "2,799",
+      0
+     ],
+     [
+      2,
+      27.8,
+      "2,794",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "test_deprecated_fields_S22": {
+  "family": "import json\nfrom pydantic import BaseModel, Field\n\ndef check(i, j):\n    \"\"\"Axis i selects a field extra-property kind; axis j selects a field type.\"\"\"\n    extras = ({'x-case': 'alpha', 'description': 'custom alpha'}, {'x-case': 'beta', 'deprecated': True}, {'x-case': 'gamma', 'examples': [3, 5]}, {'x-case': 'delta', 'readOnly': True})\n    types = (int, str, bool, float)\n    extra = extras[i]\n    value_type = types[j]\n\n    class Model(BaseModel):\n        value: value_type = Field(json_schema_extra=extra)\n    schema = Model.model_json_schema()\n    value_schema = schema.get('properties', {}).get('value', {})\n    expected_type = ('integer', 'string', 'boolean', 'number')[j]\n    assert isinstance(value_schema, dict) and all((value_schema.get(key) == val for key, val in extra.items())) and (value_schema.get('type') == expected_type)\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Callable json_schema_extra is treated as a replacement schema rather than merged field properties.",
+     "observable": "The schema contains the selected extra property with its exact value.",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Field extras are omitted from the generated property schema.",
+     "observable": "The schema contains the selected extra property with its exact value.",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "The extra properties are placed at the model-schema root instead of under value.",
+     "observable": "The schema contains the selected extra property with its exact value.",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "The extra properties are merged, but the field type is inferred incorrectly as integer for every input.",
+     "observable": "The value property's type equals the type expected for the selected Python type.",
+     "expected": "True",
+     "alternative": "j == 0",
+     "sensitive": "j != 0"
+    },
+    {
+     "behavior": "The field type is inferred incorrectly as string for every input.",
+     "observable": "The value property's type equals the type expected for the selected Python type.",
+     "expected": "True",
+     "alternative": "j == 1",
+     "sensitive": "j != 1"
+    },
+    {
+     "behavior": "The field type is inferred incorrectly as number for every input, including bool.",
+     "observable": "The value property's type equals the type expected for the selected Python type.",
+     "expected": "True",
+     "alternative": "j == 3",
+     "sensitive": "j != 3"
+    }
+   ]
+  },
+  "free": "import json\nfrom pydantic import BaseModel, Field\n\ndef test_dict_extra_is_included_with_integer_field_type():\n    extra = {'x-case': 'alpha', 'description': 'custom alpha'}\n\n    class Model(BaseModel):\n        value: int = Field(json_schema_extra=extra)\n    schema = Model.model_json_schema()\n    property_schema = schema['properties']['value']\n    assert property_schema['type'] == 'integer' and all((property_schema.get(key) == value for key, value in extra.items()))\n\ndef test_dict_extra_is_included_with_string_field_type():\n    extra = {'x-case': 'beta', 'deprecated': True}\n\n    class Model(BaseModel):\n        value: str = Field(json_schema_extra=extra)\n    schema = Model.model_json_schema()\n    property_schema = schema['properties']['value']\n    assert property_schema['type'] == 'string' and all((property_schema.get(key) == value for key, value in extra.items()))\n\ndef test_dict_extra_is_included_with_boolean_field_type():\n    extra = {'x-case': 'gamma', 'examples': [3, 5]}\n\n    class Model(BaseModel):\n        value: bool = Field(json_schema_extra=extra)\n    schema = Model.model_json_schema()\n    property_schema = schema['properties']['value']\n    assert property_schema['type'] == 'boolean' and all((property_schema.get(key) == value for key, value in extra.items()))\n",
+  "history": {
+   "family": [
+    "8817a45f67be848eff548b1c634bb43ebe6e5a225c7e84e5035b0a18399830bc",
+    [
+     [
+      0,
+      45.5,
+      "2,098",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "4a2bc22ca29a7c4094defe8c8cdb1560d5b72b79c0577462b471ef559820fa6b",
+    [
+     [
+      0,
+      13.5,
+      "1,437",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "983271df83ab0653718379ff53fa72d659df88e81c7100e998c4f975b23c0952",
+    [
+     [
+      0,
+      16.3,
+      "1,983",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "2f9ef09ff20ed60093fd96cddb5f63b054124686c643048fe6155cd8a34b95b6",
+    [
+     [
+      0,
+      16.7,
+      "1,753",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "0056-000": {
+  "family": "import dataclasses\nfrom dacite import from_dict\n\ndef check(i, j):\n    \"\"\"Axis i varies the scalar value/type case; axis j varies the field layout.\"\"\"\n\n    @dataclasses.dataclass\n    class Record:\n        number: int\n        label: str\n        numbers: list[int]\n        maybe: int | None\n    scalar_cases = ((7, 7), (0, 0), (-12, -12), ('7', 7))\n    number_input, expected_number = scalar_cases[i]\n    labels = ('', 'alpha', '東京', 'two words')\n    label = labels[j]\n    inputs = {'number': number_input, 'label': label, 'numbers': [j, j + 2, j * 3], 'maybe': None if j % 2 == 0 else j}\n    result = from_dict(Record, inputs)\n    expected_maybe = None if j % 2 == 0 else j\n    expected_numbers = [j, j + 2, j * 3]\n    observed = isinstance(result, Record) and result.number == expected_number and (result.label == label) and (result.numbers == expected_numbers) and (result.maybe == expected_maybe)\n    assert observed == True\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    1
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Rejects numeric strings instead of casting them to int",
+     "observable": "result.number == expected_number",
+     "expected": "True",
+     "alternative": "not (i == 3)",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Casts every number field to int, but changes an already-integer value",
+     "observable": "result.number == expected_number",
+     "expected": "True",
+     "alternative": "not (i == 0)",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Rejects zero as an integer value",
+     "observable": "result.number == expected_number",
+     "expected": "True",
+     "alternative": "not (i == 1)",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Rejects negative integers as invalid",
+     "observable": "result.number == expected_number",
+     "expected": "True",
+     "alternative": "not (i == 2)",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Trims whitespace from labels",
+     "observable": "result.label == label",
+     "expected": "True",
+     "alternative": "j != 3",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Treats empty labels as missing and substitutes a default",
+     "observable": "result.label == label",
+     "expected": "True",
+     "alternative": "j != 0",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Converts all None values in optional fields to zero",
+     "observable": "result.maybe == expected_maybe",
+     "expected": "True",
+     "alternative": "j != 0 and j != 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Drops the final element of the numbers collection",
+     "observable": "result.numbers == expected_numbers",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import dataclasses\nfrom dacite import from_dict\n\ndef test_from_dict_converts_numeric_string_and_preserves_other_fields():\n\n    @dataclasses.dataclass\n    class Record:\n        number: int\n        label: str\n        numbers: list[int]\n        maybe: int | None\n    result = from_dict(Record, {'number': '7', 'label': 'alpha', 'numbers': [1, 3, 0], 'maybe': None})\n    assert isinstance(result, Record) and result.number == 7 and (result.label == 'alpha') and (result.numbers == [1, 3, 0]) and (result.maybe is None)\n\ndef test_from_dict_constructs_record_with_negative_and_unicode_values():\n\n    @dataclasses.dataclass\n    class Record:\n        number: int\n        label: str\n        numbers: list[int]\n        maybe: int | None\n    result = from_dict(Record, {'number': -12, 'label': '東京', 'numbers': [2, 4, 3], 'maybe': 1})\n    assert isinstance(result, Record) and result.number == -12 and (result.label == '東京') and (result.numbers == [2, 4, 3]) and (result.maybe == 1)\n\ndef test_from_dict_constructs_record_with_zero_and_empty_label():\n\n    @dataclasses.dataclass\n    class Record:\n        number: int\n        label: str\n        numbers: list[int]\n        maybe: int | None\n    result = from_dict(Record, {'number': 0, 'label': '', 'numbers': [0, 2, 0], 'maybe': None})\n    assert isinstance(result, Record) and result.number == 0 and (result.label == '') and (result.numbers == [0, 2, 0]) and (result.maybe is None)\n",
+  "history": {
+   "family": [
+    "2a5144703449dcbda4e7266ba7e4e4a0646f3856fa27a996eabe70b1ea896a1a",
+    [
+     [
+      0,
+      38.5,
+      "2,464",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "2676f6ac41199b49bf962870efa02130de34a518928c4766208aae0ea55e3260",
+    [
+     [
+      0,
+      25.5,
+      "1,818",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "ea404259d1302317a6d401424d4c6e9556961004db9fbfdefeee84bd4c9aa2fa",
+    [
+     [
+      0,
+      29.9,
+      "2,326",
+      0
+     ],
+     [
+      1,
+      16.7,
+      "2,407",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "e02e8a2f50beb65f8e41865ecbe06e15f1072ce299db6d02cf87cd8b91a597ad",
+    [
+     [
+      0,
+      28.3,
+      "2,231",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "test_experimental_arguments_schema_S6": {
+  "family": "def check(i, j):\n    \"\"\"i selects a parameter kind; j selects its type and default.\"\"\"\n    import inspect\n    from typing import Annotated\n    from pydantic.experimental.arguments_schema import generate_arguments_schema\n    kinds = ('positional_or_keyword', 'positional_only', 'keyword_only', 'variadic_keyword')\n    types_and_defaults = ((int, inspect.Parameter.empty, 'integer'), (str, 'ready', 'string'), (bool, False, 'boolean'), (float, 1.5, 'number'))\n    kind_name = kinds[i]\n    annotation, default, expected_type = types_and_defaults[j]\n    parameter_name = 'value'\n    if kind_name == 'positional_or_keyword':\n\n        def target(value: annotation=default):\n            pass\n    elif kind_name == 'positional_only':\n\n        def target(value: annotation=default, /):\n            pass\n    elif kind_name == 'keyword_only':\n\n        def target(*, value: annotation=default):\n            pass\n    else:\n\n        def target(**value: annotation):\n            pass\n    schema = generate_arguments_schema(target)\n    signature = inspect.signature(target)\n    parameters = signature.parameters\n    parameter = parameters[parameter_name]\n    if kind_name == 'variadic_keyword':\n        schema_parameter = schema.get('additionalProperties', {})\n        actual_type = schema_parameter.get('type') if isinstance(schema_parameter, dict) else None\n        default_matches = 'default' not in schema_parameter if isinstance(schema_parameter, dict) else False\n    else:\n        properties = schema.get('properties', {})\n        schema_parameter = properties.get(parameter_name, {}) if isinstance(properties, dict) else {}\n        actual_type = schema_parameter.get('type') if isinstance(schema_parameter, dict) else None\n        required = schema.get('required', [])\n        default_matches = default is inspect.Parameter.empty and parameter_name in required or (default is not inspect.Parameter.empty and parameter_name not in required and (schema_parameter.get('default') == default)) if isinstance(required, list) and isinstance(schema_parameter, dict) else False\n    actual_kind = parameter.kind\n    kind_matches = kind_name == 'positional_or_keyword' and actual_kind is inspect.Parameter.POSITIONAL_OR_KEYWORD or (kind_name == 'positional_only' and actual_kind is inspect.Parameter.POSITIONAL_ONLY) or (kind_name == 'keyword_only' and actual_kind is inspect.Parameter.KEYWORD_ONLY) or (kind_name == 'variadic_keyword' and actual_kind is inspect.Parameter.VAR_KEYWORD)\n    assert isinstance(schema, dict) and actual_type == expected_type and default_matches and kind_matches\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Treat positional-only parameters as positional-or-keyword.",
+     "observable": "parameter kind matches the requested kind",
+     "expected": "True",
+     "alternative": "i != 1",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Treat keyword-only parameters as positional-or-keyword.",
+     "observable": "parameter kind matches the requested kind",
+     "expected": "True",
+     "alternative": "i != 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Treat **value as an ordinary parameter instead of additionalProperties.",
+     "observable": "schema contains the annotated value type at additionalProperties",
+     "expected": "i != 3 or True",
+     "alternative": "i != 3",
+     "sensitive": "i == 3"
+    },
+    {
+     "behavior": "Ignore parameter annotations and emit a string type for every parameter.",
+     "observable": "schema parameter type equals the selected expected type",
+     "expected": "True",
+     "alternative": "j == 1",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Infer integer type for bool annotations.",
+     "observable": "schema parameter type equals the selected expected type",
+     "expected": "True",
+     "alternative": "j != 2",
+     "sensitive": "j == 2"
+    },
+    {
+     "behavior": "Treat every parameter with a default as required.",
+     "observable": "default matches signature-required status and schema default",
+     "expected": "True",
+     "alternative": "j == 0",
+     "sensitive": "j != 0 and i != 3"
+    },
+    {
+     "behavior": "Omit the default value from optional parameter schemas.",
+     "observable": "schema parameter includes the selected default when present",
+     "expected": "True",
+     "alternative": "j == 0",
+     "sensitive": "j != 0 and i != 3"
+    }
+   ]
+  },
+  "free": "import inspect\nfrom pydantic.experimental.arguments_schema import generate_arguments_schema\n\ndef test_positional_or_keyword_schema_includes_type_and_requiredness():\n\n    def target(value: int):\n        pass\n    schema = generate_arguments_schema(target)\n    parameter = schema.get('properties', {}).get('value', {})\n    required = schema.get('required', [])\n    assert isinstance(schema, dict) and parameter.get('type') == 'integer' and ('value' in required)\n\ndef test_positional_only_schema_includes_default_and_type():\n\n    def target(value: str='ready', /):\n        pass\n    schema = generate_arguments_schema(target)\n    parameter = schema.get('properties', {}).get('value', {})\n    required = schema.get('required', [])\n    assert isinstance(schema, dict) and parameter.get('type') == 'string' and (parameter.get('default') == 'ready') and ('value' not in required)\n\ndef test_keyword_only_schema_includes_type_and_default():\n\n    def target(*, value: bool=False):\n        pass\n    schema = generate_arguments_schema(target)\n    parameter = schema.get('properties', {}).get('value', {})\n    required = schema.get('required', [])\n    assert isinstance(schema, dict) and parameter.get('type') == 'boolean' and (parameter.get('default') is False) and ('value' not in required)\n",
+  "history": {
+   "family": [
+    "94f849c346d3f191c10e9ed96ca32af820eb5bde716d61c62966da6d44fe8c1d",
+    [
+     [
+      0,
+      45.0,
+      "2,547",
+      0
+     ],
+     [
+      1,
+      49.6,
+      "2,666",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "664c6a775ee9b897206b61792912f08df9227c2afa4ab5b576a09ec44b8f196f",
+    [
+     [
+      0,
+      12.5,
+      "1,817",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "160f5c61155b95f9154c23b0032b524e1062cc8ade3edb3b2c0cfa5b06409a33",
+    [
+     [
+      0,
+      15.6,
+      "2,371",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "bca29b69b74f93874d63d2df15d38620a11ce534c10e9cc62a210b7d1a577642",
+    [
+     [
+      0,
+      17.9,
+      "2,113",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "0119-000": {
+  "family": "import pylatex.utils as utils\n\ndef check(i, j):\n    \"\"\"Axis i selects a source type; axis j selects escaping and post-conversion behavior.\"\"\"\n    from pylatex.base_classes import LatexObject\n\n    class Example(LatexObject):\n\n        def dumps(self):\n            return '\\\\alpha_1%'\n    sources = [('plain', 'a_b%'), ('number', 17), ('latex', Example()), ('latex', Example())]\n    modes = [(False, None), (True, None), (False, lambda value: '<' + value + '>'), (True, lambda value: value.upper())]\n    source_kind, item = sources[i]\n    escape, post_convert = modes[j]\n    expected = '\\\\alpha_1%' if source_kind == 'latex' else str(item)\n    if escape:\n        expected = utils.escape_latex(expected)\n    if post_convert is not None:\n        expected = post_convert(expected)\n    result = utils._latex_item_to_string(item, escape=escape, post_convert=post_convert)\n    assert result == expected and isinstance(result, str)\n",
+  "choice": [
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Applies escaping only to non-LaTeX inputs.",
+     "observable": "result equals expected",
+     "expected": "True",
+     "alternative": "j == 1 or j == 3 or i >= 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Applies post-conversion before escaping when both are requested.",
+     "observable": "result equals expected",
+     "expected": "True",
+     "alternative": "j != 3 or i < 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Skips post-conversion for LaTeX objects.",
+     "observable": "result equals expected",
+     "expected": "True",
+     "alternative": "j < 2 or i < 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Uses str() instead of dumps() for LaTeX objects.",
+     "observable": "result equals expected",
+     "expected": "True",
+     "alternative": "i < 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Escapes the original object via str() rather than escaping the converted LaTeX string.",
+     "observable": "result equals expected",
+     "expected": "True",
+     "alternative": "j != 1 and j != 3 or i < 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Returns the post-conversion result without requiring it to be a string.",
+     "observable": "isinstance(result, str)",
+     "expected": "True",
+     "alternative": "True",
+     "sensitive": "False"
+    }
+   ]
+  },
+  "free": "import pylatex.utils as utils\nfrom pylatex.base_classes import LatexObject\n\ndef test_plain_text_is_returned_as_a_string():\n    result = utils._latex_item_to_string('a_b%')\n    assert result == 'a_b%'\n\ndef test_escape_converts_latex_special_characters():\n    result = utils._latex_item_to_string('a_b%', escape=True)\n    assert result == 'a\\\\_b\\\\%'\n\ndef test_latex_object_dump_is_post_converted():\n\n    class Example(LatexObject):\n\n        def dumps(self):\n            return '\\\\alpha_1%'\n    result = utils._latex_item_to_string(Example(), post_convert=lambda value: '<' + value + '>')\n    assert result == '<\\\\alpha_1%>'\n",
+  "history": {
+   "family": [
+    "8f1b684029bab0bbe8fbaa0a8207b148ebe67bd9652e791f926702ae42698b8d",
+    [
+     [
+      0,
+      50.8,
+      "2,365",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "fc2c15b3142eeb31869723d2478a50c4f1d59c6da9091d8717242bfb1370d0ea",
+    [
+     [
+      0,
+      29.3,
+      "1,874",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "86a94fa238e296059d51a8de9250e6daf0c8ce979b9685e768c0167c8a554815",
+    [
+     [
+      0,
+      27.8,
+      "2,388",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "8a96904b12c49195db2c5d0ce7bd570c81fcfe418c761c2f2cf0242949bea7bf",
+    [
+     [
+      0,
+      23.2,
+      "2,055",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "test_pipeline_S2": {
+  "family": "def check(i, j):\n    \"\"\"Axis i selects the field's original source type.\"\"\"\n    'Axis j selects a handler schema shape and validation value.'\n    from typing import Optional, Union\n    from pydantic import TypeAdapter\n    from pydantic_core import core_schema\n    source_types = (int, str, list[int], Optional[int])\n    source_type = source_types[i]\n\n    class Handler:\n\n        def generate_schema(self, requested_type):\n            if requested_type is int:\n                return core_schema.int_schema()\n            if requested_type is str:\n                return core_schema.str_schema()\n            if requested_type == list[int]:\n                return core_schema.list_schema(core_schema.int_schema())\n            if requested_type == Optional[int]:\n                return core_schema.nullable_schema(core_schema.int_schema())\n            raise TypeError('unsupported type')\n    pipeline = TypeAdapter(source_type)\n    schema = Handler().generate_schema(source_type)\n    values = (7, 'sample', [2, 3], None)\n    value = values[j]\n    expected_types = ('int', 'str', 'list', 'nullable')\n    valid = (True, True, True, True)\n    validation_succeeded = True\n    try:\n        pipeline.validate_python(value)\n    except Exception:\n        validation_succeeded = False\n    assert isinstance(schema, dict) and schema.get('type') == expected_types[i] and (validation_succeeded is valid[j] is True) and (source_type in source_types) and (Union[int, None] == Optional[int])\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Handler schemas omit the nullable wrapper for Optional[int], returning a plain int schema.",
+     "observable": "schema.get('type') == 'nullable'",
+     "expected": "i == 3",
+     "alternative": "False",
+     "sensitive": "i == 3"
+    },
+    {
+     "behavior": "Handler schemas use a generic union schema for Optional[int] instead of a nullable schema.",
+     "observable": "schema.get('type') == 'nullable'",
+     "expected": "i == 3",
+     "alternative": "False",
+     "sensitive": "i == 3"
+    },
+    {
+     "behavior": "Handler schemas represent list[int] as a generic list without the expected list type marker.",
+     "observable": "schema.get('type') == 'list'",
+     "expected": "i == 2",
+     "alternative": "False",
+     "sensitive": "i == 2"
+    },
+    {
+     "behavior": "Handler schemas reverse the expected primitive type markers for int and str.",
+     "observable": "schema.get('type') == expected_types[i]",
+     "expected": "i == 0 or i == 1 or i == 2 or i == 3",
+     "alternative": "i == 2 or i == 3",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Validation rejects None for the Optional[int] source type.",
+     "observable": "validation_succeeded is True",
+     "expected": "True",
+     "alternative": "j != 3 or i != 3",
+     "sensitive": "i == 3 and j == 3"
+    },
+    {
+     "behavior": "Validation coerces the sample string to int for the int source type.",
+     "observable": "validation_succeeded is True",
+     "expected": "True",
+     "alternative": "True",
+     "sensitive": "False"
+    },
+    {
+     "behavior": "The source type membership check is omitted or behaves as a false fact for Optional[int].",
+     "observable": "source_type in source_types",
+     "expected": "True",
+     "alternative": "i != 3",
+     "sensitive": "i == 3"
+    },
+    {
+     "behavior": "The Optional[int] equivalence check is omitted or incorrectly evaluates false.",
+     "observable": "Union[int, None] == Optional[int]",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "def test_handler_generates_int_schema():\n    from pydantic_core import core_schema\n\n    class Handler:\n\n        def generate_schema(self, requested_type):\n            if requested_type is int:\n                return core_schema.int_schema()\n            raise TypeError('unsupported type')\n    schema = Handler().generate_schema(int)\n    assert schema == {'type': 'int'}\n\ndef test_handler_generates_list_schema():\n    from pydantic_core import core_schema\n\n    class Handler:\n\n        def generate_schema(self, requested_type):\n            if requested_type == list[int]:\n                return core_schema.list_schema(core_schema.int_schema())\n            raise TypeError('unsupported type')\n    schema = Handler().generate_schema(list[int])\n    assert schema == {'type': 'list', 'items_schema': {'type': 'int'}}\n\ndef test_handler_generates_nullable_schema():\n    from typing import Optional\n    from pydantic_core import core_schema\n\n    class Handler:\n\n        def generate_schema(self, requested_type):\n            if requested_type == Optional[int]:\n                return core_schema.nullable_schema(core_schema.int_schema())\n            raise TypeError('unsupported type')\n    schema = Handler().generate_schema(Optional[int])\n    assert schema == {'type': 'nullable', 'schema': {'type': 'int'}}\n",
+  "history": {
+   "family": [
+    "f530340776f83ade131f15a1ddaeada10cfb3b1c9cab98828f8d1fb82fbe5e0e",
+    [
+     [
+      0,
+      45.5,
+      "2,375",
+      0
+     ],
+     [
+      1,
+      31.5,
+      "2,223",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "30a4a890b7382dacb003729ecfbadd79562116e597df7e89969b9bfeb3258bf3",
+    [
+     [
+      0,
+      25.3,
+      "1,615",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "6f0840a65652de7e6102c55c2298714fe0ca33805cdb746f56ea46b084d6d7bd",
+    [
+     [
+      0,
+      28.2,
+      "2,265",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "165fc473e5e6b32a83aeceb6745a96a033bec960e58a16ab1cccc8f708a54fca",
+    [
+     [
+      0,
+      37.6,
+      "2,259",
+      0
+     ],
+     [
+      1,
+      21.3,
+      "1,909",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "0163-000": {
+  "family": "import numpy as np\nfrom colour.characterisation.correction import matrix_augmented_Cheung2004\n\ndef check(i, j):\n    \"\"\"RGB values vary across j; supported term counts vary across i.\"\"\"\n    rgb_cases = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.5], [0.2, 0.3, 0.4], [0.7, 0.1, 0.9]]\n    term_counts = [3, 5, 7, 8]\n    rgb = np.asarray(rgb_cases[j], dtype=float)\n    terms = term_counts[i]\n    result = matrix_augmented_Cheung2004(rgb, terms=terms)\n    powers = {3: [], 5: [('RG', rgb[0] * rgb[1]), ('one', 1.0)], 7: [('RG', rgb[0] * rgb[1]), ('GB', rgb[1] * rgb[2]), ('BR', rgb[2] * rgb[0]), ('one', 1.0)], 8: [('RG', rgb[0] * rgb[1]), ('GB', rgb[1] * rgb[2]), ('BR', rgb[2] * rgb[0]), ('R2', rgb[0] ** 2), ('G2', rgb[1] ** 2)]}\n    if terms == 3:\n        expected = rgb\n    elif terms == 5:\n        expected = np.array([rgb[0], rgb[1], rgb[2], rgb[0] * rgb[1], 1.0])\n    elif terms == 7:\n        expected = np.array([rgb[0], rgb[1], rgb[2], rgb[0] * rgb[1], rgb[1] * rgb[2], rgb[2] * rgb[0], 1.0])\n    else:\n        expected = np.array([rgb[0], rgb[1], rgb[2], rgb[0] * rgb[1], rgb[1] * rgb[2], rgb[2] * rgb[0], rgb[0] ** 2, rgb[1] ** 2])\n    assert isinstance(result, np.ndarray) and result.shape == expected.shape and np.allclose(result, expected)\n",
+  "choice": [
+   [
+    0,
+    2
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    3
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Rejects the 3-term option as unsupported.",
+     "observable": "the call returns an array",
+     "expected": "True",
+     "alternative": "i != 0",
+     "sensitive": "i == 0"
+    },
+    {
+     "behavior": "Returns RGB unchanged for every supported term count.",
+     "observable": "the result has the expected shape",
+     "expected": "True",
+     "alternative": "i == 0",
+     "sensitive": "i != 0"
+    },
+    {
+     "behavior": "For 5 terms, appends the constant before the RG product.",
+     "observable": "the result exactly matches the expected expansion",
+     "expected": "True",
+     "alternative": "j == 0",
+     "sensitive": "i == 1 and j != 0"
+    },
+    {
+     "behavior": "For 7 terms, omits the GB product and duplicates the RG product.",
+     "observable": "the result exactly matches the expected expansion",
+     "expected": "True",
+     "alternative": "j == 0",
+     "sensitive": "i == 2 and j != 0"
+    },
+    {
+     "behavior": "For 7 terms, puts the constant before the three pairwise products.",
+     "observable": "the result exactly matches the expected expansion",
+     "expected": "True",
+     "alternative": "j == 0",
+     "sensitive": "i == 2 and j != 0"
+    },
+    {
+     "behavior": "For 8 terms, omits the BR product and includes only the R and G squares after RG and GB.",
+     "observable": "the result exactly matches the expected expansion",
+     "expected": "True",
+     "alternative": "j == 0",
+     "sensitive": "i == 3 and j != 0"
+    },
+    {
+     "behavior": "For 8 terms, uses the B square instead of the G square.",
+     "observable": "the result exactly matches the expected expansion",
+     "expected": "True",
+     "alternative": "j == 0",
+     "sensitive": "i == 3 and j != 0"
+    }
+   ]
+  },
+  "free": "import numpy as np\nfrom colour.characterisation.correction import matrix_augmented_Cheung2004\n\ndef test_default_three_terms_preserves_rgb_values():\n    rgb = np.array([0.2, 0.3, 0.4])\n    result = matrix_augmented_Cheung2004(rgb)\n    assert isinstance(result, np.ndarray) and result.shape == (3,) and np.allclose(result, rgb)\n\ndef test_five_terms_adds_red_green_product_and_constant():\n    rgb = np.array([0.2, 0.3, 0.4])\n    result = matrix_augmented_Cheung2004(rgb, terms=5)\n    expected = np.array([0.2, 0.3, 0.4, 0.2 * 0.3, 1.0])\n    assert isinstance(result, np.ndarray) and result.shape == (5,) and np.allclose(result, expected)\n\ndef test_seven_terms_adds_pairwise_products_and_constant():\n    rgb = np.array([0.7, 0.1, 0.9])\n    result = matrix_augmented_Cheung2004(rgb, terms=7)\n    expected = np.array([0.7, 0.1, 0.9, 0.7 * 0.1, 0.1 * 0.9, 0.9 * 0.7, 1.0])\n    assert isinstance(result, np.ndarray) and result.shape == (7,) and np.allclose(result, expected)\n",
+  "history": {
+   "family": [
+    "47875cba1fc9d44bb8df300917be479d64be457329f9e23b5b64d9559e71b0bc",
+    [
+     [
+      0,
+      51.1,
+      "3,072",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "4e06cf48c96817d7bda3768eaebe47af0b19e4b740d0ed6ef41fe8c5a0a5c1e3",
+    [
+     [
+      0,
+      16.4,
+      "2,394",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "a1e41d1b2147bd98b940cdc28c664d5ab8e2a72a149324da3a4ab35b91c77cab",
+    [
+     [
+      0,
+      18.9,
+      "3,069",
+      0
+     ],
+     [
+      1,
+      25.9,
+      "3,011",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "5477f604b03ff72a923c1786c6c381c9f6fd3dec9f4421d0d8b5b4500adc37f9",
+    [
+     [
+      0,
+      29.3,
+      "2,740",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "test_pipeline_S5": {
+  "family": "import datetime\nfrom typing import Annotated\nfrom annotated_types import Timezone\nfrom pydantic import TypeAdapter\n\ndef check(i, j):\n    \"\"\"i selects the datetime's timezone form; j selects its input representation.\"\"\"\n    tzinfo_options = (None, datetime.timezone.utc, datetime.timezone(datetime.timedelta(hours=5, minutes=30)), datetime.timezone(datetime.timedelta(hours=-7)))\n    years = (2001, 2012, 2024, 2035)\n    tzinfo = tzinfo_options[i]\n    value = datetime.datetime(years[j], j + 1, j + 2, 3 + j, 14 + j, tzinfo=tzinfo)\n    adapter = TypeAdapter(Annotated[datetime.datetime, Timezone(...)])\n    accepted = tzinfo is not None\n    result = None\n    rejected = False\n    try:\n        result = adapter.validate_python(value)\n    except ValueError:\n        rejected = True\n    outcome = rejected if not accepted else isinstance(result, datetime.datetime) and result.tzinfo is not None and (result.utcoffset() == value.utcoffset()) and (result.replace(tzinfo=None) == value.replace(tzinfo=None))\n    assert outcome == accepted\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Accepts naive datetimes because the timezone constraint is omitted.",
+     "observable": "the input is rejected",
+     "expected": "i == 0",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Rejects every datetime, including timezone-aware values.",
+     "observable": "the input is rejected",
+     "expected": "i == 0",
+     "alternative": "True",
+     "sensitive": "i != 0"
+    },
+    {
+     "behavior": "Accepts only UTC-aware datetimes and rejects other offsets.",
+     "observable": "the input is rejected",
+     "expected": "i == 0",
+     "alternative": "i == 0 or i == 2 or i == 3",
+     "sensitive": "i != 0"
+    },
+    {
+     "behavior": "Accepts only positive-offset aware datetimes, rejecting UTC and negative offsets.",
+     "observable": "the input is rejected",
+     "expected": "i == 0",
+     "alternative": "i == 0 or i == 1 or i == 3",
+     "sensitive": "i != 0"
+    },
+    {
+     "behavior": "Accepts aware datetimes but converts them to UTC.",
+     "observable": "the returned datetime has the same UTC offset as the input",
+     "expected": "True",
+     "alternative": "i == 1",
+     "sensitive": "i == 2 or i == 3"
+    },
+    {
+     "behavior": "Accepts aware datetimes but strips timezone information from the result.",
+     "observable": "the returned datetime has timezone information",
+     "expected": "i != 0",
+     "alternative": "False",
+     "sensitive": "i != 0"
+    },
+    {
+     "behavior": "Accepts aware datetimes but changes their local date or time fields.",
+     "observable": "the returned datetime has the same local fields as the input",
+     "expected": "True",
+     "alternative": "i == 0",
+     "sensitive": "i != 0"
+    },
+    {
+     "behavior": "Accepts only datetimes from the year 2024.",
+     "observable": "the input is rejected",
+     "expected": "i == 0",
+     "alternative": "i == 0 or j != 2",
+     "sensitive": "i != 0"
+    }
+   ]
+  },
+  "free": "import datetime\nfrom typing import Annotated\nfrom annotated_types import Timezone\nfrom pydantic import TypeAdapter\n\ndef test_timezone_constraint_accepts_utc_datetime():\n    adapter = TypeAdapter(Annotated[datetime.datetime, Timezone(...)])\n    value = datetime.datetime(2024, 2, 3, 4, 15, tzinfo=datetime.timezone.utc)\n    result = adapter.validate_python(value)\n    assert isinstance(result, datetime.datetime) and result.tzinfo is not None\n\ndef test_timezone_constraint_accepts_non_utc_offset():\n    adapter = TypeAdapter(Annotated[datetime.datetime, Timezone(...)])\n    offset = datetime.timedelta(hours=5, minutes=30)\n    value = datetime.datetime(2012, 3, 4, 5, 16, tzinfo=datetime.timezone(offset))\n    result = adapter.validate_python(value)\n    assert isinstance(result, datetime.datetime) and result.tzinfo is not None and (result.utcoffset() == offset)\n\ndef test_timezone_constraint_rejects_naive_datetime():\n    adapter = TypeAdapter(Annotated[datetime.datetime, Timezone(...)])\n    value = datetime.datetime(2035, 4, 5, 6, 17)\n    rejected = False\n    try:\n        adapter.validate_python(value)\n    except ValueError:\n        rejected = True\n    assert rejected\n",
+  "history": {
+   "family": [
+    "f7643995884922b936ee1b0d67bc2e2b206470f8ac0c9a40c16c26a900de419a",
+    [
+     [
+      0,
+      46.0,
+      "6,792",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "6f57a3d6661b054069d97efaacae593a6629a367100e93670ec173badfe88262",
+    [
+     [
+      0,
+      19.9,
+      "1,559",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "727017fc92a202bdce10f4d45f20aa6c969e6f9e93296e920478277063e6ed19",
+    [
+     [
+      0,
+      40.0,
+      "2,195",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "f91267b26b60b70e39765830dfaba7df6c28b8835ecc224b863c667ca7ffc01c",
+    [
+     [
+      0,
+      34.4,
+      "1,860",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "0275-000": {
+  "family": "import ast\nfrom pyp import find_names\n\ndef check(i, j):\n    \"\"\"Axis i varies whether a name is read before or after assignment.\n    Axis j varies which binding or read form is used.\"\"\"\n    names = ('alpha', 'beta', 'gamma', 'delta')\n    name = names[i]\n    mode = j\n    if mode == 0:\n        source = f'{name} = 1\\nprint({name})'\n        expected_defined = {name}\n        expected_undefined = {'print'}\n    elif mode == 1:\n        source = f'print({name})\\n{name} = 1'\n        expected_defined = {name}\n        expected_undefined = {'print', name}\n    elif mode == 2:\n        source = f'def combine({name}):\\n    return {name} + absent'\n        expected_defined = {'combine', name}\n        expected_undefined = {'absent'}\n    else:\n        source = f'{name} += 1\\nprint({name})'\n        expected_defined = {name}\n        expected_undefined = {'print', name}\n    result = find_names(ast.parse(source))\n    assert isinstance(result, tuple) and len(result) == 2 and (result == (expected_defined, expected_undefined))\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Classify a name as undefined only when its first reference occurs before any binding, while still collecting bindings and parameters.",
+     "observable": "the input name is in the undefined set",
+     "expected": "j == 1 or j == 3",
+     "alternative": "j == 1",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Treat augmented assignment as defining the target before reading it, so its target is not undefined.",
+     "observable": "the input name is in the undefined set",
+     "expected": "j == 1 or j == 3",
+     "alternative": "j == 1",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Do not treat function parameters as definitions; the parameter and its return-value use are reported undefined.",
+     "observable": "the input name is in the undefined set",
+     "expected": "j == 1 or j == 3",
+     "alternative": "j != 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Do not add function names to the defined set.",
+     "observable": "the defined set contains combine",
+     "expected": "j == 2",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Treat names inside function bodies as outside the analysis, while still defining the function and its parameter.",
+     "observable": "the undefined set contains absent",
+     "expected": "j == 2",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Treat builtin print as implicitly defined rather than as an undefined name.",
+     "observable": "the undefined set contains print",
+     "expected": "j == 0 or j == 3",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Treat a name read before its later assignment as defined at the earlier read, so it is not reported undefined.",
+     "observable": "the input name is in the undefined set",
+     "expected": "j == 1 or j == 3",
+     "alternative": "j == 3",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Treat an augmented-assignment target as a definition without counting its implicit read as undefined.",
+     "observable": "the input name is in the undefined set",
+     "expected": "j == 1 or j == 3",
+     "alternative": "j == 1",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import ast\nfrom pyp import find_names\n\ndef test_assignment_then_read():\n    assert find_names(ast.parse('alpha = 1\\nprint(alpha)')) == ({'alpha'}, {'print'})\n\ndef test_read_before_assignment():\n    assert find_names(ast.parse('print(beta)\\nbeta = 1')) == ({'beta'}, {'print', 'beta'})\n\ndef test_function_argument_and_undefined_reference():\n    assert find_names(ast.parse('def combine(gamma):\\n    return gamma + absent')) == ({'combine', 'gamma'}, {'absent'})\n",
+  "history": {
+   "family": [
+    "b4a57a9b94f2bc931e90b80baabc91b2bde6483eeecbe84f94c9f88d6f477b1c",
+    [
+     [
+      0,
+      38.7,
+      "2,423",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "54a85d60b4c915104d865b0fa55d334eb4634e6afc5c6f24d84fb8a8a4febf92",
+    [
+     [
+      0,
+      22.3,
+      "6,322",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "d6a7bdda605cbb9153ef9e30e2e4ee256d9d4d96f420e6a5d4ad1d80c9ec78d0",
+    [
+     [
+      0,
+      37.7,
+      "2,510",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "9bf93f3f93e6d314bf3265c4a9de6edeebd8c59d0d6686210df4d1c0c82c0f91",
+    [
+     [
+      0,
+      21.0,
+      "1,979",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "0339-000": {
+  "family": "import numpy as np\nfrom uncertainty_toolbox.utils import assert_is_flat_same_shape, assert_is_positive\n\ndef check(i, j):\n    \"\"\"i selects flat-array shape cases; j selects positivity and input-type cases.\"\"\"\n    flat_cases = [(np.array([], dtype=float), np.array([], dtype=int), True), (np.array([1]), np.array([2]), True), (np.array([1, 2, 3]), np.array([4, 5, 6]), True), (np.array([[1, 2]]), np.array([3, 4]), False)]\n    a, b, flat_expected = flat_cases[i]\n    flat_raised = False\n    try:\n        flat_result = assert_is_flat_same_shape(a, b)\n    except AssertionError:\n        flat_raised = True\n        flat_result = None\n    positive_cases = [(np.array([np.finfo(float).tiny, 2.0]), True), (np.array([1.0, 0.0]), False), (np.array([-1.0, 2.0]), False), ([1.0, 2.0], False)]\n    positive_input, positive_expected = positive_cases[j]\n    positive_raised = False\n    try:\n        positive_result = assert_is_positive(positive_input)\n    except AssertionError:\n        positive_raised = True\n        positive_result = None\n    assert (not flat_raised and flat_result is True) == flat_expected and positive_raised == (not positive_expected) and (positive_expected is False or positive_result is True)\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    2,
+    2
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Accepts multidimensional arrays when their total element counts match.",
+     "observable": "assert_is_flat_same_shape returns True",
+     "expected": "i < 3",
+     "alternative": "True",
+     "sensitive": "i == 3"
+    },
+    {
+     "behavior": "Rejects empty arrays as invalid input.",
+     "observable": "assert_is_flat_same_shape returns True",
+     "expected": "i < 3",
+     "alternative": "i > 0 and i < 3",
+     "sensitive": "i == 0"
+    },
+    {
+     "behavior": "Requires arrays to have the same dtype as well as the same shape.",
+     "observable": "assert_is_flat_same_shape returns True",
+     "expected": "i < 3",
+     "alternative": "i == 1 or i == 2",
+     "sensitive": "i == 0"
+    },
+    {
+     "behavior": "Treats zero as positive, accepting arrays whose elements are nonnegative.",
+     "observable": "assert_is_positive raises AssertionError",
+     "expected": "j > 0",
+     "alternative": "j > 1",
+     "sensitive": "j == 1"
+    },
+    {
+     "behavior": "Checks only that the array contains at least one positive element.",
+     "observable": "assert_is_positive raises AssertionError",
+     "expected": "j > 0",
+     "alternative": "j > 2",
+     "sensitive": "j == 1 or j == 2"
+    },
+    {
+     "behavior": "Accepts list inputs by converting them to arrays or checking their values directly.",
+     "observable": "assert_is_positive raises AssertionError",
+     "expected": "j > 0",
+     "alternative": "j == 1 or j == 2",
+     "sensitive": "j == 3"
+    },
+    {
+     "behavior": "Uses a positive threshold larger than zero, rejecting tiny positive values.",
+     "observable": "assert_is_positive returns True",
+     "expected": "j == 0",
+     "alternative": "False",
+     "sensitive": "j == 0"
+    },
+    {
+     "behavior": "Returns a truthy value other than the literal True for valid input.",
+     "observable": "assert_is_flat_same_shape returns True",
+     "expected": "i < 3",
+     "alternative": "False",
+     "sensitive": "i < 3"
+    }
+   ]
+  },
+  "free": "import numpy as np\nfrom uncertainty_toolbox.utils import assert_is_flat_same_shape, assert_is_positive\n\ndef test_flat_arrays_with_matching_shapes_return_true():\n    result = assert_is_flat_same_shape(np.array([], dtype=float), np.array([1, 2, 3]), np.array([4, 5, 6]))\n    assert result is True\n\ndef test_flat_shape_validation_rejects_nonflat_and_mismatched_arrays():\n    nonflat_rejected = False\n    try:\n        assert_is_flat_same_shape(np.array([[1, 2]]))\n    except AssertionError:\n        nonflat_rejected = True\n    mismatched_rejected = False\n    try:\n        assert_is_flat_same_shape(np.array([1, 2]), np.array([3]))\n    except AssertionError:\n        mismatched_rejected = True\n    assert nonflat_rejected and mismatched_rejected\n\ndef test_positive_validation_accepts_positive_arrays_and_rejects_invalid_inputs():\n    accepted = assert_is_positive(np.array([np.finfo(float).tiny, 2.0]))\n    zero_rejected = False\n    try:\n        assert_is_positive(np.array([1.0, 0.0]))\n    except AssertionError:\n        zero_rejected = True\n    negative_rejected = False\n    try:\n        assert_is_positive(np.array([-1.0, 2.0]))\n    except AssertionError:\n        negative_rejected = True\n    nonarray_rejected = False\n    try:\n        assert_is_positive([1.0, 2.0])\n    except AssertionError:\n        nonarray_rejected = True\n    assert accepted is True and zero_rejected and negative_rejected and nonarray_rejected\n",
+  "history": {
+   "family": [
+    "89af711cda4a712f4239e910b5d234be4fcf5416d65fd77a9514140261443e40",
+    [
+     [
+      0,
+      28.4,
+      "2,778",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "d362712b680835b585b9eb9ce13e328e6dc16a84f5c7ec7c87cc56f6842a587d",
+    [
+     [
+      0,
+      22.5,
+      "2,322",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "b4bfeec3d06f1f84cfd3ea0e6ec00463141cc84451c9d44ade4d70f085c3176c",
+    [
+     [
+      0,
+      36.9,
+      "2,963",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "97f0574f62399f8470b8a04161de0fb0fcb70977a041dc7f71a7f2cfa714e43c",
+    [
+     [
+      0,
+      32.8,
+      "2,635",
+      0
+     ],
+     [
+      1,
+      33.2,
+      "2,715",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "0420-000": {
+  "family": "import os\nfrom dj_database_url import config\n\ndef check(i, j):\n    \"\"\"Axis i selects whether the URL comes from the environment or the fallback.\"\"\"\n    'Axis j selects connection options and the expected SSL behavior.'\n    name = 'DJ_DATABASE_URL_BLACKBOX_CHECK'\n    urls = ('postgresql://alice:secret@db.example.test:5433/appdb', 'sqlite:///fallback.sqlite3', 'mysql://alice:secret@db.example.test:3307/appdb', 'postgresql://alice:secret@db.example.test:5433/appdb')\n    sources = ('environment', 'default', 'environment', 'default')\n    url = urls[i]\n    if sources[i] == 'environment':\n        os.environ[name] = url\n        fallback = None\n    else:\n        os.environ.pop(name, None)\n        fallback = url\n    ages = (0, 420, 17, 900)\n    health = (False, True, True, False)\n    ssl = (False, True, False, True)\n    options = (None, None, {'application_name': 'scenario'}, {'connect_timeout': 8})\n    result = config(env=name, default=fallback, conn_max_age=ages[j], conn_health_checks=health[j], ssl_require=ssl[j], test_options=options[j])\n    expected_engine = ('django.db.backends.postgresql', 'django.db.backends.sqlite3', 'django.db.backends.mysql', 'django.db.backends.postgresql')[i]\n    expected_name = ('appdb', 'fallback.sqlite3', 'appdb', 'appdb')[i]\n    expected_options = dict(options[j] or {})\n    if ssl[j] and i in (0, 2, 3):\n        expected_options['sslmode'] = 'require'\n    ok = isinstance(result, dict) and result.get('ENGINE') == expected_engine and (result.get('NAME') == expected_name) and (result.get('CONN_MAX_AGE') == ages[j]) and (result.get('CONN_HEALTH_CHECKS') is health[j]) and all((result.get('OPTIONS', {}).get(k) == v for k, v in expected_options.items())) and (not ssl[j] or i == 1 or result.get('OPTIONS', {}).get('sslmode') == 'require')\n    assert ok\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Environment values take precedence over a supplied default, even when the environment variable is unset.",
+     "observable": "result.get('NAME') == expected_name",
+     "expected": "True",
+     "alternative": "i == 1",
+     "sensitive": "i != 1"
+    },
+    {
+     "behavior": "Ignore the default URL when the environment variable is unset.",
+     "observable": "result.get('NAME') == expected_name",
+     "expected": "True",
+     "alternative": "i != 1",
+     "sensitive": "i == 1"
+    },
+    {
+     "behavior": "Always use the default URL, even when the environment variable is set.",
+     "observable": "result.get('NAME') == expected_name",
+     "expected": "True",
+     "alternative": "i == 1",
+     "sensitive": "i != 1"
+    },
+    {
+     "behavior": "Ignore the conn_max_age argument and use zero.",
+     "observable": "result.get('CONN_MAX_AGE') == ages[j]",
+     "expected": "True",
+     "alternative": "j == 0",
+     "sensitive": "j != 0"
+    },
+    {
+     "behavior": "Ignore conn_health_checks and leave the setting false.",
+     "observable": "result.get('CONN_HEALTH_CHECKS') is health[j]",
+     "expected": "True",
+     "alternative": "j == 0 or j == 3",
+     "sensitive": "j == 1 or j == 2"
+    },
+    {
+     "behavior": "Ignore test_options.",
+     "observable": "all((result.get('OPTIONS', {}).get(k) == v for k, v in expected_options.items()))",
+     "expected": "True",
+     "alternative": "j == 0 or j == 1 or (j == 2 and i == 1) or (j == 3 and i == 1)",
+     "sensitive": "j == 2 or j == 3"
+    },
+    {
+     "behavior": "Do not add sslmode=require when SSL is requested.",
+     "observable": "result.get('OPTIONS', {}).get('sslmode') == 'require'",
+     "expected": "i == 1 or j != 1 or i == 1",
+     "alternative": "True",
+     "sensitive": "j == 1 and i != 1"
+    }
+   ]
+  },
+  "free": "import os\nfrom dj_database_url import config\n\ndef test_config_reads_environment_url_and_applies_connection_settings():\n    env_name = 'DJ_DATABASE_URL_BLACKBOX_ENV'\n    os.environ[env_name] = 'postgresql://alice:secret@db.example.test:5433/appdb'\n    result = config(env=env_name, conn_max_age=420, conn_health_checks=True, ssl_require=True, test_options={'application_name': 'blackbox'})\n    assert isinstance(result, dict) and result.get('ENGINE') == 'django.db.backends.postgresql' and (result.get('NAME') == 'appdb') and (result.get('CONN_MAX_AGE') == 420) and (result.get('CONN_HEALTH_CHECKS') is True) and (result.get('OPTIONS', {}).get('application_name') == 'blackbox') and (result.get('OPTIONS', {}).get('sslmode') == 'require')\n\ndef test_config_uses_default_when_environment_variable_is_missing():\n    env_name = 'DJ_DATABASE_URL_BLACKBOX_DEFAULT'\n    os.environ.pop(env_name, None)\n    result = config(env=env_name, default='sqlite:///fallback.sqlite3')\n    assert isinstance(result, dict) and result.get('ENGINE') == 'django.db.backends.sqlite3' and (result.get('NAME') == 'fallback.sqlite3')\n\ndef test_config_returns_empty_dictionary_when_no_url_is_available():\n    env_name = 'DJ_DATABASE_URL_BLACKBOX_MISSING'\n    os.environ.pop(env_name, None)\n    result = config(env=env_name)\n    assert result == {}\n",
+  "history": {
+   "family": [
+    "bbdc17cb929c0d798f59a9c22271cf8ae8f98bf23ecf15efd37df3a567d99334",
+    [
+     [
+      0,
+      37.8,
+      "2,822",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "71ec75a002d4bd34301e128541ad4d3a863b4d4773a1d2e4734d471c025e3078",
+    [
+     [
+      0,
+      19.9,
+      "6,713",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "ca9fdb2bc5e173451135b5aa03eb2acc0116262a8654734db67af934ef6f857c",
+    [
+     [
+      0,
+      30.1,
+      "2,886",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "0f27d275bb979dd79a36854a1ccef5701ca2822818866010c46325b76b71f8ed",
+    [
+     [
+      0,
+      29.5,
+      "2,601",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "0553-000": {
+  "family": "import json\nfrom json_repair.json_repair import repair_json\n\ndef check(i, j):\n    \"\"\"Axis i selects input shape; axis j selects output mode.\"\"\"\n    inputs = [('{\"items\":[1,true,null],\"name\":\"Ada\"}', {'items': [1, True, None], 'name': 'Ada'}), (\"{name: 'Mina', count: 2,}\", {'name': 'Mina', 'count': 2}), ('{\"word\":\"雪\",\"nested\":{\"x\":2}}', {'word': '雪', 'nested': {'x': 2}}), ('[{\"id\":1},{\"id\":2}]', [{'id': 1}, {'id': 2}])]\n    source, expected = inputs[i]\n    modes = [{'return_objects': True}, {'logging': True}, {'return_objects': False, 'ensure_ascii': False}, {'return_objects': True, 'skip_json_loads': True}]\n    result = repair_json(source, **modes[j])\n    if j == 1:\n        observed = isinstance(result, tuple) and len(result) == 2 and (result[0] == expected) and isinstance(result[1], list)\n        wanted = True\n    elif j == 2:\n        observed = isinstance(result, str) and json.loads(result) == expected and (i != 2 or ('雪' in result and '\\\\u' not in result))\n        wanted = True\n    else:\n        observed = result\n        wanted = expected\n    assert observed == wanted\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Logging mode returns a tuple whose first element is a JSON string rather than a native object.",
+     "observable": "logging result has expected native object in element 0",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Logging mode omits the repair log or returns a non-list log.",
+     "observable": "logging result's second element is a list",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Object mode returns a JSON-formatted string instead of the decoded native value.",
+     "observable": "result equals expected native value",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "j == 0 or j == 3"
+    },
+    {
+     "behavior": "String mode serializes non-ASCII characters with escapes despite ensure_ascii=False.",
+     "observable": "result contains literal 雪 and no \\\\u escape",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "i == 2 and j == 2"
+    },
+    {
+     "behavior": "String mode returns a native object instead of a JSON string.",
+     "observable": "result is a string that parses to expected value",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "j == 2"
+    },
+    {
+     "behavior": "Repair mode rejects valid JSON inputs when skip_json_loads=True.",
+     "observable": "result equals expected native value",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "j == 3"
+    },
+    {
+     "behavior": "The malformed object with a trailing comma is not repaired to the expected object.",
+     "observable": "result equals expected native value",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "i == 1 and (j == 0 or j == 3)"
+    }
+   ]
+  },
+  "free": "import json\nfrom json_repair.json_repair import repair_json\n\ndef test_valid_json_returns_native_objects():\n    result = repair_json('{\"items\":[1,true,null],\"name\":\"Ada\"}', return_objects=True)\n    assert result == {'items': [1, True, None], 'name': 'Ada'}\n\ndef test_malformed_json_is_repaired_to_expected_object():\n    result = repair_json(\"{name: 'Mina', count: 2,}\", return_objects=True)\n    assert result == {'name': 'Mina', 'count': 2}\n\ndef test_logging_returns_repaired_object_and_repair_log():\n    result = repair_json(\"{name: 'Mina', count: 2,}\", logging=True)\n    assert isinstance(result, tuple) and len(result) == 2 and (result[0] == {'name': 'Mina', 'count': 2}) and isinstance(result[1], list) and all((isinstance(entry, dict) for entry in result[1]))\n",
+  "history": {
+   "family": [
+    "6d624b4a59e279864cf334e83a85ff2aac19ac2baf5b558415c98ee6f7e2c6ef",
+    [
+     [
+      0,
+      26.5,
+      "7,225",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "efd9909aaa986c0ac534b4bc7e5036fc9693f157f07a9acca6887024c79fceb9",
+    [
+     [
+      0,
+      9.1,
+      "2,233",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "c45b1aa144905dcb376f97c77b9929c631f8abf03e0423f0271715b86ea56323",
+    [
+     [
+      0,
+      26.6,
+      "2,813",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "9d10930a7f9df4cf39ae49f4221465b9ce375ff7e4cfd9bdc36de3c019489a56",
+    [
+     [
+      0,
+      24.8,
+      "2,461",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "0627-000": {
+  "family": "import pickle\nfrom boltons.typeutils import make_sentinel\n\ndef check(i, j):\n    \"\"\"Axis i varies sentinel names; axis j varies identity and comparison probes.\"\"\"\n    names = ('', 'ABSENT', 'MISSING', 'name with spaces')\n    probes = ('identity', 'equality', 'none', 'distinct_name')\n    name = names[i]\n    first = make_sentinel(name)\n    second = make_sentinel(name)\n    other = make_sentinel(name + '_OTHER')\n    probe = probes[j]\n    if probe == 'identity':\n        observed = first is not second\n        expected = True\n    elif probe == 'equality':\n        observed = first != second\n        expected = True\n    elif probe == 'none':\n        observed = first is not None and second is not None\n        expected = True\n    else:\n        observed = type(first) is not type(other) and str(other) == name + '_OTHER'\n        expected = True\n    assert observed is expected\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    3
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Repeated calls with the same name return the same object.",
+     "observable": "the first and second sentinels are distinct",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Sentinels compare equal even when they are distinct objects.",
+     "observable": "the first and second sentinels compare unequal",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "j == 1"
+    },
+    {
+     "behavior": "The sentinel factory returns None.",
+     "observable": "both sentinels are non-None",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "j == 2"
+    },
+    {
+     "behavior": "Sentinels created with different names share the same dynamically defined type.",
+     "observable": "the first and differently named sentinels have different types",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "j == 3"
+    },
+    {
+     "behavior": "String conversion ignores the supplied name and always returns the default sentinel name.",
+     "observable": "the differently named sentinel string equals its requested name",
+     "expected": "True",
+     "alternative": "i == 0",
+     "sensitive": "j == 3 and i != 0"
+    },
+    {
+     "behavior": "String conversion normalizes names by replacing spaces with underscores.",
+     "observable": "the differently named sentinel string equals its requested name",
+     "expected": "True",
+     "alternative": "i == 3",
+     "sensitive": "j == 3 and i == 3"
+    }
+   ]
+  },
+  "free": "import pickle\nfrom boltons.typeutils import make_sentinel\n\ndef test_sentinels_are_distinct_and_not_equal():\n    first = make_sentinel('MISSING')\n    second = make_sentinel('MISSING')\n    assert first is not second and first != second\n\ndef test_sentinel_string_representation_uses_name():\n    sentinel = make_sentinel('ABSENT')\n    assert str(sentinel) == 'ABSENT'\n\ndef test_named_sentinel_is_pickleable_at_module_scope():\n    _MISSING = make_sentinel(var_name='_MISSING')\n    restored = pickle.loads(pickle.dumps(_MISSING))\n    assert restored is _MISSING\n",
+  "history": {
+   "family": [
+    "dc3fd488a99a1d109dab6f2365ce26caff319defbd755bf0d41215a94837b4d3",
+    [
+     [
+      0,
+      28.6,
+      "2,333",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "473b081ec7f6423365e6439502089a131caaf3836b86426100fcd63e31410abf",
+    [
+     [
+      0,
+      26.3,
+      "1,870",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "95782af5bd38ddbc20bf37abc5119c37fbf768e6ae7e56a378c9c7f1208be7da",
+    [
+     [
+      0,
+      27.0,
+      "2,391",
+      0
+     ],
+     [
+      1,
+      19.4,
+      "2,408",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "4c77eae8c41cfce8bfc4fe233a4d69aa05b99703a6162b472aed9c0fb434ad64",
+    [
+     [
+      0,
+      25.6,
+      "2,024",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "test_titles_S5": {
+  "family": "import dataclasses\nfrom pydantic import Field\nfrom pydantic.fields import FieldInfo\n\ndef check(i, j):\n    \"\"\"Axis i varies Field metadata; axis j varies dataclass field layout.\"\"\"\n    titles = ('plain', '', 'spaced title', 'unicode λ')\n    descriptions = ('details', '', 'line one\\nline two', '説明')\n    title = titles[i]\n    description = descriptions[i]\n    original = Field(title=title, description=description)\n    if j == 0:\n\n        @dataclasses.dataclass\n        class Model:\n            value: str = original\n        position = 0\n        expected_fields = 1\n    elif j == 1:\n\n        @dataclasses.dataclass\n        class Model:\n            first: int = 7\n            value: str = original\n        position = 1\n        expected_fields = 2\n    elif j == 2:\n        other = Field(title='other')\n\n        @dataclasses.dataclass\n        class Model:\n            value: str = original\n            second: int = other\n        position = 0\n        expected_fields = 2\n    else:\n\n        @dataclasses.dataclass\n        class Model:\n            value: str = original\n            second: int = 9\n            third: str = 'tail'\n        position = 0\n        expected_fields = 3\n    fields = dataclasses.fields(Model)\n    default = fields[position].default if len(fields) > position else None\n    observed = len(fields) == expected_fields and default is original and isinstance(default, FieldInfo) and (default.title == title) and (default.description == description)\n    assert observed is True\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    3
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "The dataclass treats the original Field as a descriptor and replaces its default with a derived value.",
+     "observable": "selected default is original",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "The dataclass stores a copied FieldInfo instead of the original object.",
+     "observable": "selected default is original",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "The selected field has an incorrect title.",
+     "observable": "selected title equals title",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "The selected field has an incorrect description.",
+     "observable": "selected description equals description",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "The original Field is omitted from the dataclass fields.",
+     "observable": "field count equals expected_fields",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "The selected default is not a FieldInfo instance.",
+     "observable": "selected default is a FieldInfo",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import dataclasses\nfrom pydantic import Field\nfrom pydantic.fields import FieldInfo\n\ndef test_original_field_is_default_for_first_dataclass_field():\n    original = Field(title='plain', description='details')\n\n    @dataclasses.dataclass\n    class Model:\n        value: str = original\n    fields = dataclasses.fields(Model)\n    default = fields[0].default\n    assert len(fields) == 1 and default is original and isinstance(default, FieldInfo)\n\ndef test_original_field_is_default_after_required_prefix_field():\n    original = Field(title='spaced title', description='line one\\nline two')\n\n    @dataclasses.dataclass\n    class Model:\n        first: int\n        value: str = original\n    fields = dataclasses.fields(Model)\n    default = fields[1].default\n    assert len(fields) == 2 and fields[0].name == 'first' and (default is original) and isinstance(default, FieldInfo)\n\ndef test_original_field_remains_default_with_following_fields():\n    original = Field(title='unicode λ', description='説明')\n\n    @dataclasses.dataclass\n    class Model:\n        value: str = original\n        second: int = 9\n        third: str = 'tail'\n    fields = dataclasses.fields(Model)\n    default = fields[0].default\n    assert len(fields) == 3 and default is original and isinstance(default, FieldInfo) and (default.title == 'unicode λ') and (default.description == '説明')\n",
+  "history": {
+   "family": [
+    "d7c5ef4fb753dd27817e63eb29d93fae24cc3850c355bee13eaee02fa853b51d",
+    [
+     [
+      0,
+      28.4,
+      "2,147",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "5b8b51fe25f312e837c737429b89c3556ffebf07f3670c166b5ed5c714f94164",
+    [
+     [
+      0,
+      18.3,
+      "1,581",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "d8239bf039e9227f1703cbdf3bf62ddf7cf9a3734ab4209903d06c9059e9e691",
+    [
+     [
+      0,
+      27.3,
+      "2,043",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "644720517f8379fbabec88403b91ce03eeaeee47c2ae180866867cc8640edc0b",
+    [
+     [
+      0,
+      25.4,
+      "1,912",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "0666-000": {
+  "family": "import datetime\nfrom chinese_calendar.utils import get_solar_terms\n\ndef check(i, j):\n    \"\"\"Axis i selects the year and correction-sensitive term; axis j selects a range boundary pattern.\"\"\"\n    years = (1900, 2000, 2021, 2100)\n    year = years[i]\n    terms = (((1, 6, '小寒'), (1, 20, '大寒')), ((1, 6, '小寒'), (2, 4, '立春')), ((2, 3, '立春'), (2, 18, '雨水')), ((12, 7, '大雪'), (12, 22, '冬至')))\n    first, second = terms[i]\n    dates = ((datetime.date(year, first[0], first[1]), datetime.date(year, second[0], second[1])), (datetime.date(year, first[0], first[1] - 1), datetime.date(year, second[0], second[1])), (datetime.date(year, first[0], first[1]), datetime.date(year, second[0], second[1] - 1)), (datetime.date(year, first[0], 1), datetime.date(year, second[0], 28)))\n    start, end = dates[j]\n    expected = []\n    if j in (0, 1):\n        expected.append((datetime.date(year, first[0], first[1]), first[2]))\n    if j in (0, 1, 2) and end >= datetime.date(year, second[0], second[1]):\n        expected.append((datetime.date(year, second[0], second[1]), second[2]))\n    if j == 2 and end < datetime.date(year, second[0], second[1]):\n        expected = [(datetime.date(year, first[0], first[1]), first[2])]\n    if j == 3:\n        expected = []\n        if first[1] == 6 and first[0] == 1:\n            expected.append((datetime.date(year, 1, 6), '小寒'))\n        if first[2] == '立春':\n            expected.append((datetime.date(year, 2, 3 if year == 2021 else 4), '立春'))\n        if second[2] == '冬至':\n            expected = [(datetime.date(year, 12, 7), '大雪')]\n    result = get_solar_terms(start, end)\n    assert result == expected\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    2,
+    0
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Treat the start date as exclusive, omitting a solar term that falls exactly on start.",
+     "observable": "result includes the first expected term tuple",
+     "expected": "i == 0 or i == 1 or i == 2",
+     "alternative": "i == 1 or i == 2",
+     "sensitive": "i == 0 or i == 1 or i == 2"
+    },
+    {
+     "behavior": "Treat the end date as exclusive, omitting a solar term that falls exactly on end.",
+     "observable": "result includes the second expected term tuple",
+     "expected": "i == 0 or i == 1",
+     "alternative": "False",
+     "sensitive": "i == 0 or i == 1"
+    },
+    {
+     "behavior": "Include the first term when it falls one day before start.",
+     "observable": "result includes the first expected term tuple",
+     "expected": "i == 0 or i == 1 or i == 2",
+     "alternative": "True",
+     "sensitive": "i == 0 or i == 1 or i == 2"
+    },
+    {
+     "behavior": "Apply the year-2000 correction to the first January term incorrectly, shifting its date by one day.",
+     "observable": "result includes the first expected term tuple",
+     "expected": "i == 0 or i == 1 or i == 2",
+     "alternative": "False",
+     "sensitive": "i == 0"
+    },
+    {
+     "behavior": "Return solar terms in reverse chronological order.",
+     "observable": "the first result tuple is the first expected term tuple",
+     "expected": "i == 0 or i == 1 or i == 2",
+     "alternative": "i == 3",
+     "sensitive": "i == 0 or i == 1 or i == 2"
+    },
+    {
+     "behavior": "Ignore the requested range and return all terms in the relevant month.",
+     "observable": "result is empty",
+     "expected": "i == 3",
+     "alternative": "False",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import datetime\nfrom chinese_calendar.utils import get_solar_terms\n\ndef test_full_year_2021_returns_ordered_terms():\n    result = get_solar_terms(datetime.date(2021, 1, 1), datetime.date(2021, 12, 31))\n    expected = [(datetime.date(2021, 1, 5), '小寒'), (datetime.date(2021, 1, 20), '大寒'), (datetime.date(2021, 2, 3), '立春'), (datetime.date(2021, 2, 18), '雨水'), (datetime.date(2021, 3, 5), '惊蛰'), (datetime.date(2021, 3, 20), '春分'), (datetime.date(2021, 4, 4), '清明'), (datetime.date(2021, 4, 20), '谷雨'), (datetime.date(2021, 5, 5), '立夏'), (datetime.date(2021, 5, 21), '小满'), (datetime.date(2021, 6, 5), '芒种'), (datetime.date(2021, 6, 21), '夏至'), (datetime.date(2021, 7, 7), '小暑'), (datetime.date(2021, 7, 22), '大暑'), (datetime.date(2021, 8, 7), '立秋'), (datetime.date(2021, 8, 23), '处暑'), (datetime.date(2021, 9, 7), '白露'), (datetime.date(2021, 9, 23), '秋分'), (datetime.date(2021, 10, 8), '寒露'), (datetime.date(2021, 10, 23), '霜降'), (datetime.date(2021, 11, 7), '立冬'), (datetime.date(2021, 11, 22), '小雪'), (datetime.date(2021, 12, 7), '大雪'), (datetime.date(2021, 12, 21), '冬至')]\n    assert result == expected\n\ndef test_inclusive_single_day_boundary():\n    result = get_solar_terms(datetime.date(2021, 2, 3), datetime.date(2021, 2, 3))\n    assert result == [(datetime.date(2021, 2, 3), '立春')]\n\ndef test_out_of_range_year_raises_not_implemented():\n    raised = False\n    try:\n        get_solar_terms(datetime.date(1899, 12, 31), datetime.date(1900, 1, 1))\n    except NotImplementedError:\n        raised = True\n    assert raised is True\n",
+  "history": {
+   "family": [
+    "0ef4ec49ba6237312fadeb5db4b4ff34506ef59f5445adc22dc5209b97212a20",
+    [
+     [
+      0,
+      34.4,
+      "3,377",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "2542e56ca50a8f57448b9054e68c2726060a4eefdf75d28d639c4a2ea4b47322",
+    [
+     [
+      0,
+      32.9,
+      "2,306",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "8c5cf43560d946b3fa40c22c42fc3c677e3521bbac4579890cd97d20f91ae293",
+    [
+     [
+      0,
+      23.5,
+      "2,922",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "c8a2e1245f3182cc0b2da4fa4177adc7f9980ef388e2e4c4a2cc40557039a214",
+    [
+     [
+      0,
+      37.0,
+      "2,954",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "test_titles_S16": {
+  "family": "import pydantic\nfrom pydantic import BaseModel, computed_field\n\ndef check(i, j):\n    \"\"\"i selects computed-field return types; j selects description source and text.\"\"\"\n    value_types = (str, int, float, bool)\n    values = ('cedar', 17, 2.5, True)\n    expected_types = ('string', 'integer', 'number', 'boolean')\n    descriptions = (('Doc text.', None), ('Doc text.', 'Explicit text.'), ('', 'Explicit text.'), ('Doc text.', ''))\n    value_type = value_types[i]\n    value = values[i]\n    expected_type = expected_types[i]\n    docstring, explicit = descriptions[j]\n    if explicit is None:\n\n        class Model(BaseModel):\n            value: value_type\n\n            @computed_field\n            @property\n            def computed(self) -> value_type:\n                return value\n        Model.computed.__doc__ = docstring\n        expected_description = docstring\n    else:\n\n        class Model(BaseModel):\n            value: value_type\n\n            @computed_field(description=explicit)\n            @property\n            def computed(self) -> value_type:\n                return value\n        Model.computed.__doc__ = docstring\n        expected_description = explicit\n    properties = Model.model_json_schema().get('properties', {})\n    computed = properties.get('computed', {})\n    assert isinstance(computed, dict) and computed.get('type') == expected_type and (computed.get('description') == expected_description)\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    3
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Uses the docstring whenever it is non-None, even when an explicit description was supplied.",
+     "observable": "The computed schema description equals the expected description.",
+     "expected": "True",
+     "alternative": "j == 1 or j == 3",
+     "sensitive": "j == 1 or j == 3"
+    },
+    {
+     "behavior": "Uses the explicit description only when it is truthy, so an empty explicit description falls back to the docstring.",
+     "observable": "The computed schema description equals the expected description.",
+     "expected": "True",
+     "alternative": "j != 3",
+     "sensitive": "j == 3"
+    },
+    {
+     "behavior": "Omits the description when the explicit description is an empty string.",
+     "observable": "The computed schema description equals the expected description.",
+     "expected": "True",
+     "alternative": "j != 3",
+     "sensitive": "j == 3"
+    },
+    {
+     "behavior": "Uses a truthy docstring as the description when no explicit description is supplied, but omits an empty docstring.",
+     "observable": "The computed schema description equals the expected description.",
+     "alternative": "j != 0",
+     "expected": "True",
+     "sensitive": "j == 0"
+    },
+    {
+     "behavior": "Infers the computed field schema type as string for every return type.",
+     "observable": "The computed schema type equals the expected type.",
+     "expected": "True",
+     "alternative": "i == 0",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Infers the computed field schema type as number for both integer and float return types.",
+     "observable": "The computed schema type equals the expected type.",
+     "expected": "True",
+     "alternative": "i == 0 or i == 2",
+     "sensitive": "i == 1"
+    }
+   ]
+  },
+  "free": "import pydantic\nfrom pydantic import BaseModel, computed_field\n\ndef test_computed_field_uses_function_docstring_as_description():\n\n    class Model(BaseModel):\n\n        @computed_field\n        @property\n        def computed(self) -> str:\n            \"\"\"Doc text.\"\"\"\n            return 'cedar'\n    schema = Model.model_json_schema()\n    assert schema['properties']['computed'] == {'description': 'Doc text.', 'readOnly': True, 'title': 'Computed', 'type': 'string'}\n\ndef test_explicit_computed_field_description_overrides_docstring():\n\n    class Model(BaseModel):\n\n        @computed_field(description='Explicit text.')\n        @property\n        def computed(self) -> int:\n            \"\"\"Doc text.\"\"\"\n            return 17\n    schema = Model.model_json_schema()\n    assert schema['properties']['computed'] == {'description': 'Explicit text.', 'readOnly': True, 'title': 'Computed', 'type': 'integer'}\n\ndef test_empty_explicit_description_is_preserved():\n\n    class Model(BaseModel):\n\n        @computed_field(description='')\n        @property\n        def computed(self) -> bool:\n            \"\"\"Doc text.\"\"\"\n            return True\n    schema = Model.model_json_schema()\n    assert schema['properties']['computed'] == {'description': '', 'readOnly': True, 'title': 'Computed', 'type': 'boolean'}\n",
+  "history": {
+   "family": [
+    "f0b5f998f77e7db9212e55278175f610374680b041ef84171a6ea9773f78722f",
+    [
+     [
+      0,
+      31.0,
+      "2,205",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "d6dce21da34a5fd08a5e12194dc94c1a082fa98a4a2dc5877d6c6a6e2c34b903",
+    [
+     [
+      0,
+      22.7,
+      "1,550",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "dd578d7d4a7fb196b822c08ddfd475ef602ed34b04a323db83a69142b84487bc",
+    [
+     [
+      0,
+      23.4,
+      "2,127",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "8ec2101db7e7e2de7d6793941ddec4328b5c6ee832ef62c9630ef2859b98fbe8",
+    [
+     [
+      0,
+      26.0,
+      "1,856",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "0689-000": {
+  "family": "import string\n\ndef check(i, j):\n    \"\"\"i selects field layouts; j selects literal path context and value type.\"\"\"\n    field_layouts = (('{year}/{month}/{day}.csv', '*/*/*.csv'), ('data/{year:4}{month:02}{day:02}.csv', 'data/*.csv'), ('archive/{{literal}}/{name!r}.json', 'archive/{literal}/*.json'), ('{0[region]}/{item}.{ext}', '*/*.*'))\n    contexts = (('', ''), ('root/', ''), ('', '?'), ('', '!'))\n    path, expected = field_layouts[i]\n    prefix, suffix = contexts[j]\n    value = prefix + path + suffix\n    actual = path_to_glob(value)\n    expected = prefix + expected + suffix\n    assert actual == expected\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    3,
+    0
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Leaves every format field unchanged.",
+     "observable": "result equals the documented glob pattern",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Replaces fields but collapses all adjacent wildcards, even across literal path separators.",
+     "observable": "result equals the documented glob pattern",
+     "expected": "True",
+     "alternative": "i != 0 and i != 3",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Treats escaped braces as a format field and replaces them with a wildcard.",
+     "observable": "result equals the documented glob pattern",
+     "expected": "True",
+     "alternative": "i != 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Ignores conversion flags and leaves the converted field unchanged.",
+     "observable": "result equals the documented glob pattern",
+     "expected": "True",
+     "alternative": "i != 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Treats a field’s format specification as literal text instead of replacing the whole field.",
+     "observable": "result equals the documented glob pattern",
+     "expected": "True",
+     "alternative": "i != 1",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Returns non-string values unchanged, but treats any string context as invalid when it contains punctuation.",
+     "observable": "result equals the documented glob pattern",
+     "expected": "True",
+     "alternative": "j == 0",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Adds a wildcard for each field but also replaces literal question marks with wildcards.",
+     "observable": "result equals the documented glob pattern",
+     "expected": "True",
+     "alternative": "j != 2",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import string\nfrom intake.source.utils import path_to_glob\n\ndef test_replaces_multiple_fields_with_globs():\n    assert path_to_glob('{year}/{month}/{day}.csv') == '*/*/*.csv'\n\ndef test_collapses_adjacent_fields_with_format_specs():\n    assert path_to_glob('data/{year:4}{month:02}{day:02}.csv') == 'data/*.csv'\n\ndef test_returns_non_string_input_unchanged():\n    value = ['reports', 2024]\n    assert path_to_glob(value) is value\n",
+  "history": {
+   "family": [
+    "afedf6e386b9e4cfa2ca8966cdaa6aa2171c965fb24ff6dcc92d37383e9a95c3",
+    [
+     [
+      0,
+      26.4,
+      "2,213",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "0246d854578499e93d6403da7609e19493662ba85e67442745270b8be5d545a1",
+    [
+     [
+      0,
+      27.1,
+      "1,817",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "53564c4351bfa08f7cc7e614a9b81a85c379780255ef21cd393d4940e0f9cd4a",
+    [
+     [
+      0,
+      34.2,
+      "6,896",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "95a755ee13ffd504ecdf0ec856eb0830db1932fc04777510032828ec49728326",
+    [
+     [
+      0,
+      27.2,
+      "1,956",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "test_titles_S17": {
+  "family": "import warnings\nfrom pydantic import BaseModel, Field\n\ndef check(i, j):\n    \"\"\"Axis i selects deprecation configuration; axis j selects field type and value.\"\"\"\n    deprecation = (False, True, 'replace this field', 'custom notice')[i]\n    field_type, supplied = ((int, 7), (str, 'ready'), (bool, True), (float, 2.5))[j]\n\n    class Model(BaseModel):\n        value: field_type = Field(deprecated=deprecation)\n    model = Model(value=supplied)\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always')\n        observed = model.value\n    expected_warning = deprecation is not False\n    has_deprecation_warning = any((issubclass(item.category, DeprecationWarning) for item in caught))\n    message_matches = True if deprecation is False else any((str(deprecation) in str(item.message) for item in caught)) if isinstance(deprecation, str) else bool(caught)\n    assert observed == supplied and has_deprecation_warning == expected_warning and message_matches\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    2
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Truthy deprecation values are treated as a generic deprecation flag, so custom string messages are not used.",
+     "observable": "For string deprecation settings, some captured warning message contains the configured text.",
+     "expected": "(i == 2 or i == 3)",
+     "alternative": "False",
+     "sensitive": "(i == 2 or i == 3)"
+    },
+    {
+     "behavior": "Only the boolean True setting emits a deprecation warning; string settings are ignored.",
+     "observable": "A DeprecationWarning is captured.",
+     "expected": "(i != 0)",
+     "alternative": "(i == 1)",
+     "sensitive": "(i != 0)"
+    },
+    {
+     "behavior": "A deprecation warning is emitted only when the field value is accessed after model creation, but the implementation warns during model construction instead.",
+     "observable": "A DeprecationWarning is captured in the access warning context.",
+     "expected": "(i != 0)",
+     "alternative": "False",
+     "sensitive": "(i != 0)"
+    },
+    {
+     "behavior": "Deprecation is applied only to fields with integer or string types.",
+     "observable": "A DeprecationWarning is captured.",
+     "expected": "(i != 0)",
+     "alternative": "(i != 0 and (j == 0 or j == 1))",
+     "sensitive": "(i != 0 and (j == 2 or j == 3))"
+    },
+    {
+     "behavior": "All deprecation warnings use a fixed generic message, ignoring configured string messages.",
+     "observable": "For string deprecation settings, some captured warning message contains the configured text.",
+     "expected": "(i == 2 or i == 3)",
+     "alternative": "False",
+     "sensitive": "(i == 2 or i == 3)"
+    },
+    {
+     "behavior": "String deprecation settings are treated as false, while boolean True still warns.",
+     "observable": "A DeprecationWarning is captured.",
+     "expected": "(i != 0)",
+     "alternative": "(i == 1)",
+     "sensitive": "(i != 0)"
+    },
+    {
+     "behavior": "The field access returns the supplied value unchanged even when deprecation is enabled.",
+     "observable": "The observed value equals the supplied value.",
+     "expected": "True",
+     "alternative": "True",
+     "sensitive": "False"
+    }
+   ]
+  },
+  "free": "import warnings\nfrom pydantic import BaseModel, Field\n\ndef test_non_deprecated_field_access_emits_no_warning():\n\n    class Model(BaseModel):\n        value: int = Field(deprecated=False)\n    model = Model(value=7)\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always')\n        observed = model.value\n    assert observed == 7 and (not any((issubclass(item.category, DeprecationWarning) for item in caught)))\n\ndef test_boolean_deprecated_field_access_emits_deprecation_warning():\n\n    class Model(BaseModel):\n        value: str = Field(deprecated=True)\n    model = Model(value='ready')\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always')\n        observed = model.value\n    assert observed == 'ready' and any((issubclass(item.category, DeprecationWarning) for item in caught))\n\ndef test_custom_deprecation_message_is_emitted_on_field_access():\n\n    class Model(BaseModel):\n        value: bool = Field(deprecated='custom notice')\n    model = Model(value=True)\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always')\n        observed = model.value\n    assert observed is True and any(('custom notice' in str(item.message) for item in caught))\n",
+  "history": {
+   "family": [
+    "86ac5222115f9cdf545397ed14a55f8dd29bf04a1f9938e65ed09b5e9956b48c",
+    [
+     [
+      0,
+      26.4,
+      "2,066",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "e04281fbc18359fd762b964843ccf70c08e7dab322e91c999052f305ee3a30fc",
+    [
+     [
+      0,
+      18.3,
+      "1,491",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "b8e28f94c09ffef74615bcaea321ab2ef6195b6c5161c233e04c94833eb5dbe4",
+    [
+     [
+      0,
+      29.8,
+      "2,185",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "696f751dd5cb71fceb9ea3058a56c1e41925f64a5a263e31374ef70d8394ce9a",
+    [
+     [
+      0,
+      26.5,
+      "1,784",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "0946-000": {
+  "family": "import msgpack\nfrom msgpack.fallback import ExtraData, UnpackValueError, unpackb\n\ndef check(i, j):\n    \"\"\"Axis i chooses a valid packed value; axis j varies bytes input and decode options.\"\"\"\n    values = [None, {'nested': [1, 'x', False]}, b'\\x00\\xff', -123456]\n    expected = values[i]\n    packed = msgpack.packb(expected, use_bin_type=True)\n    input_modes = [(packed, {}), (bytearray(packed), {}), (packed, {'raw': True}), (packed, {'use_list': False})]\n    data, options = input_modes[j]\n    wanted = expected\n    if j == 2 and isinstance(expected, str):\n        wanted = expected.encode()\n    if j == 3:\n\n        def freeze_lists(value):\n            if isinstance(value, list):\n                return tuple((freeze_lists(item) for item in value))\n            if isinstance(value, dict):\n                return {key: freeze_lists(item) for key, item in value.items()}\n            return value\n        wanted = freeze_lists(expected)\n    outcome = None\n    try:\n        outcome = unpackb(data, **options)\n    except (ExtraData, UnpackValueError) as exc:\n        outcome = exc\n    assert outcome == wanted and (not isinstance(outcome, (ExtraData, UnpackValueError))) if not isinstance(wanted, (ExtraData, UnpackValueError)) else isinstance(outcome, type(wanted))\n",
+  "choice": [
+   [
+    1,
+    0
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    1,
+    3
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Reject bytearray input instead of accepting it as packed data.",
+     "observable": "outcome == wanted",
+     "expected": "True",
+     "alternative": "j != 1",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Ignore raw=True and decode string values as text.",
+     "observable": "outcome == wanted",
+     "expected": "True",
+     "alternative": "j != 2 or i != 1",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Apply raw=True to binary values too, converting bytes to text or raising a decode error.",
+     "observable": "outcome == wanted",
+     "expected": "True",
+     "alternative": "j != 2 or i != 2",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Ignore use_list=False and return lists instead of tuples for arrays.",
+     "observable": "outcome == wanted",
+     "expected": "True",
+     "alternative": "j != 3 or i != 1",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Convert every decoded list to a tuple regardless of use_list option.",
+     "observable": "outcome == wanted",
+     "expected": "True",
+     "alternative": "j != 3 or i != 1",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import msgpack\nfrom msgpack.fallback import ExtraData, UnpackValueError, unpackb\n\ndef test_unpacks_nested_value():\n    value = {'nested': [1, 'x', False]}\n    packed = msgpack.packb(value, use_bin_type=True)\n    assert unpackb(packed) == value\n\ndef test_accepts_bytearray_input():\n    value = [None, -123456, b'\\x00\\xff']\n    packed = bytearray(msgpack.packb(value, use_bin_type=True))\n    assert unpackb(packed) == value\n\ndef test_rejects_truncated_and_extra_data():\n    packed = msgpack.packb(42)\n    truncated = packed[:-1]\n    extra = packed + msgpack.packb('tail')\n    try:\n        unpackb(truncated)\n    except UnpackValueError:\n        truncated_rejected = True\n    else:\n        truncated_rejected = False\n    try:\n        unpackb(extra)\n    except ExtraData:\n        extra_rejected = True\n    else:\n        extra_rejected = False\n    assert truncated_rejected and extra_rejected\n",
+  "history": {
+   "family": [
+    "44f2e4f7e3daa2a141b26552ff4b00107751932f46470761fee3cc3a91a1d473",
+    [
+     [
+      0,
+      18.1,
+      "2,292",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "dd9ced126c4c2f7ea66c031cf4e8089c416ec4959a232ebc274161efa47dbca4",
+    [
+     [
+      0,
+      22.8,
+      "1,841",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "e4cffa362cc2c93f5166b6fb334d85ef762bb604f5767a24adaa12ab8731fdbd",
+    [
+     [
+      0,
+      26.9,
+      "2,315",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "b1623dcf558fe9518a1b370f3e4dc52c83268d13c761c24f4da2d924d00833b4",
+    [
+     [
+      0,
+      27.4,
+      "2,095",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "test_titles_S23": {
+  "family": "import warnings\nfrom pydantic import BaseModel, Field\n\ndef check(i, j):\n    \"\"\"Axis i varies alias direction and input; axis j varies metadata and access behavior.\"\"\"\n    aliases = (('internal', 'wire_internal', True, 'wire_internal'), ('internal', 'wire_internal', False, 'internal'), ('amount', 'wire_amount', True, 'wire_amount'), ('amount', 'wire_amount', False, 'amount'))\n    field_name, alias, by_alias, schema_name = aliases[i]\n    metadata = ({'title': 'Primary title', 'description': 'Primary description', 'deprecated': True, 'json_schema_extra': {'x-origin': 'computed', 'x-rank': 1}}, {'title': 'Secondary title', 'description': 'Secondary description', 'deprecated': False, 'json_schema_extra': {'x-origin': 'manual', 'x-rank': 2}}, {'title': 'Third title', 'description': 'Third description', 'deprecated': True, 'json_schema_extra': {'x-origin': 'derived', 'x-rank': 3}}, {'title': 'Fourth title', 'description': 'Fourth description', 'deprecated': False, 'json_schema_extra': {'x-origin': 'cached', 'x-rank': 4}})[j]\n\n    class Model(BaseModel):\n        value: int\n    namespace = {'__annotations__': {field_name: int}, field_name: Field(alias=alias, **metadata)}\n    DynamicModel = type('DynamicModel', (BaseModel,), namespace)\n    supplied = {alias if by_alias else field_name: 17}\n    instance = DynamicModel(**supplied)\n    schema = DynamicModel.model_json_schema(by_alias=by_alias)\n    properties = schema.get('properties', {})\n    field_schema = properties.get(schema_name, {})\n    observations = (getattr(instance, field_name, None) == 17, list(properties) == [schema_name], field_schema.get('title') == metadata['title'], field_schema.get('description') == metadata['description'], field_schema.get('x-origin') == metadata['json_schema_extra']['x-origin'], field_schema.get('x-rank') == metadata['json_schema_extra']['x-rank'])\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always')\n        accessed = getattr(instance, field_name)\n    warning_seen = any((isinstance(item.message, DeprecationWarning) for item in caught))\n    expected_warning = metadata['deprecated']\n    assert observations == (True, True, True, True, True, True) and accessed == 17 and (warning_seen == expected_warning)\n",
+  "choice": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Computed alias is ignored when generating the JSON schema.",
+     "observable": "The schema property list equals [schema_name].",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Schema generation always uses the alias, even when by_alias is False.",
+     "observable": "The schema property list equals [schema_name].",
+     "expected": "True",
+     "alternative": "i == 0 or i == 2",
+     "sensitive": "i == 1 or i == 3"
+    },
+    {
+     "behavior": "Field title metadata is omitted from the JSON schema.",
+     "observable": "The field schema title equals metadata['title'].",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Field description metadata is omitted from the JSON schema.",
+     "observable": "The field schema description equals metadata['description'].",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "JSON schema extras are omitted from the field schema.",
+     "observable": "The field schema x-origin equals metadata['json_schema_extra']['x-origin'].",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "JSON schema extras are included but x-rank is converted to a string.",
+     "observable": "The field schema x-rank equals metadata['json_schema_extra']['x-rank'].",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Deprecated metadata never emits a DeprecationWarning when the field is accessed.",
+     "observable": "Accessing the field emits a DeprecationWarning exactly when metadata marks it deprecated.",
+     "expected": "j == 0 or j == 2",
+     "alternative": "False",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import warnings\nfrom pydantic import BaseModel, Field\n\ndef test_computed_field_metadata_and_schema_extras():\n    from pydantic import computed_field\n\n    class Model(BaseModel):\n        base: int\n\n        @computed_field(alias='wire_total', title='Total', description='Computed sum', deprecated=True, json_schema_extra={'x-origin': 'computed', 'x-rank': 7})\n        @property\n        def total(self) -> int:\n            return self.base * 2\n    model = Model(base=4)\n    schema = Model.model_json_schema(by_alias=True)\n    field_schema = schema['properties']['wire_total']\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always')\n        value = model.total\n    assert value == 8 and field_schema['title'] == 'Total' and (field_schema['description'] == 'Computed sum') and (field_schema['x-origin'] == 'computed') and (field_schema['x-rank'] == 7) and any((isinstance(item.message, DeprecationWarning) for item in caught))\n\ndef test_computed_field_alias_direction_and_access():\n    from pydantic import computed_field\n\n    class Model(BaseModel):\n        value: int\n\n        @computed_field(alias='wire_double', return_type=int)\n        @property\n        def doubled(self) -> int:\n            return self.value * 2\n    model = Model(value=6)\n    by_alias = model.model_dump(by_alias=True)\n    by_name = model.model_dump(by_alias=False)\n    assert by_alias['wire_double'] == 12 and by_name['doubled'] == 12 and (model.doubled == 12)\n\ndef test_computed_field_deprecation_setting():\n    from pydantic import computed_field\n\n    class Model(BaseModel):\n        value: int\n\n        @computed_field(deprecated='Use value instead')\n        @property\n        def result(self) -> int:\n            return self.value + 1\n    model = Model(value=10)\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always')\n        value = model.result\n    assert value == 11 and any((isinstance(item.message, DeprecationWarning) and 'Use value instead' in str(item.message) for item in caught))\n",
+  "history": {
+   "family": [
+    "a8f0b647673cf648474231e8c6ff254443b528f54b0ba97f0d273cab4754e016",
+    [
+     [
+      0,
+      18.9,
+      "2,544",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "77d36a332060b76db64fdf3050a416c1e947181a98d3510fc1093ed170b73258",
+    [
+     [
+      0,
+      20.9,
+      "1,787",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "b158b9f2d03a0188951551b6f44fc30f05048b0762faeddaf70d445a3aa4ce87",
+    [
+     [
+      0,
+      31.7,
+      "2,368",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "c6f0a4da5a6960dfeb86cd3f5330cf97113cf9c8b82d743a4ba6c02903ca3f46",
+    [
+     [
+      0,
+      31.6,
+      "2,295",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ },
+ "1231-000": {
+  "family": "import more_itertools.more as more\n\ndef check(i, j):\n    \"\"\"Axis i varies marker placement; axis j varies split limits.\"\"\"\n    sequences = [[1, 2, 3, 4, 5, 6], [0, 1, 0, 2, 0, 3], [7, 8, 9, 10, 11, 12], [2, 4, 6, 1, 8, 3]]\n    predicates = [lambda x: x % 2 == 0, lambda x: x == 0, lambda x: x > 10, lambda x: x in (4, 8)]\n    limits = [-1, 0, 1, 2]\n    values = sequences[i]\n    predicate = predicates[i]\n    limit = limits[j]\n    expected = []\n    segment = []\n    splits = 0\n    for value in values:\n        if predicate(value) and segment and (limit < 0 or splits < limit):\n            expected.append(segment)\n            segment = []\n            splits += 1\n        segment.append(value)\n    if segment:\n        expected.append(segment)\n    result = list(more.split_before(iter(values), predicate, maxsplit=limit))\n    assert result == expected and all((isinstance(part, list) for part in result)) and (sum(map(len, result)) == len(values))\n",
+  "choice": [
+   [
+    1,
+    0
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    1
+   ]
+  ],
+  "models": {
+   "valid": "True",
+   "models": [
+    {
+     "behavior": "Split after each matching item instead of before it, except when it is first.",
+     "observable": "result equals the documented segment partition",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    },
+    {
+     "behavior": "Treat maxsplit=0 as unlimited splits.",
+     "observable": "result equals the documented segment partition",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "j == 1"
+    },
+    {
+     "behavior": "Treat maxsplit=1 as unlimited splits.",
+     "observable": "result equals the documented segment partition",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "j == 2"
+    },
+    {
+     "behavior": "Treat maxsplit=2 as allowing only one split.",
+     "observable": "result equals the documented segment partition",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "j == 3"
+    },
+    {
+     "behavior": "Ignore maxsplit and always split at every matching item.",
+     "observable": "result equals the documented segment partition",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "j == 1 or j == 2 or j == 3"
+    },
+    {
+     "behavior": "Drop matching marker items when splitting.",
+     "observable": "sum of segment lengths equals input length",
+     "expected": "True",
+     "alternative": "False",
+     "sensitive": "True"
+    }
+   ]
+  },
+  "free": "import more_itertools.more as more\n\ndef test_splits_before_each_matching_item():\n    result = list(more.split_before('OneTwo', str.isupper))\n    assert result == [['O', 'n', 'e'], ['T', 'w', 'o']]\n\ndef test_maxsplit_limits_boundaries_and_keeps_remaining_items():\n    result = list(more.split_before(range(10), lambda n: n % 3 == 0, maxsplit=2))\n    assert result == [[0, 1, 2], [3, 4, 5], [6, 7, 8, 9]]\n\ndef test_zero_maxsplit_returns_one_segment_without_splitting():\n    result = list(more.split_before([1, 2, 3, 4], lambda n: n % 2 == 0, maxsplit=0))\n    assert result == [[1, 2, 3, 4]]\n",
+  "history": {
+   "family": [
+    "f2c777f5689cb7f0e7792408afe339531e3d5703abc532d653ec07f5a5dc6938",
+    [
+     [
+      0,
+      13.9,
+      "2,585",
+      0
+     ]
+    ]
+   ],
+   "choice": [
+    "65e085b50061b13a30c6fae0fa96ba69732af6fc7afb33bf5d8b758fdfbf6627",
+    [
+     [
+      0,
+      22.7,
+      "2,066",
+      0
+     ]
+    ]
+   ],
+   "models": [
+    "be3705e6b1dc3a176514fe658ecc41fbec6434e8dbebd5dc57bf502e3fb367b6",
+    [
+     [
+      0,
+      31.1,
+      "2,559",
+      0
+     ]
+    ]
+   ],
+   "free": [
+    "913f2c9edc432e8f461d866ca7fa70256b50f6c61e10b897591254114181f9e1",
+    [
+     [
+      0,
+      27.2,
+      "6,766",
+      0
+     ]
+    ]
+   ]
+  },
+  "over": {}
+ }
+}
