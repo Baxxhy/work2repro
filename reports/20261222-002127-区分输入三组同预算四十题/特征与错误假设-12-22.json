@@ -1,0 +1,2335 @@
+{
+  "pandas-dev__pandas.82fa2715.test_struct_accessor.3b465152.lv1_S1": {
+    "axes": [
+      {
+        "name": "values",
+        "options": [
+          "[\"a\", None]",
+          "[\"\", \"abc\"]"
+        ]
+      },
+      {
+        "name": "dtype",
+        "options": [
+          "\"string[pyarrow]\"",
+          "\"int64[pyarrow]\""
+        ]
+      }
+    ],
+    "observe": "Read the result of `s.str.len()` when accessor creation succeeds, or record whether `s.str` raises `AttributeError` for a rejected dtype.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Treat an Arrow string dtype as invalid when its data contains a missing value.",
+        "property": "Whether accessing .str raises AttributeError.",
+        "guard": "x1 == 0",
+        "original": "False",
+        "mutated": "x0 == 0"
+      },
+      {
+        "change": "Accept Arrow integer dtype as a string accessor dtype when the values are nonempty strings.",
+        "property": "Whether accessing .str raises AttributeError.",
+        "guard": "x0 == 1",
+        "original": "True",
+        "mutated": "False"
+      }
+    ]
+  },
+  "scikit-learn__scikit-learn.5741bac9.test_arff_parser.ecde431a.lv1_S6": {
+    "axes": [
+      {
+        "name": "target_names",
+        "options": [
+          "[]",
+          "[\"target_a\"]",
+          "[\"target_a\", \"target_b\"]"
+        ]
+      }
+    ],
+    "observe": "Read the returned target data `y`.",
+    "proposals": {
+      "direct": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "mutation": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "pydantic__pydantic.e1dcaf9e.test_deprecated_fields.40a2ec54.lv1_S9": {
+    "axes": [
+      {
+        "name": "field",
+        "options": [
+          "regular deprecated field `old`",
+          "computed field `total`"
+        ]
+      },
+      {
+        "name": "access",
+        "options": [
+          "class access",
+          "instance access on `Model(old=3)`"
+        ]
+      }
+    ],
+    "observe": "Read the selected attribute, recording whether it returns a value or raises `AttributeError`.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Regular deprecated fields return their default when accessed on the class instead of raising AttributeError.",
+        "property": "Whether the selected attribute read raises AttributeError.",
+        "guard": "x0 == 0 and x1 == 0",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "Computed fields raise AttributeError on class access instead of returning their computed value.",
+        "property": "Whether the selected attribute read raises AttributeError.",
+        "guard": "x0 == 1 and x1 == 0",
+        "original": "False",
+        "mutated": "True"
+      }
+    ]
+  },
+  "sphinx-doc__sphinx.e347e59c.test_command_line.039d53a2.lv1_S20": {
+    "axes": [
+      {
+        "name": "locale",
+        "options": [
+          "C.UTF-8",
+          "fr_FR.UTF-8"
+        ]
+      },
+      {
+        "name": "argument",
+        "options": [
+          "--help",
+          "-b"
+        ]
+      }
+    ],
+    "observe": "The parser's formatted help text under each locale.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S44": {
+    "axes": [
+      {
+        "name": "pre",
+        "options": [
+          "No `pre-install-commands` configured",
+          "`pre-install-commands = [\"echo pre >> markers.txt\"]`"
+        ]
+      },
+      {
+        "name": "post",
+        "options": [
+          "No `post-install-commands` configured",
+          "`post-install-commands = [\"echo post >> markers.txt\"]`"
+        ]
+      }
+    ],
+    "observe": "The contents of `markers.txt` after `prepare_environment` returns.",
+    "proposals": {
+      "direct": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1_S20": {
+    "axes": [
+      {
+        "name": "judge_prompt",
+        "options": [
+          "\"Rate the clarity of the response from 1 to 5.\"",
+          "\"Score whether the answer follows the instructions. Return a score from 0 to 1.\""
+        ]
+      },
+      {
+        "name": "parameters",
+        "options": [
+          "Omit `parameters` (None)",
+          "Pass `{\"temperature\": 0}`"
+        ]
+      },
+      {
+        "name": "metric_metadata",
+        "options": [
+          "Omit `metric_metadata` (None)",
+          "Pass `{\"source\": \"fixture\"}`"
+        ]
+      }
+    ],
+    "observe": "Read the returned metric object's `name`, `judge_prompt`, `parameters`, and `metric_metadata` fields (or equivalent documented public properties).",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "mwaskom__seaborn.7001ebe7.test_statistics.0f2ae277.lv1_S20": {
+    "axes": [
+      {
+        "name": "BIN_SPEC",
+        "options": [
+          "2 (shared bin count for both dimensions)",
+          "(2, 3) (dimension-specific bin counts)",
+          "([0, 1.5, 3], [10, 25, 40]) (dimension-specific edge lists)"
+        ]
+      }
+    ],
+    "observe": "Read params['bins'] and inspect the two edge arrays.",
+    "proposals": {
+      "direct": [
+        [
+          2
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "mutation": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Apply the first dimension's bin count to both dimensions when bins is a pair of counts.",
+        "property": "The two edge arrays have equal lengths.",
+        "guard": "x0 == 1",
+        "original": "False",
+        "mutated": "True"
+      },
+      {
+        "change": "Treat a pair of explicit edge lists as a shared edge list for both dimensions.",
+        "property": "The two edge arrays are equal.",
+        "guard": "x0 == 2",
+        "original": "False",
+        "mutated": "True"
+      },
+      {
+        "change": "Interpret a shared bin count as dimension-specific counts (2 bins for the first dimension and 3 for the second).",
+        "property": "The two edge arrays have equal lengths.",
+        "guard": "x0 == 0",
+        "original": "True",
+        "mutated": "False"
+      }
+    ]
+  },
+  "sympy__sympy.c1097516.test_runtests_pytest.71d43c5f.lv1_S11": {
+    "axes": [
+      {
+        "name": "partial_path",
+        "options": [
+          "'_basic'",
+          "'/core'",
+          "'/util'"
+        ]
+      }
+    ],
+    "observe": "Return the matched paths, sorted.",
+    "proposals": {
+      "direct": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "mutation": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Treat the partial string as an exact path instead of matching it as a path fragment.",
+        "property": "The result contains the exact basic test path.",
+        "guard": "x0 == 0",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "Match only paths containing every requested fragment, instead of any requested fragment.",
+        "property": "The result contains sympy/core.",
+        "guard": "x0 == 1 or x0 == 2",
+        "original": "True",
+        "mutated": "x0 == 1"
+      },
+      {
+        "change": "Return matched paths without sorting them.",
+        "property": "The result is in sorted order.",
+        "guard": "x0 == 1 or x0 == 2",
+        "original": "True",
+        "mutated": "False"
+      }
+    ]
+  },
+  "pandas-dev__pandas.82fa2715.test_struct_accessor.3b465152.lv1_S15": {
+    "axes": [
+      {
+        "name": "dtype",
+        "options": [
+          "None",
+          "pa.int64()",
+          "a NumPy dtype whose conversion is documented to raise pa.ArrowNotImplementedError, such as a structured dtype: __import__('numpy').dtype([('field', 'i4')])"
+        ]
+      }
+    ],
+    "observe": "Whether the call returns None or a PyArrow data type, or raises an exception.",
+    "proposals": {
+      "direct": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "mutation": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Propagate pa.ArrowNotImplementedError from pa.from_numpy_dtype instead of returning None.",
+        "property": "The call raises pa.ArrowNotImplementedError.",
+        "guard": "x0 == 2",
+        "original": "False",
+        "mutated": "True"
+      },
+      {
+        "change": "Convert dtype=None through the NumPy conversion path instead of returning None directly.",
+        "property": "The call returns None.",
+        "guard": "x0 == 0",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "Return None for pa.int64() instead of its equivalent PyArrow type.",
+        "property": "The call returns None.",
+        "guard": "x0 == 1",
+        "original": "False",
+        "mutated": "True"
+      }
+    ]
+  },
+  "scikit-learn__scikit-learn.5741bac9.test_arff_parser.ecde431a.lv1_S7": {
+    "axes": [
+      {
+        "name": "feature_names",
+        "options": [
+          "['feature']",
+          "[]"
+        ]
+      },
+      {
+        "name": "target_names",
+        "options": [
+          "['target']",
+          "[]"
+        ]
+      }
+    ],
+    "observe": "Read result.columns and result.shape.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "pydantic__pydantic.e1dcaf9e.test_pipeline.c9b08962.lv1_S38": {
+    "axes": [
+      {
+        "name": "input_value",
+        "options": [
+          "\"report.json\"",
+          "\"report.JSON\"",
+          "\"report.txt\"",
+          "\"\""
+        ]
+      },
+      {
+        "name": "suffix",
+        "options": [
+          "\".json\"",
+          "\"\""
+        ]
+      }
+    ],
+    "observe": "Whether validation succeeds; catch ValidationError as rejection.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Make suffix matching case-insensitive",
+        "property": "validation succeeds",
+        "guard": "x1 == 0 and (x0 == 0 or x0 == 1)",
+        "original": "x0 == 0",
+        "mutated": "True"
+      },
+      {
+        "change": "Treat an empty suffix as matching only the empty string",
+        "property": "validation succeeds",
+        "guard": "x1 == 1 and (x0 == 0 or x0 == 3)",
+        "original": "True",
+        "mutated": "x0 == 3"
+      }
+    ]
+  },
+  "sphinx-doc__sphinx.e347e59c.test_command_line.039d53a2.lv1_S5": {
+    "axes": [
+      {
+        "name": "args",
+        "options": [
+          "[]",
+          "[\"html\"]",
+          "[\"html\", \".\"]"
+        ]
+      }
+    ],
+    "observe": "integer return value from run_make_mode(args)",
+    "proposals": {
+      "direct": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "mutation": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S18": {
+    "axes": [
+      {
+        "name": "database choice",
+        "options": [
+          "index 0: sqlite",
+          "index 1: postgres"
+        ]
+      },
+      {
+        "name": "Python choice",
+        "options": [
+          "index 0: 3.11",
+          "index 1: 3.12"
+        ]
+      }
+    ],
+    "observe": "Read the returned matrix configuration for the test environment and the generated environment combinations.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Pair values by position instead of generating the Cartesian product.",
+        "property": "The two mixed database/Python combinations are present.",
+        "guard": "True",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "Reverse the database choice order while leaving Python order unchanged.",
+        "property": "The first generated combination uses sqlite and Python 3.11.",
+        "guard": "True",
+        "original": "x0 == 0 and x1 == 0",
+        "mutated": "x0 == 1 and x1 == 0"
+      },
+      {
+        "change": "Reverse the Python choice order while leaving database order unchanged.",
+        "property": "The first generated combination uses sqlite and Python 3.11.",
+        "guard": "True",
+        "original": "x0 == 0 and x1 == 0",
+        "mutated": "x0 == 0 and x1 == 1"
+      }
+    ]
+  },
+  "mlflow__mlflow.93dab383.test_trace_manager.bb95fbcd.lv1_S17": {
+    "axes": [
+      {
+        "name": "trace_state",
+        "options": [
+          "trace_id is absent from the manager's internal traces cache",
+          "trace_id exists in the manager's internal traces cache"
+        ]
+      }
+    ],
+    "observe": "Whether register_prompt returns normally or raises KeyError.",
+    "proposals": {
+      "direct": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "mutation": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S79": {
+    "axes": [
+      {
+        "name": "TITLE",
+        "options": [
+          "None",
+          "'Measurements'",
+          "'Run A'"
+        ]
+      },
+      {
+        "name": "LEGEND",
+        "options": [
+          "None",
+          "'Series'"
+        ]
+      }
+    ],
+    "observe": "Read the rendered plot title and legend title.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "pandas-dev__pandas.82fa2715.test_formats.05080a4e.lv1_S9": {
+    "axes": [
+      {
+        "name": "values",
+        "options": [
+          "np.array([None, None], dtype=object)",
+          "np.array([None, None], dtype='datetime64[ns]')"
+        ]
+      },
+      {
+        "name": "other",
+        "options": [
+          "np.datetime64('2020-01-01')",
+          "'text'"
+        ]
+      },
+      {
+        "name": "num_set",
+        "options": [
+          "1",
+          "2"
+        ]
+      }
+    ],
+    "observe": "Return value and resulting values array",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "scikit-learn__scikit-learn.5741bac9.test_predict_error_display.11cc0c3a.lv1_S15": {
+    "axes": [
+      {
+        "name": "random_state",
+        "options": [
+          "None",
+          "0",
+          "np.random.RandomState(7)",
+          "np.random.default_rng(7)"
+        ]
+      },
+      {
+        "name": "subsample",
+        "options": [
+          "None (no sampling)",
+          "5 (sample five points)"
+        ]
+      }
+    ],
+    "observe": "Read display.lines_[0].get_xdata() and get_ydata(), the plotted point coordinates.",
+    "proposals": {
+      "direct": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Skip random-state validation when subsample is None",
+        "property": "The call raises ValueError",
+        "guard": "x0 == 3 and x1 == 0",
+        "original": "False",
+        "mutated": "True"
+      },
+      {
+        "change": "Treat subsample=None as the default sample size",
+        "property": "The call plots all input points",
+        "guard": "x1 == 0",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "Use fresh randomness instead of the supplied seed for sampling",
+        "property": "Repeated calls select identical point coordinates",
+        "guard": "x0 == 1 and x1 == 1",
+        "original": "True",
+        "mutated": "False"
+      }
+    ]
+  },
+  "pydantic__pydantic.e1dcaf9e.test_experimental_arguments_schema.00dc2dd4.lv1_S4": {
+    "axes": [
+      {
+        "name": "schema_type",
+        "options": [
+          "'arguments-v3'",
+          "'arguments'"
+        ]
+      },
+      {
+        "name": "config",
+        "options": [
+          "None (default configuration)",
+          "{'strict': True}"
+        ]
+      }
+    ],
+    "observe": "Inspect the generated schema’s argument parameter definitions, including any strictness metadata.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "pypa__hatch.ff4b4040.test_fmt.782c88a8.lv1_S25": {
+    "axes": [
+      {
+        "name": "publisher",
+        "options": [
+          "test-pypi",
+          "pypi"
+        ]
+      },
+      {
+        "name": "fields",
+        "options": [
+          "repository only: {\"repository\": \"https://test.pypi.org/legacy/\"}",
+          "repository and username: {\"repository\": \"https://test.pypi.org/legacy/\", \"username\": \"alice\"}"
+        ]
+      }
+    ],
+    "observe": "Read the publish configuration returned by ProjectConfig.publish().",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "mlflow__mlflow.93dab383.test_trace_manager.bb95fbcd.lv1_S33": {
+    "axes": [
+      {
+        "name": "span creation",
+        "options": [
+          "Construct a `NoOpSpan` directly",
+          "Create a span using the documented API with no-op tracing enabled"
+        ]
+      }
+    ],
+    "observe": "Read `span.span_id`.",
+    "proposals": {
+      "direct": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Return a generated ID for directly constructed no-op spans while preserving the API-created no-op span behavior.",
+        "property": "The span ID is None.",
+        "guard": "True",
+        "original": "x0 == 0",
+        "mutated": "x0 == 1"
+      }
+    ]
+  },
+  "1316-000": {
+    "axes": [
+      {
+        "name": "status_id",
+        "options": [
+          "123456789 (documented integer example)",
+          "'123456789' (numeric string)"
+        ]
+      },
+      {
+        "name": "trim_user",
+        "options": [
+          "False (default; full user details)",
+          "True (minimal user object)"
+        ]
+      },
+      {
+        "name": "include_entities",
+        "options": [
+          "True (default; include entities)",
+          "False (omit entities)"
+        ]
+      }
+    ],
+    "observe": "Inspect the request parameters sent to the statuses endpoint and the returned Status fields.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "0565-001": {
+    "axes": [
+      {
+        "name": "text",
+        "options": [
+          "\" cat \"",
+          "\" bus \""
+        ]
+      },
+      {
+        "name": "count",
+        "options": [
+          "2",
+          "\"a\"",
+          "None"
+        ]
+      }
+    ],
+    "observe": "result",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Treat explicit None as a singular count that preserves the input word.",
+        "property": "The result is the expected plural form.",
+        "guard": "x0 == 0 and x1 == 2",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "Apply the plural transformation to the whole input, including surrounding spaces.",
+        "property": "The result preserves the input's leading and trailing spaces.",
+        "guard": "x0 == 0 and x1 == 0",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "Use the regular s plural for bus instead of the es plural.",
+        "property": "The result equals \" buses \".",
+        "guard": "x0 == 1 and x1 == 0",
+        "original": "True",
+        "mutated": "False"
+      }
+    ]
+  },
+  "0715-000": {
+    "axes": [
+      {
+        "name": "cache_size",
+        "options": [
+          "default cache size (omit cache_size)",
+          "cache_size=0",
+          "cache_size=10"
+        ]
+      },
+      {
+        "name": "record",
+        "options": [
+          "{'name': 'Alice', 'age': 30}",
+          "{'name': 'Bob', 'age': 25}"
+        ]
+      }
+    ],
+    "observe": "The length of the users table immediately after inserting the selected record.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "0329-000": {
+    "axes": [
+      {
+        "name": "config file and merge inputs",
+        "options": [
+          "Use a temporary YAML file containing the documented settings `run_every: {minutes: 1}` and `buffer_time: {minutes: 15}`; pass defaults `{\"es_host\":\"default.example\"}` and overrides `{\"es_host\":\"override.example\"}`.",
+          "Use a temporary YAML file containing `run_every: {minutes: 5}` and `buffer_time: {minutes: 30}`; pass defaults `{\"es_host\":\"default.example\"}` and no overrides.",
+          "Use a temporary YAML file containing `run_every: {minutes: 1}` but omit `buffer_time`; pass defaults `{\"buffer_time\":{\"minutes\":15}}` and overrides `{\"es_host\":\"override.example\"}."
+        ]
+      }
+    ],
+    "observe": "Inspect the returned config’s `es_host`, `run_every`, and `buffer_time` values.",
+    "proposals": {
+      "direct": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "mutation": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Apply defaults after overrides, allowing a default es_host to replace the supplied override.",
+        "property": "The returned es_host equals override.example.",
+        "guard": "x0 == 0",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "Ignore the default buffer_time when the YAML file omits that key.",
+        "property": "The returned buffer_time equals a 15-minute timedelta.",
+        "guard": "x0 == 2",
+        "original": "True",
+        "mutated": "False"
+      }
+    ]
+  },
+  "0879-000": {
+    "axes": [
+      {
+        "name": "input",
+        "options": [
+          "--input schema.json --output models.py, with schema.json containing {\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}}}",
+          "--input schema.json --output models.py, with schema.json containing {\"type\":\"object\",\"properties\":{\"age\":{\"type\":\"integer\"}}}"
+        ]
+      },
+      {
+        "name": "invocation",
+        "options": [
+          "pass the argument list directly to main(args)",
+          "set sys.argv to the same arguments and call main()"
+        ]
+      }
+    ],
+    "observe": "The returned exit status and captured stderr.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "0441-003": {
+    "axes": [
+      {
+        "name": "language",
+        "options": [
+          "'en'",
+          "'fr'"
+        ]
+      },
+      {
+        "name": "content_type",
+        "options": [
+          "'application/json'",
+          "'json'"
+        ]
+      },
+      {
+        "name": "optional_kwargs",
+        "options": [
+          "{}",
+          "{'name': 'Custom Classifier', 'description': 'A model for custom classification tasks', 'training_parameters': {'model_type': 'single_label'}}"
+        ]
+      }
+    ],
+    "observe": "Read the returned response.status_code.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Treat training_data_content_type as required only when optional metadata is omitted.",
+        "property": "response.status_code == 201",
+        "guard": "x0 == 0 and x2 == 0",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "Accept only the application/json content type when optional metadata is supplied.",
+        "property": "response.status_code == 201",
+        "guard": "x2 == 1",
+        "original": "True",
+        "mutated": "x1 == 0"
+      }
+    ]
+  },
+  "0110-000": {
+    "axes": [
+      {
+        "name": "configfiles",
+        "options": [
+          "Only path_a, containing node=18.17.1",
+          "[path_a, path_b], with path_b containing node=20.11.0",
+          "[path_b, path_a], with path_a containing node=18.17.1",
+          "A missing path followed by path_a"
+        ]
+      },
+      {
+        "name": "node-version file",
+        "options": [
+          "No .node-version file",
+          "A .node-version file containing 22.0.0"
+        ]
+      },
+      {
+        "name": "verbose",
+        "options": [
+          "False",
+          "True"
+        ]
+      }
+    ],
+    "observe": "Read the resulting `Config.node` attribute and capture stdout.",
+    "proposals": {
+      "direct": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Process configuration files in supplied order instead of reverse order, so the first listed existing file wins when both set node.",
+        "property": "Config.node equals 18.17.1",
+        "guard": "x0 == 1 and x1 == 0",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "Apply the .node-version value before configuration files, allowing the last applied config to override it.",
+        "property": "Config.node equals 22.0.0",
+        "guard": "x0 == 1 and x1 == 1",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "Print configuration updates even when verbose is False.",
+        "property": "stdout is empty",
+        "guard": "x0 == 0 and x1 == 0 and x2 == 0",
+        "original": "True",
+        "mutated": "False"
+      }
+    ]
+  },
+  "1002-000": {
+    "axes": [
+      {
+        "name": "proc",
+        "options": [
+          "(example_function, (10,), {}) where example_function(x) returns x * 2",
+          "example_function, passed directly as a callable and returning 20"
+        ]
+      },
+      {
+        "name": "output mode",
+        "options": [
+          "retval=False",
+          "retval=True"
+        ]
+      }
+    ],
+    "observe": "Read the returned value and, when retval is enabled, the function result.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "A directly supplied callable is not normalized to the documented function tuple.",
+        "property": "With retval enabled, the result is a pair whose second element is 20.",
+        "guard": "x0 == 1 and x1 == 1",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "A directly supplied callable is treated as an external process target instead of a Python function.",
+        "property": "With retval disabled, the result is a list of memory measurements.",
+        "guard": "x0 == 1 and x1 == 0",
+        "original": "True",
+        "mutated": "False"
+      }
+    ]
+  },
+  "0813-002": {
+    "axes": [
+      {
+        "name": "value",
+        "options": [
+          "None",
+          "\"example\"",
+          "[1, \"test\", 3]",
+          "[1, 2, 2]"
+        ]
+      }
+    ],
+    "observe": "Whether the call returns the original value or raises ValueError.",
+    "proposals": {
+      "direct": [
+        [
+          3
+        ]
+      ],
+      "mutation": [
+        [
+          0
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "0738-000": {
+    "axes": [
+      {
+        "name": "repos",
+        "options": [
+          "{'repo1': '/path/to/repo1', 'repo2': '/path/to/repo2'}; use two valid local git repositories, both clean, with distinct latest commit messages",
+          "{'repo1': '/path/to/repo1'}; use one valid local git repository with a staged change and a known latest commit message",
+          "{'repo2': '/path/to/repo2', 'repo1': '/path/to/repo1'}; use two valid local git repositories, one with an unstaged change and one with an untracked file, each with a known latest commit message",
+          "{}"
+        ]
+      }
+    ],
+    "observe": "The list of yielded status strings.",
+    "proposals": {
+      "direct": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "mutation": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "0748-000": {
+    "axes": [
+      {
+        "name": "mode",
+        "options": [
+          "'rt'",
+          "'rb'"
+        ]
+      },
+      {
+        "name": "encoding",
+        "options": [
+          "'utf8'",
+          "'utf-8'"
+        ]
+      }
+    ],
+    "observe": "The value returned by f.read(), and its type",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "mutation": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Apply the encoding option even in binary mode, making the read result text instead of bytes.",
+        "property": "In rb mode, f.read() returns bytes.",
+        "guard": "x0 == 1",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "Treat the rt mode encoding spelling 'utf-8' as unsupported while accepting 'utf8'.",
+        "property": "In rt mode, f.read() returns the fixture text.",
+        "guard": "x0 == 0",
+        "original": "True",
+        "mutated": "x1 == 0"
+      }
+    ]
+  },
+  "0177-000": {
+    "axes": [
+      {
+        "name": "precision",
+        "options": [
+          "False: favor completeness by default",
+          "True: prioritize extraction accuracy"
+        ]
+      },
+      {
+        "name": "comments",
+        "options": [
+          "False: omit HTML comments",
+          "True: include HTML comments"
+        ]
+      }
+    ],
+    "observe": "Read the returned text string from extract.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "0545-000": {
+    "axes": [
+      {
+        "name": "labels",
+        "options": [
+          "{'a': 2, 'b': 5, 'c': 2}",
+          "{'a': 0, 'b': 1}",
+          "{'a': 7, 'b': 7}",
+          "{}"
+        ]
+      }
+    ],
+    "observe": "Read result and compare its keys and value set; for nonempty inputs also check that equal original labels stay equal.",
+    "proposals": {
+      "direct": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "mutation": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Use the number of dictionary entries instead of the number of unique labels when checking whether labels are contiguous.",
+        "property": "The returned values are exactly {0, 1} for the two-entry input with repeated label 7.",
+        "guard": "x0 == 2",
+        "original": "False",
+        "mutated": "True"
+      },
+      {
+        "change": "Return the original dictionary when its labels are contiguous, instead of returning a shallow copy.",
+        "property": "The result is identical to the input dictionary object.",
+        "guard": "x0 == 1",
+        "original": "False",
+        "mutated": "True"
+      },
+      {
+        "change": "Assign distinct output labels to repeated input labels while renumbering.",
+        "property": "The two entries with input label 7 have equal output labels.",
+        "guard": "x0 == 2",
+        "original": "True",
+        "mutated": "False"
+      }
+    ]
+  },
+  "0137-000": {
+    "axes": [
+      {
+        "name": "wkt",
+        "options": [
+          "wkt=False",
+          "wkt=True"
+        ]
+      },
+      {
+        "name": "agg",
+        "options": [
+          "agg=False",
+          "agg={\"value\": \"min\"}",
+          "agg={\"value\": [\"min\", \"q95\"]}"
+        ]
+      }
+    ],
+    "observe": "Read the returned GeoDataFrame’s row count, `geometry` values, and columns.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "mutation": [
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "When `wkt=True`, omit the WKT column if aggregation is also requested.",
+        "property": "The returned GeoDataFrame has a `wkt` column.",
+        "guard": "x0 == 1 and x1 != 0",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "For list-valued aggregation, compute only the minimum and omit the requested q95 aggregate.",
+        "property": "The returned GeoDataFrame has a `value_q95` column.",
+        "guard": "x1 == 2",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "When aggregation is omitted, add a default aggregate of the `value` column’s minimum.",
+        "property": "The returned GeoDataFrame has a `value_min` column.",
+        "guard": "x1 == 0",
+        "original": "False",
+        "mutated": "True"
+      }
+    ]
+  },
+  "1385-000": {
+    "axes": [
+      {
+        "name": "message",
+        "options": [
+          "'plain text'",
+          "'**bold**'",
+          "'a **bold** word'",
+          "'😀 **bold**'"
+        ]
+      },
+      {
+        "name": "delimiters",
+        "options": [
+          "None (use defaults)",
+          "{'**': MessageEntityBold}"
+        ]
+      }
+    ],
+    "observe": "The plain text and entities returned by parse; then compare unparse's result with the original message.",
+    "proposals": {
+      "direct": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "mutation": [
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "0539-000": {
+    "axes": [
+      {
+        "name": "ohlc",
+        "options": [
+          "Documented example: high=[30,32,31,34,33,35,36], low=[28,29,27,30,29,32,33], close=[29,31,30,33,32,34,35]",
+          "Repeat the documented rows eight times to make a 56-row frame with the same columns"
+        ]
+      },
+      {
+        "name": "periods",
+        "options": [
+          "Omit all optional arguments (defaults 9, 26, 52, 26)",
+          "Set tenkan_period=2, kijun_period=3, senkou_period=4, chikou_period=2"
+        ]
+      }
+    ],
+    "observe": "Read the returned DataFrame's documented columns TENKAN, KIJUN, senkou_span_a, SENKOU, and CHIKOU, including their non-null values by row.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "1243-000": {
+    "axes": [
+      {
+        "name": "title",
+        "options": [
+          "'hello'",
+          "'world'"
+        ]
+      },
+      {
+        "name": "texts",
+        "options": [
+          "[]",
+          "[{'text': 'hello'}]"
+        ]
+      },
+      {
+        "name": "cache",
+        "options": [
+          "None",
+          "{}"
+        ]
+      }
+    ],
+    "observe": "The generated class name and its schema property for texts.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Use the supplied base_doc_name as the generated class name instead of a fixed name.",
+        "property": "Generated class name is 'MyDoc'.",
+        "guard": "True",
+        "original": "True",
+        "mutated": "True"
+      },
+      {
+        "change": "Treat an explicitly supplied None cache as invalid instead of creating a fresh cache.",
+        "property": "Schema generation completes without an exception.",
+        "guard": "x2 == 1",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "Preserve DocList in the generated texts schema instead of representing it as a list.",
+        "property": "The generated schema represents texts as a list.",
+        "guard": "True",
+        "original": "True",
+        "mutated": "False"
+      }
+    ]
+  },
+  "0723-000": {
+    "axes": [
+      {
+        "name": "method",
+        "options": [
+          "\"chain\" (documented default)",
+          "\"compose\""
+        ]
+      },
+      {
+        "name": "padding",
+        "options": [
+          "0 seconds",
+          "-0.5 seconds (overlap)"
+        ]
+      },
+      {
+        "name": "bg_color",
+        "options": [
+          "None (transparent background in compose mode)",
+          "(0, 0, 0) (documented black background)"
+        ]
+      }
+    ],
+    "observe": "Read the returned clip's duration, size, and pixel colors at times within each source clip's visible interval, away from boundaries.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "mutations": []
+  },
+  "1045-000": {
+    "axes": [
+      {
+        "name": "request validity",
+        "options": [
+          "valid client credentials with grant_type=client_credentials",
+          "invalid client credentials, as documented to return an OAuth2 error response"
+        ]
+      },
+      {
+        "name": "token generator output",
+        "options": [
+          "\"generated_access_token\"",
+          "\"custom_access_token\""
+        ]
+      }
+    ],
+    "observe": "Read the returned status, JSON body, and Cache-Control header.",
+    "proposals": {
+      "direct": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "mutation": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "On valid requests, return the token generator’s output without applying token modifiers.",
+        "property": "The successful response body contains the selected generated access token.",
+        "guard": "x0 == 0",
+        "original": "x1 == 0",
+        "mutated": "False"
+      },
+      {
+        "change": "Return success status even when client credentials are invalid.",
+        "property": "The response status is 200.",
+        "guard": "True",
+        "original": "x0 == 0",
+        "mutated": "True"
+      }
+    ]
+  },
+  "1145-000": {
+    "axes": [
+      {
+        "name": "command",
+        "options": [
+          "\"printf 'hello\\\\n'\" (documented shell-command pattern, completes promptly)",
+          "\"sleep 2; printf 'late\\\\n'\" (runs longer than the configured timeout)"
+        ]
+      },
+      {
+        "name": "timeout_setting",
+        "options": [
+          "Set settings.wait_command to 1 second",
+          "Set settings.wait_command to 3 seconds"
+        ]
+      },
+      {
+        "name": "slow",
+        "options": [
+          "Use the standard timeout by calling _wait_output(popen, False)",
+          "Use the slow timeout by calling _wait_output(popen, True) and set settings.wait_slow_command to 3 seconds"
+        ]
+      }
+    ],
+    "observe": "The return value of get_output for each command, and whether a timed-out process is terminated.",
+    "proposals": {
+      "direct": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ],
+      "mutation": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ]
+    },
+    "mutations": [
+      {
+        "change": "Use the slow timeout setting for standard-speed commands",
+        "property": "sleep command returns None",
+        "guard": "x0 == 1 and x1 == 0 and x2 == 0",
+        "original": "True",
+        "mutated": "False"
+      },
+      {
+        "change": "Use the standard timeout setting for slow commands",
+        "property": "sleep command returns None",
+        "guard": "x0 == 1 and x1 == 1",
+        "original": "False",
+        "mutated": "True"
+      }
+    ]
+  }
+}
