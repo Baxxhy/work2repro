@@ -1,0 +1,59 @@
+{
+  "title": "把匿名规约的行为配回原句，检查需求翻译中的遗漏和方向错误",
+  "problem": "同一个模型翻译并审查需求，可能重复同一个误解。即使两条规约不等价，也可能把两个条件对调。neural-formal-reasoning-P0060 提醒局部正确无法保证流程含义完整。已有研究 claimcheck 已把回译人与裁决人分开，LeanHardware 利用设计者反馈。我们考察没有设计者或目标实现时，能否用原文自带的对应关系发现错误。",
+  "mechanism": "沿用 llm-code-generation-I0194 将规约忠实度与程序正确性分开。优先使用文档内并列条款，缺少自然对照时才用最小语义改写。分别编译同一可观察问题的局部 Lean 规则。对比相同输入下要求、禁止和未规定的区别，保留最少能区分候选的场景。隐藏来源和代码后，从行为反向匹配打乱的句子，允许无法区分、都不符合或多项等价。原句与生成物的来源对应由系统记录，无法配回仅提示复核。可用原文独立给出的示例和签名校正，不能靠多数表决改写需求。修订仅作用在有分歧的条款。仅对有限抽象内的区别给出可检查结论。",
+  "previous_work": [
+    {
+      "title": "LeanHardware: Bringing Formal Assurance to Vibe Hardware Development from Intent to RTL via Lean 4",
+      "url": "https://arxiv.org/html/2612.05355v1",
+      "read_depth": "excerpt",
+      "source_location": "III-A、IV-A、IV-C",
+      "overlap": "执行候选解释，寻找分歧",
+      "difference": "独立核对匿名行为能否匹配原句，不调用可访问隐藏实现的答疑者。"
+    },
+    {
+      "title": "claimcheck: Measuring and Improving Specification Faithfulness",
+      "url": "https://arxiv.org/html/2610.17358v1",
+      "read_depth": "excerpt",
+      "source_location": "摘要与引言片段",
+      "overlap": "隐藏原文的反向语义验证",
+      "difference": "保留多条相近原句的对应关系，同时看一组匿名执行结果，允许歧义和未决。",
+      "evidence_id": "ev-paper-56c0887d-a2c2e76d"
+    },
+    {
+      "title": "Rethinking Mutation Testing When the Natural Language Specification Is the Program",
+      "url": "https://arxiv.org/html/2612.16085v1",
+      "read_depth": "excerpt",
+      "source_location": "摘要与引言片段",
+      "overlap": "局部改动自然语言条款",
+      "difference": "把相近条款用于发现译文失真，不生成变异程序。",
+      "evidence_id": "ev-paper-55a1a0a1-5ea9afa8"
+    },
+    {
+      "title": "Validating Autoformalized Specifications via Contrapuntal Languages",
+      "url": "https://arxiv.org/html/2610.30059v1",
+      "read_depth": "excerpt",
+      "source_location": "摘要与引言片段",
+      "overlap": "无人工判断下减少同源误解",
+      "difference": "对齐原文的条件和可执行行为，侧重区分对调与遗漏，非双语言证明等价。",
+      "evidence_id": "ev-paper-eb77a868-a23715a1"
+    }
+  ],
+  "novelty_check": {
+    "search_queries": [
+      "natural language requirement autoformalization specification validation",
+      "autoformalization specification validation",
+      "blind matching executable specifications contrastive intent"
+    ],
+    "closest_work": "claimcheck、ARTEMIS、LeanHardware、SpecMut",
+    "already_done_test": "盲回译、反例澄清、规约变异、同义一致性均有先例。单纯增加角色或改用 Lean 无法构成差异。",
+    "remaining_contribution": "考察匿名的输入与规约裁决能否恢复原文相邻条款的对应关系，并用对应错误定位应修订的条件。",
+    "unresolved_risks": "读者和翻译者可能共享偏差，近邻文本也可能有误，匿名场景可能泄露答案，部分短需求没有可用对照。",
+    "final_search": "blind matching executable specifications contrastive intent，autoformalization inverse matching contrastive execution probes",
+    "closest_outside_library": "claimcheck、BeSpec、Cunha 与 Macedo、ARTEMIS",
+    "library_web_crosscheck": "InsightPro 给出局部语义失真与分离评估的线索，公开论文核实盲回译和候选行为执行已有先例。未证明优先权。"
+  },
+  "experiment": "冻结同批需求和初译，比较直接自审、盲回译、仅检查有无差异和匿名配回原句。强消融用同一场景直接判断原句，去掉近邻。统一调用及上下文上限，独立标注者只在评测时判定未见场景，统计纠正数、改坏数、未决数与覆盖。",
+  "failure_conditions": "同场景直接判断与盲配对表现相同，或收益来自题型提示与弃答，或新增错译抵消修复。",
+  "scientific_potential": "最适合分支相似、例外和边界容易互换的公开需求。方向性检查具有可证伪价值。当前未实现、未实测。"
+}
