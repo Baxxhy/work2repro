@@ -1,0 +1,140 @@
+{
+  "steps": [
+    [
+      "call_blind_challenger",
+      true
+    ],
+    [
+      "audit_residuals",
+      true
+    ],
+    [
+      "update_shared_spec",
+      true
+    ],
+    [
+      "verify_spec_with_z3",
+      true
+    ],
+    [
+      "author_tests",
+      true
+    ],
+    [
+      "call_defender",
+      true
+    ],
+    [
+      "audit_residuals",
+      true
+    ],
+    [
+      "call_blind_challenger",
+      true
+    ],
+    [
+      "call_attacker",
+      true
+    ],
+    [
+      "run_counterfactual_probe",
+      true
+    ],
+    [
+      "audit_residuals",
+      true
+    ],
+    [
+      "call_defender",
+      true
+    ],
+    [
+      "call_blind_challenger",
+      false
+    ],
+    [
+      "call_attacker",
+      true
+    ],
+    [
+      "run_counterfactual_probe",
+      true
+    ],
+    [
+      "submit",
+      true
+    ]
+  ],
+  "law": [
+    {
+      "clause_id": "C1",
+      "quote": "The function score() must return an integer from 0 through 100 inclusive.",
+      "precondition": "True",
+      "control_factor": "score()",
+      "observable_effect": "returns an integer from 0 through 100 inclusive",
+      "necessary_predicate": "isinstance(y, int) and 0 <= y <= 100",
+      "relational_law": "isinstance(y, int) and 0 <= y <= 100",
+      "sufficient_predicate": "isinstance(y, int) and 0 <= y <= 100",
+      "optional_default_arg": null,
+      "toggle_arg": null,
+      "value_type": "int",
+      "target_symbol": "score",
+      "observable": "return",
+      "input_binding": "",
+      "domain": "True",
+      "input_type": null,
+      "input_domain": "True"
+    }
+  ],
+  "probes": [
+    {
+      "kind": "y_plus",
+      "output": "0",
+      "accepted": true
+    },
+    {
+      "kind": "y_plus",
+      "output": "100",
+      "accepted": true
+    },
+    {
+      "kind": "y_plus",
+      "output": "1",
+      "accepted": true
+    },
+    {
+      "kind": "y_plus",
+      "output": "99",
+      "accepted": true
+    },
+    {
+      "kind": "y_minus",
+      "output": "101",
+      "accepted": false
+    },
+    {
+      "kind": "y_minus",
+      "output": "-1",
+      "accepted": false
+    }
+  ],
+  "metrics": {
+    "mode": "agent",
+    "ablation": "full",
+    "cumulative_decisive": 12,
+    "executed_witnesses": 6,
+    "effective_revision": false,
+    "submit_blockers": [],
+    "steps_taken": 16,
+    "submitted_cleanly": true,
+    "verified_clauses": 1,
+    "certified_y_plus": 4,
+    "certified_y_minus": 2,
+    "remaining_blocking_conflicts": 0,
+    "quarantined_tests": 0,
+    "protected_f2p_count": 0,
+    "rollback_count": 0,
+    "spec_backtracks": 1
+  },
+  "python": "from score_api import score\n\n\ndef test_score_returns_integer_from_zero_through_one_hundred():\n    result = score()\n    assert isinstance(result, int)\n    assert 0 <= result <= 100"
+}
