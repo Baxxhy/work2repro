@@ -79,7 +79,7 @@ def identify(k):
                      for r,s in zip(t,t2) if r['answers'][0]!=s['answers'][0]]
             if delta and not any('!' in r['answers'] for r in t2):
                 cand=dict(translation=new,differences=delta[:6])
-        except (KeyError,TypeError,IndexError,ValueError):pass
+        except (KeyError,TypeError,IndexError,ValueError,SyntaxError):pass
     rec=dict(anonymous=payload,order=[a,b],matched=exact,answers=m,proposal=cand,lean_rows=t)
     save(root/'match.json',rec)
     return dict(entry=spec['entry'],quote=spec['quote'],event=spec['event'],features=spec['features'],
