@@ -1,0 +1,1891 @@
+{
+  "0001-000": {
+    "cases": [
+      {
+        "input": "h = Hashids('arbitrary salt', 16, 'abcdefghijkl0123456'); y = h.encrypt(1, 23, -1)",
+        "observe": "length of the returned string",
+        "rule": "y == 0",
+        "alternative": "y == -1",
+        "type": "int"
+      }
+    ],
+    "examples": [],
+    "differences": [
+      {
+        "values": [
+          0,
+          -1,
+          1
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 26.64,
+          "hash": "db82f18e1b718e7aada63ef6b99151d882460133403cf97e72dba7f36e163ec7"
+        },
+        {
+          "seconds": 24.38,
+          "hash": "784ba2ef6cbb39ba331c236d63f1be5186e6c64660f3e5bd2229265a8602389e"
+        },
+        {
+          "seconds": 30.18,
+          "hash": "1265418b674adf13508db1db5a512f2c9379e3322b5b323e1a1c0663e9d567bd"
+        },
+        {
+          "seconds": 26.23,
+          "hash": "ca005a697aa9bd0eb172e2da2c3db2461eb357031a3589e8e791966f61bade51"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 34.92,
+          "hash": "576098b0914e1545b1531a45d53ea58ea5fcc0bd030d650d660cfa185e00b975"
+        },
+        {
+          "seconds": 20.18,
+          "hash": "b8fdb6711d59a7a2480426dff782a03fff4eb8ca1e56cdca8865696274b173ab"
+        },
+        {
+          "seconds": 25.24,
+          "hash": "c9fa1761102c443dc95bf2873a65d045c02bfeaa370f0a3639b0ae2b14b7397c"
+        },
+        {
+          "seconds": 30.15,
+          "hash": "97dd5d6abfd0b0e20d2a1de8e30c527790b9387591c51a84390cbaaa275279da"
+        }
+      ]
+    }
+  },
+  "0008-001": {
+    "cases": [
+      {
+        "input": "kp = KeywordProcessor(); kp.add_keyword('cat', 'feline'); sentence = 'a cat!'; y = kp.extract_keywords(sentence, span_info=True)[0][2]",
+        "observe": "End index of the first extracted match",
+        "rule": "y == 5",
+        "alternative": "y == 4",
+        "type": "int"
+      },
+      {
+        "input": "kp = KeywordProcessor(case_sensitive=False); kp.add_keyword('Python', 'lang'); y = ','.join(kp.extract_keywords('PYTHON'))",
+        "observe": "Comma-joined extracted clean names",
+        "rule": "y == 'lang'",
+        "alternative": "y == ''",
+        "type": "str"
+      },
+      {
+        "input": "kp = KeywordProcessor(); kp.add_keywords_from_list(['red', 'blue']); y = ','.join(kp.extract_keywords('red blue'))",
+        "observe": "Comma-joined extracted clean names in encounter order",
+        "rule": "y == 'red,blue'",
+        "alternative": "y == 'blue,red'",
+        "type": "str"
+      }
+    ],
+    "examples": [
+      {
+        "i": 0,
+        "value": 5,
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 0,
+        "value": 4,
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 0,
+        "value": 6,
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 1,
+        "value": "lang",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 1,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 1,
+        "value": "LANG",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 2,
+        "value": "red,blue",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 2,
+        "value": "blue,red",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 2,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      }
+    ],
+    "differences": [
+      {
+        "values": [
+          5,
+          4,
+          6
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          "lang",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          "red,blue",
+          "blue,red",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 29.86,
+          "hash": "737f885c800fd4f0814482002cab78407a0a066cfbf276b7ee32e41838d28ab7"
+        },
+        {
+          "seconds": 25.48,
+          "hash": "72d105da234a9a8e31c811053674063d463c61671cb664c6e7cfb2ee2f37d43a"
+        },
+        {
+          "seconds": 30.25,
+          "hash": "27b7c7a11ab6a188093bd70f8540a3712475150f87d1370d9764b2ec99573556"
+        },
+        {
+          "seconds": 32.03,
+          "hash": "8ab5a24ee217be218046a5c50691919c1b261587e3371a7483ce62616f8947e4"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 40.32,
+          "hash": "1b9af96be2e1b647ad52e4a7039ee955271bf3b79afe178c24f116249a71771e"
+        },
+        {
+          "seconds": 40.87,
+          "hash": "e40dd3f3856664078d4b3d6991448f7dfe6f9abf0d15aa6eddc373b1f889da00"
+        },
+        {
+          "seconds": 27.37,
+          "hash": "bcb7a0a01fb1c12424d815c3a1287d1294ef0c8e9a82762986c44acb98db6dc2"
+        },
+        {
+          "seconds": 12.52,
+          "hash": "f0e7253db24e69aec5cc3e172762d48883d66aef21467f82ffb86993b11dfb6d"
+        }
+      ]
+    }
+  },
+  "0048-000": {
+    "cases": [
+      {
+        "input": "Create one TinyDB instance, call a = db.table('users'), then b = db.table('users', cache_size=500).",
+        "observe": "int(a is b)",
+        "rule": "y == 1",
+        "alternative": "y == 0",
+        "type": "int"
+      },
+      {
+        "input": "Define CustomTable as a Table subclass whose __init__ records the received cache_size and then calls super().__init__. Create db = TinyDB(storage=MemoryStorage, table_class=CustomTable), then call t = db.table('users', cache_size=7).",
+        "observe": "t.__class__.__name__ + ':' + str(t._query_cache.maxsize)",
+        "rule": "y == 'CustomTable:7'",
+        "alternative": "y == 'CustomTable:10'",
+        "type": "str"
+      },
+      {
+        "input": "Use a storage class whose close() sets a closed flag. Run `with TinyDB(storage=ThatStorage) as db: pass`, then observe the storage's closed flag after the block.",
+        "observe": "int(storage.closed)",
+        "rule": "y == 1",
+        "alternative": "y == 0",
+        "type": "int"
+      }
+    ],
+    "examples": [
+      {
+        "i": 0,
+        "value": 1,
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 0,
+        "value": 0,
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 1,
+        "value": "CustomTable:7",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 1,
+        "value": "CustomTable:10",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 1,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 2,
+        "value": 1,
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 2,
+        "value": 0,
+        "verdict": "reject",
+        "actual": "reject"
+      }
+    ],
+    "differences": [
+      {
+        "values": [
+          1,
+          0,
+          2
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          "CustomTable:7",
+          "CustomTable:10",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          1,
+          0,
+          2
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 40.48,
+          "hash": "76fa310fa24d0f51050cd4d8f2c42adb9edb668953c888b2656022166c2bee56"
+        },
+        {
+          "seconds": 30.66,
+          "hash": "4fb311b34519bf866a6836f3983239bc6e9a082c77236ebbc35eae6080ac95b9"
+        },
+        {
+          "seconds": 30.37,
+          "hash": "d88887a53191003bff768f2a32591ee75f9faad0d012a5f9372909dbd50c936c"
+        },
+        {
+          "seconds": 30.92,
+          "hash": "a036e1ed3cceba6f67cb99b6febd82f2e55d575e3f5842421203674273c1bae5"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 25.04,
+          "hash": "ed4ee3f882f462bee317fb9555fc0db16552bde0cfe2a6794d2a2f88461e8b4d"
+        },
+        {
+          "seconds": 28.31,
+          "hash": "2aa9398978bde529f400bbf51ab165c148d816270fa20882f9dbb947e0d58e7a"
+        },
+        {
+          "seconds": 27.28,
+          "hash": "13d5b284e07d8d42a9f26a01245ede02f6294b2e0059dffaafd92e39b361d05b"
+        },
+        {
+          "seconds": 27.24,
+          "hash": "75898ba99182f823cbeea6bc9ed32f4925948e5e38ffd7977bdb00e58bc840bb"
+        }
+      ]
+    }
+  },
+  "0056-000": {
+    "cases": [
+      {
+        "input": "@dataclass class Child: value: int\n@dataclass class Parent: child: Child\nCall from_dict(Parent, {\"child\": {\"value\": 7}}) with default config.",
+        "observe": "The value of result.child.value.",
+        "rule": "True",
+        "alternative": "False",
+        "type": "int"
+      }
+    ],
+    "examples": [
+      {
+        "i": 0,
+        "value": 7,
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 0,
+        "value": 8,
+        "verdict": "allow",
+        "actual": "reject"
+      }
+    ],
+    "differences": [
+      {
+        "values": [
+          7,
+          8
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      }
+    ],
+    "updated": [
+      {
+        "i": 0,
+        "old": "y == 7",
+        "new": "True"
+      }
+    ],
+    "calls": {
+      "self": [
+        {
+          "seconds": 24.89,
+          "hash": "f4cd0e8832695727a297db4eff98c47de3403deca02a933e66abfd2544e0b29a"
+        },
+        {
+          "seconds": 30.47,
+          "hash": "d49a95979dedc96f321740c6c634dea47bf4f1237c1c5b0633476ef473c1e340"
+        },
+        {
+          "seconds": 25.23,
+          "hash": "cf71025773b9b64be121c6c45625fe4c1991e6f27a9a06d5a1979bdb98e05a51"
+        },
+        {
+          "seconds": 31.1,
+          "hash": "d6e5a5fab0e1e72850fb80cd5d2dadc1e502ecc1db7a600a868e9cee7ad05cae"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 11.08,
+          "hash": "f2bb4b6cb56127999170409052574587f19960aeafe037fb181fb8fea1316a78"
+        },
+        {
+          "seconds": 24.5,
+          "hash": "517bf757493b98be8832df7c32bf907a79340a549ad8454e39696c0985e09bc6"
+        },
+        {
+          "seconds": 26.21,
+          "hash": "296c167743a4192bfaac68f61e06100e11f7f94282f0f613584ebfb58c35130a"
+        },
+        {
+          "seconds": 37.57,
+          "hash": "bd9e57ec2374823d0f2774cb0485445c3b272414f7a9de2db7e6af2314036478"
+        }
+      ]
+    }
+  },
+  "0255-001": {
+    "cases": [
+      {
+        "input": "Call emojize(\":thumbs_up:|:not_a_real_emoji:\") with defaults. Observe the full returned string.",
+        "observe": "The returned string",
+        "rule": "y == '👍|:not_a_real_emoji:'",
+        "alternative": "y == '👍|'",
+        "type": "str"
+      },
+      {
+        "input": "Call emojize(\":red_heart:\", variant=\"emoji_type\"). Observe the Unicode code points of the returned string as lowercase hexadecimal values joined by commas.",
+        "observe": "Returned code points joined by commas",
+        "rule": "y == '2764,fe0f'",
+        "alternative": "y == '2764,fe0e'",
+        "type": "str"
+      },
+      {
+        "input": "Call emojize(\"__thumbs_up__\", delimiters=(\"__\", \"__\")). Observe the returned string.",
+        "observe": "The returned string",
+        "rule": "y == '👍'",
+        "alternative": "y == '__thumbs_up__'",
+        "type": "str"
+      }
+    ],
+    "examples": [
+      {
+        "i": 0,
+        "value": "👍|:not_a_real_emoji:",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 0,
+        "value": "👍|",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 0,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 1,
+        "value": "2764,fe0f",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 1,
+        "value": "2764,fe0e",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 1,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 2,
+        "value": "👍",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 2,
+        "value": "__thumbs_up__",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 2,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      }
+    ],
+    "differences": [
+      {
+        "values": [
+          "\\u{1f44d}|:not_a_real_emoji:",
+          "\\u{1f44d}|",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          "2764,fe0f",
+          "2764,fe0e",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          "\\u{1f44d}",
+          "__thumbs_up__",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 29.74,
+          "hash": "4f4cb92a28775a81ad920031f23e4abb336e958e1b5c252cf3b27c5d09124acb"
+        },
+        {
+          "seconds": 31.59,
+          "hash": "e450251d9d89db070af56abf3df9e2fb17ec0851095a122c14d6d4aee2810f90"
+        },
+        {
+          "seconds": 24.15,
+          "hash": "7c44dc11d8a66f403c7091594822831ed85fcb38b4ccc20710b1297b0d3d66b5"
+        },
+        {
+          "seconds": 31.55,
+          "hash": "473e300bef5e7cb2782c96185f819105b8e98b4c15902e79bee7200bae3cb866"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 24.94,
+          "hash": "9755d8fc6f22523d0ed79b319fa6c37f83a663fa683cb432060624d52318cc67"
+        },
+        {
+          "seconds": 30.92,
+          "hash": "f60547033ca8162c0c5c28db97bb6aef9f620924772b3eec57cab51fb0d87370"
+        },
+        {
+          "seconds": 19.82,
+          "hash": "d25646248ee9c896f43921d524e026602c96f6e2cc5e02c2e0265eaf35f743ef"
+        },
+        {
+          "seconds": 18.98,
+          "hash": "beb1182c7a24546cac6431e4a717f7b0feb97de1a0047a36c2c40fd63bbedbfd"
+        }
+      ]
+    }
+  },
+  "0627-000": {
+    "cases": [
+      {
+        "input": "s1 = make_sentinel(name='MISSING'); s2 = make_sentinel(name='MISSING'); y = (s1 is s2)",
+        "observe": "Whether the two returned objects are identical",
+        "rule": "y == False",
+        "alternative": "y == True",
+        "type": "bool"
+      },
+      {
+        "input": "s = make_sentinel(name='ABSENT'); y = str(s)",
+        "observe": "The sentinel's string representation",
+        "rule": "y == 'ABSENT'",
+        "alternative": "y != 'ABSENT'",
+        "type": "str"
+      },
+      {
+        "input": "def build():\n    return make_sentinel(name='LOCAL', var_name='_LOCAL')\ntry:\n    build()\nexcept Exception as e:\n    y = type(e).__name__\nelse:\n    y = 'normal'",
+        "observe": "Exception class name, or 'normal' if no exception occurs",
+        "rule": "y == 'ValueError'",
+        "alternative": "y == 'TypeError'",
+        "type": "str"
+      }
+    ],
+    "examples": [
+      {
+        "i": 0,
+        "value": false,
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 0,
+        "value": true,
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 2,
+        "value": "ValueError",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 2,
+        "value": "TypeError",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 2,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 2,
+        "value": "normal",
+        "verdict": "reject",
+        "actual": "reject"
+      }
+    ],
+    "differences": [
+      {
+        "values": [
+          false,
+          true
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          "ABSENT",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          "ValueError",
+          "TypeError",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 30.51,
+          "hash": "193dd1173f65449615b782b2e6bf74fe9f25a6d76ad47d46e73ce0ae7e20e046"
+        },
+        {
+          "seconds": 34.64,
+          "hash": "598b10c1cc6e4344699da14bdeec4aed222be7553efe89f558003a440006456c"
+        },
+        {
+          "seconds": 25.55,
+          "hash": "759d799ae5de14ae9feefc539ac30505e1935a566a69f6d3634ca70681e99c98"
+        },
+        {
+          "seconds": 30.64,
+          "hash": "4ff0069083eac66a630874bab49807722b245b52d7ad663eb9ebf44b99977acd"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 60.98,
+          "hash": "e0ca7fd30024791e1b40b40b6bb4b00138408a4a6432d727b6f1e291024c2a56"
+        },
+        {
+          "seconds": 41.34,
+          "hash": "172c9d479ad265a4f551f7dd757d67f873296010d9abf7be4789ca91a3c558ea"
+        },
+        {
+          "seconds": 37.1,
+          "hash": "81dbb8c829dd27fe5169cfa2ecf906b71c21511714cbc1763ab59519ea7f28de"
+        },
+        {
+          "seconds": 14.08,
+          "hash": "c43811178bad5cf5366dbd3ae285106bde982ac35ca0110bed6da7ec3153af05"
+        }
+      ]
+    }
+  },
+  "1208-000": {
+    "cases": [
+      {
+        "input": "Statement('  -- note\\nSELECT 1').get_type()",
+        "observe": "returned string",
+        "rule": "y == 'SELECT'",
+        "alternative": "y == 'UNKNOWN'",
+        "type": "str"
+      },
+      {
+        "input": "Statement('WITH c AS (SELECT 1) SELECT 2').get_type()",
+        "observe": "returned string",
+        "rule": "y == 'SELECT'",
+        "alternative": "y == 'WITH'",
+        "type": "str"
+      },
+      {
+        "input": "Statement('insert INTO t VALUES (1)').get_type()",
+        "observe": "returned string",
+        "rule": "y == 'INSERT'",
+        "alternative": "y == 'insert'",
+        "type": "str"
+      }
+    ],
+    "examples": [
+      {
+        "i": 0,
+        "value": "SELECT",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 0,
+        "value": "UNKNOWN",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 0,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 0,
+        "value": "select",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 1,
+        "value": "SELECT",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 1,
+        "value": "WITH",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 1,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 1,
+        "value": "UNKNOWN",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 2,
+        "value": "INSERT",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 2,
+        "value": "insert",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 2,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      }
+    ],
+    "differences": [
+      {
+        "values": [
+          "SELECT",
+          "UNKNOWN",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          "SELECT",
+          "WITH",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          "INSERT",
+          "insert",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 19.58,
+          "hash": "8913f89d1bd02689c0a08bb3b62a8e9bd2a308562254f11a5b9aff170a8ef96d"
+        },
+        {
+          "seconds": 21.42,
+          "hash": "70d406709771fd37dd76f7f7ebc09bda3ddb6937b9803a40d51be8c2169aa185"
+        },
+        {
+          "seconds": 30.23,
+          "hash": "f2604954b7d7d85ef8edea606ccc8ba31068ecdd7974db8ea1dbca76fb9fb462"
+        },
+        {
+          "seconds": 25.8,
+          "hash": "0e4902315d7e1236500cf75c62885cde750b603175390ee3e404fa8ecf337381"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 19.53,
+          "hash": "5ac9ce33a99f0a2573a3a59ae7d7a170f28a924c00c9e5742255d50d4e3f4702"
+        },
+        {
+          "seconds": 41.57,
+          "hash": "0d1b47e1f015f5d17ea8d3d6bd1e9d874a4ff497ff20afa34f765e7accba56e4"
+        },
+        {
+          "seconds": 21.15,
+          "hash": "cd1bc589fe5dad6843c04737be946df8c841346f6b977d66170b0d7deb440746"
+        },
+        {
+          "seconds": 18.98,
+          "hash": "a530c382d0a394a443125cae33e0b75e4eebc5006507a88e9fbb521bae192c1e"
+        }
+      ]
+    }
+  },
+  "1232-000": {
+    "cases": [
+      {
+        "input": "Call `chunked([1, 2, 3, 4], 3, strict=True)` and fully consume the iterator; observe the exception class name, or `normal` if no exception occurs.",
+        "observe": "Exception class name, or `normal` if iteration completes without an exception.",
+        "rule": "y == \"ValueError\"",
+        "alternative": "y == \"TypeError\"",
+        "type": "str"
+      },
+      {
+        "input": "Call `chunked([1, 2], None, strict=True)` and fully consume the iterator; observe the exception class name, or `normal` if no exception occurs.",
+        "observe": "Exception class name, or `normal` if iteration completes without an exception.",
+        "rule": "y == \"ValueError\"",
+        "alternative": "y == \"normal\"",
+        "type": "str"
+      },
+      {
+        "input": "Fully consume `chunked([1, 2, 3, 4, 5], 3)`; observe the comma-joined elements of the final chunk.",
+        "observe": "Comma-joined elements of the final chunk.",
+        "rule": "y == \"4,5\"",
+        "alternative": "y == \"4,5,6\"",
+        "type": "str"
+      }
+    ],
+    "examples": [
+      {
+        "i": 0,
+        "value": "ValueError",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 0,
+        "value": "TypeError",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 0,
+        "value": "normal",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 0,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 1,
+        "value": "ValueError",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 1,
+        "value": "normal",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 1,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 2,
+        "value": "4,5",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 2,
+        "value": "4,5,6",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 2,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      }
+    ],
+    "differences": [
+      {
+        "values": [
+          "ValueError",
+          "TypeError",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          "ValueError",
+          "normal",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          "4,5",
+          "4,5,6",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 41.5,
+          "hash": "69497b79981a5da64b19e36ea7c3b2019ee8529a4af9c6d2a7dd7b502f25c15d"
+        },
+        {
+          "seconds": 28.27,
+          "hash": "d3a4a354db297c0f5236d95dc2c70773d1d6573256398d84745929de0f3cabfa"
+        },
+        {
+          "seconds": 11.59,
+          "hash": "9267976639810f9334ad7759a85efe0c1cbaf2baafba1506774c19f14bf7628b"
+        },
+        {
+          "seconds": 17.98,
+          "hash": "5fabe48f67cf18fa5174a593cb027afb8ef6e0e16fa813119ea364ba19fdab8e"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 37.21,
+          "hash": "d74f9f27b4dc3a6ceece4523b7c7e99f5d750aabb2315b3a7651643edd389f65"
+        },
+        {
+          "seconds": 25.29,
+          "hash": "39f363567e6d5b046bfa6459e80fbf2f1b3c057aa3c26e93f9a59bbc5901a04c"
+        },
+        {
+          "seconds": 15.56,
+          "hash": "2481a6180821dbea458cf586bf1cd36f79e728879b6555062ccda39dada57b0d"
+        },
+        {
+          "seconds": 19.01,
+          "hash": "ab5dc26481e984387911c0ef2e07a572801bc547a4353ca5626c2e1d5e3f3cc3"
+        }
+      ]
+    }
+  },
+  "astropy__astropy.b0db0daa.test_compression_failures.48dc420b.lv1_S8": {
+    "cases": [
+      {
+        "input": "Create h = Header(); set h['COUNT'] = 0; call h.get('COUNT', 9); observe y as the returned value.",
+        "observe": "The returned value.",
+        "rule": "y == 0",
+        "alternative": "y == 9",
+        "type": "int"
+      },
+      {
+        "input": "Create h = Header(); call h.get('MISSING', 9); observe y as the returned value.",
+        "observe": "The returned value.",
+        "rule": "y == 9",
+        "alternative": "y is None",
+        "type": "int"
+      }
+    ],
+    "examples": [
+      {
+        "i": 0,
+        "value": 0,
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 0,
+        "value": 9,
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 0,
+        "value": 1,
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 0,
+        "value": 2,
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 1,
+        "value": 9,
+        "verdict": "allow",
+        "actual": "allow"
+      }
+    ],
+    "differences": [
+      {
+        "values": [
+          0,
+          9,
+          1
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [],
+        "solved": false,
+        "different": false,
+        "error": "unsupported expression"
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 20.16,
+          "hash": "86e29e8856c5f3af7ec70a09139c164424e75594e5293fd6a257da2aaf8e5b91"
+        },
+        {
+          "seconds": 37.49,
+          "hash": "81a49b580f5a5bf6fb5e49204bc58509ddae7e06531bea8c4358e7beb66e25c0"
+        },
+        {
+          "seconds": 15.68,
+          "hash": "1cd56d5338c2b26bba9a46f64ed96913a8274ffc4cdd8dc2d33af115ae52009f"
+        },
+        {
+          "seconds": 19.52,
+          "hash": "4a15f5514cf00d9eed759b50664225cc4b0b74b206ac8714ade45e5edd6207e2"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 19.68,
+          "hash": "1712bae2da21f585108fc3945928f48359ec9769ae8933666b5eda3c07d4a9dd"
+        },
+        {
+          "seconds": 38.49,
+          "hash": "30998624ab5a85c098541f606ac804936a3089d45b3f5add5636d458eae0f74c"
+        },
+        {
+          "seconds": 14.02,
+          "hash": "add0eae08a8cb5bd97a1c6ca934c9a97a33e1aca5f48c194515adeca3907d523"
+        },
+        {
+          "seconds": 20.14,
+          "hash": "2bbcf826b44cc650b5903516ef1438729abfb07a7461267949d390ed23a9fcac"
+        }
+      ]
+    }
+  },
+  "mlflow__mlflow.93dab383.test_genai_metrics.5f107830.lv1_S8": {
+    "cases": [
+      {
+        "input": "_format_args_string(None, eval_values={}, indx=0); observe the returned string",
+        "observe": "returned string",
+        "rule": "y == ''",
+        "alternative": "y != ''",
+        "type": "str"
+      }
+    ],
+    "examples": [
+      {
+        "i": 0,
+        "value": "",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 0,
+        "value": "\\u{0}",
+        "verdict": "reject",
+        "actual": "reject"
+      }
+    ],
+    "differences": [
+      {
+        "values": [
+          "",
+          "\\u{0}"
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 24.87,
+          "hash": "5102f51bf36ab8591a346b70df876973e644bf6266ef6e1af00e8b08b4c49496"
+        },
+        {
+          "seconds": 37.4,
+          "hash": "08670987880d4e934dea2386c07deeeff80a6a4858447d5dc6825f1e9cfd6bbd"
+        },
+        {
+          "seconds": 27.29,
+          "hash": "a57b11ba71e1c5c7e7cbc6d70ff4181bcb70f6b41e3f127fbdff4d4cf4ac3f43"
+        },
+        {
+          "seconds": 18.88,
+          "hash": "0003135b246292e458f78621ecffd4a72760358d49df345564b7d007b4daf4ba"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 30.4,
+          "hash": "762ad4ab0f1bd0200d85628e7c097ffb6bbf16ba9143e00405722af2b531175d"
+        },
+        {
+          "seconds": 26.55,
+          "hash": "95c0b408448fd8ad801bf046f3b3ceb0ad4ea6916537dcbc8909749e3bbf7751"
+        },
+        {
+          "seconds": 15.81,
+          "hash": "1fde38ff607ac138f72f0d2ff17f1574cbb3c3d58bf2f3f9dcccf56bb4a04f9c"
+        },
+        {
+          "seconds": 21.54,
+          "hash": "bc8502dd62cc0ad8845223eea31bf21e943fe1caf534c6b9c75a8ed5dc2464d4"
+        }
+      ]
+    }
+  },
+  "mwaskom__seaborn.7001ebe7.test_plot.b645d353.lv1_S41": {
+    "cases": [
+      {
+        "input": "Create a Plot with two x variables and one y variable, then call `plot.pair(x=[\"a\", \"b\"], y=[\"c\"], cross=False)`. Observe the exception class name, or `normal` if no exception is raised.",
+        "observe": "exception class name or `normal`",
+        "rule": "y == \"ValueError\"",
+        "alternative": "y == \"normal\"",
+        "type": "str"
+      }
+    ],
+    "examples": [
+      {
+        "i": 0,
+        "value": "ValueError",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 0,
+        "value": "normal",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 0,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      }
+    ],
+    "differences": [
+      {
+        "values": [
+          "ValueError",
+          "normal",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 29.96,
+          "hash": "b09db954dae881745aab3e15f549498fbbb9f09494a613afe423b4d224cd97cb"
+        },
+        {
+          "seconds": 29.05,
+          "hash": "33af10cf6c49c096e48dab853420d400b5ad7a6bf8669d465c012821d660c2ef"
+        },
+        {
+          "seconds": 14.54,
+          "hash": "ec65b840674ff924dc08f7027e2cb043d390df6c1f6ee3876b19003ffc8ccbbf"
+        },
+        {
+          "seconds": 26.65,
+          "hash": "450f08311f6e8e034129394149aa25f614eedbea57b79d3bd7de5ecdbc51efad"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 14.49,
+          "hash": "0bde49eb01b349d78c127484ec619b3a19195e8ce641d5f7540595c3131f0f13"
+        },
+        {
+          "seconds": 25.42,
+          "hash": "31140b03aefd87560118f53c1a82873c4d82d526e9b784af3c1a22c1b71b973a"
+        },
+        {
+          "seconds": 19.94,
+          "hash": "c7d010fa3d57a68e176513a1f5a636a7853c01095d016bb1055201688de17463"
+        },
+        {
+          "seconds": 14.9,
+          "hash": "44d02fd1c81c6cc17f63909bd914fbaea46fb100ed8eef799c0c66d1db627b2e"
+        }
+      ]
+    }
+  },
+  "pandas-dev__pandas.82fa2715.test_concat.ebe5de39.lv1_S10": {
+    "cases": [
+      {
+        "input": "a = pd.DataFrame({'v':[1]}, index=['b']); b = pd.DataFrame({'v':[2]}, index=['a']); r = pd.concat([a,b], axis=1, sort=True); y = ','.join(r.index)",
+        "observe": "Comma-joined labels in r.index order",
+        "rule": "y == 'a,b'",
+        "alternative": "y == 'b,a'",
+        "type": "str"
+      },
+      {
+        "input": "a = pd.DataFrame({'v':[1]}, index=pd.to_datetime(['2020-01-02'])); b = pd.DataFrame({'v':[2]}, index=pd.to_datetime(['2020-01-01'])); r = pd.concat([a,b], axis=1, join='outer', sort=False); y = ','.join(r.index.strftime('%Y-%m-%d'))",
+        "observe": "Comma-joined date labels in r.index order",
+        "rule": "y == '2020-01-01,2020-01-02'",
+        "alternative": "y == '2020-01-02,2020-01-01'",
+        "type": "str"
+      }
+    ],
+    "examples": [
+      {
+        "i": 0,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 1,
+        "value": "2020-01-01,2020-01-02",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 1,
+        "value": "2020-01-02,2020-01-01",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 1,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      }
+    ],
+    "differences": [
+      {
+        "values": [
+          "a,b",
+          "b,a",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          "2020-01-01,2020-01-02",
+          "2020-01-02,2020-01-01",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 24.2,
+          "hash": "1609f4535752c16031d108b296f6f97bedb01843807072f779ab9b845ec9fbea"
+        },
+        {
+          "seconds": 22.55,
+          "hash": "a0e9fc287c66be150c1561a8b3f640905eb920eb03b4ea81fa8b3cf5076654c5"
+        },
+        {
+          "seconds": 21.58,
+          "hash": "ae23e45ed46b05b4d92437c3a5291cf6d94221f3cc3c2023f29d4a285705e797"
+        },
+        {
+          "seconds": 25.06,
+          "hash": "69342d309344c12e8c3bcc2b5a93f2f7ca63b771d20f5c81505a8f199f41fc62"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 25.13,
+          "hash": "b60061dc25466d500dfa9e364560cf1282de7e9c21006cbcc91b04acfe9e1afb"
+        },
+        {
+          "seconds": 28.21,
+          "hash": "6e14dec09122041f5035419bf464458536fffe1e68306fe2bc87efde772f5ed4"
+        },
+        {
+          "seconds": 23.05,
+          "hash": "bbdb48979d89e17f4e2fe8303e78ef7c5f6d4b90ddd56b4c1adf6a4b35ba94b3"
+        },
+        {
+          "seconds": 20.17,
+          "hash": "fe41bd763cc234b787a85a43e6fbd65e9877ffa914a0d8c6e82f01671373d199"
+        }
+      ]
+    }
+  },
+  "pydantic__pydantic.e1dcaf9e.test_deprecated_fields.40a2ec54.lv1_S18": {
+    "cases": [
+      {
+        "input": "Define a Pydantic model with `width: float` and `@computed_field(alias='the magic number')` on an `area` property returning `width * width`. Construct it with `width=2.0`, then call `model_dump(by_alias=True)` and read the ordered key list as a comma-joined string.",
+        "observe": "Comma-joined ordered keys from `model_dump(by_alias=True)`.",
+        "rule": "y == 'width,the magic number'",
+        "alternative": "y == 'width,area'",
+        "type": "str"
+      }
+    ],
+    "examples": [
+      {
+        "i": 0,
+        "value": "width,the magic number",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 0,
+        "value": "width,area",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 0,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      }
+    ],
+    "differences": [
+      {
+        "values": [
+          "width,the magic number",
+          "width,area",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 25.99,
+          "hash": "98bf7c97cc73e422260feacf1a44b6ad1e6190a92664ee5df8407fb2d11798fd"
+        },
+        {
+          "seconds": 30.67,
+          "hash": "4cfaeeddb594fc9ab542e08351ececd1663f5e9a0de12d9cdc8a6338c44527a1"
+        },
+        {
+          "seconds": 20.96,
+          "hash": "653361518ed0c215e7cfe634a55c13e164e25752cf574cf77375c80a863b6082"
+        },
+        {
+          "seconds": 13.9,
+          "hash": "a9b0f7d180e5bc1e69f1f58b8e2976d8169fe1998dd17fb5b53cac9414a267d8"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 35.87,
+          "hash": "f31748f5aa873c32fd459933bba51ac5998f1e11b8e6ea66b489ce38da04cb26"
+        },
+        {
+          "seconds": 15.46,
+          "hash": "f9c6a85d8e6b238f3f3cf8264479a5cf1e890daf9da38259a6cc2f681b0c0143"
+        },
+        {
+          "seconds": 25.44,
+          "hash": "ee206eabfcb915ecbd0b5f28f38e8c81dbdb26d2e9a5770a9a45a407f761afbf"
+        },
+        {
+          "seconds": 25.6,
+          "hash": "bf0fd12fe2278f19f7491badb084e565c789a2fc7f29fb0575d43869653a2707"
+        }
+      ]
+    }
+  },
+  "pytest-dev__pytest.68016f0e.raises_group.c28bf36a.lv1_S3": {
+    "cases": [
+      {
+        "input": "unescape(r'\\+')",
+        "observe": "the returned string",
+        "rule": "y == '+'",
+        "alternative": "y == '\\\\+'",
+        "type": "str"
+      }
+    ],
+    "examples": [
+      {
+        "i": 0,
+        "value": "+",
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 0,
+        "value": "\\+",
+        "verdict": "reject",
+        "actual": "reject"
+      },
+      {
+        "i": 0,
+        "value": "",
+        "verdict": "reject",
+        "actual": "reject"
+      }
+    ],
+    "differences": [
+      {
+        "values": [
+          "+",
+          "\\+",
+          ""
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 25.36,
+          "hash": "2531a070b309ac0c7ed88cfdd923db27a6f057048a288177d9b0e56829f47fcf"
+        },
+        {
+          "seconds": 26.34,
+          "hash": "ef5b70bf20e6b7bcf8e2fc236cbe561e2e948d3da374963ed684efd1498bd883"
+        },
+        {
+          "seconds": 21.33,
+          "hash": "8ce0ee59ead654d1941264717060ad96d1c8dead7cc758ad5069fdcf9a4047a3"
+        },
+        {
+          "seconds": 24.5,
+          "hash": "367e3d069f2a5c73bbe201884992e5d67b3093c1b6d720441a03d5bc4f478f01"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 18.99,
+          "hash": "94878e2041e8057cac2371c6309c1980b0e1452a5d69021c8eaf8e6a2a0a405f"
+        },
+        {
+          "seconds": 18.37,
+          "hash": "b779bb693f9348c68898adcb1d49fc0c7b8ffd0146699cf11da65d33701fd631"
+        },
+        {
+          "seconds": 17.15,
+          "hash": "2db86ee193c186282c1db765d60fb08f2df092cce784bc4583ec0925b4af3806"
+        },
+        {
+          "seconds": 19.92,
+          "hash": "34ec35ee3a573f3322637e8ad69a34d33dca9e3540bd2dc136fa6616d48a7fed"
+        }
+      ]
+    }
+  },
+  "scikit-learn__scikit-learn.5741bac9.test_predict_error_display.11cc0c3a.lv1_S20": {
+    "cases": [
+      {
+        "input": "Create a PredictionErrorDisplay instance named display with valid regression data, then call result = display.plot() with no ax argument. Record whether result is display.",
+        "observe": "result is display",
+        "rule": "y is True",
+        "alternative": "y is False",
+        "type": "bool"
+      }
+    ],
+    "examples": [],
+    "differences": [
+      {
+        "values": [],
+        "solved": false,
+        "different": false,
+        "error": "<class 'ast.Is'>"
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 24.02,
+          "hash": "923fa34e6a34dfd6d96409974b76a6c17b018147ba7ca986dcf39d9c7b225521"
+        },
+        {
+          "seconds": 29.49,
+          "hash": "61844159acd3aa0a4908a78a5e9a76708cd891912c612878ec00bcc0dabd2c65"
+        },
+        {
+          "seconds": 30.89,
+          "hash": "7a2f1c1b09c43e87eb298065091cea2258e855761cf977479e3372599eb626ca"
+        },
+        {
+          "seconds": 41.87,
+          "hash": "b2b9530c16e7fadf7217af52ee2472c5e0a8d6770b82900c47d7d4c0252142ed"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 17.91,
+          "hash": "dea9a1b5428bd2399426a83f688e8814ecb7a73c5ee3724f312870c630d06c0c"
+        },
+        {
+          "seconds": 32.9,
+          "hash": "c240ca586a2f5ece15f26d15b36714df45f92d70b67637996664b3e85d57cc9e"
+        },
+        {
+          "seconds": 24.5,
+          "hash": "3cc7d8c7a184014d82160ee08b1f24b2e87900331b94b1f3a9ae84d90e2d4144"
+        },
+        {
+          "seconds": 20.16,
+          "hash": "5894f1826add01e635c5ec24dd653a1bd2e2b50ac68ece04779fba77a8fd58e4"
+        }
+      ]
+    }
+  },
+  "sympy__sympy.c1097516.test_puiseux.cd575f09.lv1_S22": {
+    "cases": [
+      {
+        "input": "Construct a PuiseuxPoly in variable x with the single term 2*x**2 and call repr(poly).",
+        "observe": "Whether the repr contains the substring \"x**2\" without parentheses around 2",
+        "rule": "y == True",
+        "alternative": "y == False",
+        "type": "bool"
+      },
+      {
+        "input": "Construct a PuiseuxPoly in variable x with the single term x**(-1) and call repr(poly).",
+        "observe": "Whether the repr contains the substring \"x**(-1)\"",
+        "rule": "y == True",
+        "alternative": "y == False",
+        "type": "bool"
+      },
+      {
+        "input": "Construct a PuiseuxPoly in variable x with terms x and constant 3, then call repr(poly).",
+        "observe": "Whether the repr contains the substring \"1*x\"",
+        "rule": "y == False",
+        "alternative": "y == True",
+        "type": "bool"
+      }
+    ],
+    "examples": [
+      {
+        "i": 2,
+        "value": false,
+        "verdict": "allow",
+        "actual": "allow"
+      },
+      {
+        "i": 2,
+        "value": true,
+        "verdict": "reject",
+        "actual": "reject"
+      }
+    ],
+    "differences": [
+      {
+        "values": [
+          true,
+          false
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          true,
+          false
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      },
+      {
+        "values": [
+          false,
+          true
+        ],
+        "solved": true,
+        "directions": [
+          "original_only",
+          "changed_only",
+          "allowed",
+          "forbidden"
+        ],
+        "different": true
+      }
+    ],
+    "updated": [],
+    "calls": {
+      "self": [
+        {
+          "seconds": 30.86,
+          "hash": "a00d036156945e807c0f2de570da36692508f20556f5278a43f15bd25b1fd9b7"
+        },
+        {
+          "seconds": 16.57,
+          "hash": "8c91a7c855be1798bd5018cf65e63cd824eaadeed7392b4b87bc12f6e38d0e3c"
+        },
+        {
+          "seconds": 25.47,
+          "hash": "ab30404471fde3df6ff40678783cf04564cb70a1ec4e2c044d311cce1d3d636c"
+        },
+        {
+          "seconds": 25.58,
+          "hash": "a9ce54a89ef5dcc0d779a2816d7515f827af8f50c7b03e33edc5f7b08451efda"
+        }
+      ],
+      "full": [
+        {
+          "seconds": 19.37,
+          "hash": "4d4de23143973e65790326db49129f7906b281bd4fe0bd3b35a935a60e09367e"
+        },
+        {
+          "seconds": 30.22,
+          "hash": "b15b4b257475e96df9e7f995589b55a5c51a2e3cf5ad8046f13a9ec4b3aa4804"
+        },
+        {
+          "seconds": 29.1,
+          "hash": "b252c9e73b2a6576e7bfb775a074b799696781fd77336611089dd716ec96b56b"
+        },
+        {
+          "seconds": 33.44,
+          "hash": "8fbc35189f72362662543948dc0704563855cb35641e96b819875fad3a90e19a"
+        }
+      ]
+    }
+  }
+}
