@@ -63,9 +63,6 @@ class Agent(CodexAdapter):
                 code=ordinary(session,prompt_text,guide)
             else:
                 from agents import generate
-                if os.getenv("PRIOR"):
-                    from checkpoint import restore
-                    restore(session,Path(os.environ["PRIOR"])/out.name/"raw"/dest.name)
                 code=generate(session,task.instance_id.split('.')[0],spec.spec["text"],spec.case_contract,guide)
             (dest/"final.py").write_text(code)
             cert=SpecCertificate(description=method+" frozen certificate",code=code)

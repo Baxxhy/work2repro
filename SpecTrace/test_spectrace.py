@@ -4,91 +4,129 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+
 import agents
-import witness
-import replay
 
-class TestMechanisms(unittest.TestCase):
-    def test_witness(self):
-        for rule,vals,expect in [
-            ("dedup",([1,2,1],None),["duplicate"]),
-            ("dedup",([1,2],None),[]),
-            ("override",(2,2),["default"]),
-            ("override",(3,2),["override"]),
-            ("left_join",([1,2],[1]),["unmatched","matched"]),
-            ("equality",([1,2,3],[1,9,3]),["only-1"]),
-            ("equality",([1,2,3],[1,9,0]),[])]:
-            self.assertEqual(witness.holds(dict(rule=rule,width=3),(True,*vals)),expect)
-            self.assertEqual(witness.holds(dict(rule=rule,width=3),(False,*vals)),[])
+SPEC = "Return either 'yes' or 'no'."
+PROP = dict(quote=SPEC, claim="selection", inputs="n", pre="x['n'] > 0",
+            focus="x['n'] == 2", stimulus="choose two", channel="return",
+            method="", count=0, field="value", observation="response", op="one_of",
+            expect="['yes','no']", rival="'maybe'")
+MODULE = """
+_milestones={'P0':'route'}
+def route(n): return 'yes'
+def process(n): return route(n) if n == 2 else 'yes'
+target = process
+def build_cases():
+    for n in [1,2]:
+        yield {'args':(n,), 'kwargs':{}}
+def _inputs(case): return {'n':case['args'][0]}
+def _extra(case,value,error): return {}
+"""
 
-    def test_expansion(self):
-        p=[dict(id="P",rule="boundary")]
-        src="def build_cases():yield dict(args=(0,),kwargs={})"
-        env={}
-        exec(src,env)
-        def measure():
-            return witness.measure(p,abs,env["build_cases"],lambda c:{"P":(True,c["args"][0],0)})
-        result=measure()
-        self.assertEqual(len(result["missing"]),2)
-        exec(witness.expand(src,result["edits"]),env)
-        self.assertFalse(measure()["missing"])
 
-    def test_bidirectional(self):
-        text="Returns either 'red' or 'blue'."
-        allowed=replay.alternatives(text,dict(quote=text))
-        self.assertEqual(allowed,("red","blue"))
-        self.assertFalse(replay.alternatives("unspecified",dict(quote=text)))
-        self.assertFalse(replay.alternatives(text+" if enabled",dict(quote=text[:-1])))
-        def weak(c,o):assert o["color"]
-        def strong(c,o):assert o["color"]=="red"
-        def right(c,o):assert o["color"] in allowed
-        def laws(c,o):return {"P":(o["color"] in allowed,"color",None)}
-        r=replay.audit({},dict(color="red",extra=8),[weak,strong,right],laws,{"P":allowed})
-        self.assertEqual(r["edits"][0]["outcomes"],["weak","kill","kill"])
-        self.assertEqual(r["edits"][1]["outcomes"],["accept","strong","accept"])
-        self.assertEqual(len(replay.audit({},dict(color="red"),[strong],laws,{"P":[]})["edits"]),1)
-        def overlap(c,o):return dict(laws(c,o),Q=(o["color"]=="red","color",None))
-        self.assertFalse(replay.audit({},dict(color="red"),[strong],overlap,{"P":allowed})["edits"])
+class Toy:
+    def __init__(self, dest, guard, test):
+        self.dest, self.guard, self.test = dest, guard, test
+        self.scenes = 0
 
-    def test_range(self):
-        text="Returns any integer in [1, 5]."
-        permits=replay.alternatives(text,dict(quote=text))
-        self.assertEqual(replay.licensed(3,permits),[2,4])
-        def laws(c,o):return {"P":(1<=o["n"]<=5,"n",None)}
-        def judge(c,o):assert o["n"]==3
-        row=replay.audit({},dict(n=3),[judge],laws,{"P":permits})
-        self.assertEqual([e["outcomes"][0] for e in row["edits"]],["kill","strong"])
+    def ask(self, role, instructions, data, schema):
+        if role == "requirement":
+            return dict(properties=[PROP])
+        if role == "scenario":
+            self.scenes += 1
+            if self.scenes == 1:
+                return dict(module=MODULE.replace("[1,2]", "[1]"))
+            assert data["missing"] == {"P0":"focus"}
+            return dict(module=MODULE)
+        assert role == "oracle" and set(data)=={"project","spec","case_contract","properties"}
+        assert "process" not in str(data) and "observations" not in str(data)
+        return dict(P0=dict(quote=SPEC, reason="explicit choice", supported=True,
+                            guard=self.guard,test=self.test))
 
-    def test_bad_ref_and_exception(self):
-        def laws(c,o):return {"P":(o["x"] is True,"x",True)}
-        def broken(c,o):return o["missing"]
-        def right(c,o):assert o["x"]
-        row=replay.audit({},dict(x=False),[broken,right],laws,{"P":[]})
-        self.assertEqual(row["edits"][0]["outcomes"],["unknown","kill"])
-        self.assertFalse(agents.improves([row]))
+    def run(self, code):
+        return subprocess.check_output([sys.executable,"-c", code], text=True)
 
+
+class Test(unittest.TestCase):
     def test_graph(self):
-        text="Returns either 'red' or 'blue'."
-        class Stub:
-            def run(self,code):
-                return subprocess.check_output([sys.executable,"-c",code],text=True)
-            def ask(self,role,instructions,data,schema):
-                if role!="scenario":
-                    assert "SECRET" not in str(data)
-                    assert "history" not in data
-                return {
-                    "requirement":dict(properties=[dict(rule="branch",quote=text,claim=text)]),
-                    "scenario":dict(factory="def target(b):return 'red' # SECRET\ndef build_cases():yield dict(args=(True,),kwargs={})",projection="def _facts(case):return {'P0':(True,case['args'][0],None)}",probe=""),
-                    "oracle":dict(support="from contextlib import contextmanager\n@contextmanager\ndef _setup(case):yield {}\ndef _observe(ctx,value,error):return {'color':value}",judge="def _judge(ctx,obs):assert obs['color']=='red'"),
-                    "oracle-law":dict(P0=dict(guard="isinstance(ctx['args'][0], bool)",test="obs['color'] in ('red','blue')",field="color",expected="None")),
-                    "oracle-revise":dict(judge="def _judge(ctx,obs):assert obs['color'] in ('red','blue')")}[role]
-        with tempfile.TemporaryDirectory() as td:
-            s=Stub()
-            s.dest=Path(td)
-            code=agents.generate(s,"example",text,"case","guide")
-            self.assertTrue(json.loads((s.dest/"decision.json").read_text())["accepted"])
-            self.assertNotIn("_laws",code)
-            self.assertIn("_st_original",code)
-            exec(code+"\nfor c in build_cases():check_case(c)",{})
+        for guard, test, tag in [("True","bool(y)","weak"),("True","y=='yes'","strong"),
+                                 ("False","y in e","unexecuted"),("True","assert y in e","kill"),("True","y in e","kill")]:
+            with self.subTest(tag=tag), tempfile.TemporaryDirectory() as td:
+                s = Toy(Path(td), guard, test)
+                code = agents.generate(s, "toy", SPEC, "", "")
+                read = lambda name:json.loads((s.dest/(name+".json")).read_text())
+                self.assertEqual(s.scenes, 2)
+                a = read("audit")[1]["props"]["P0"]
+                self.assertIn(tag, [t["tag"] for t in a["edits"]])
+                self.assertEqual(read("decision")["selected"], [] if tag=="kill" else ["P0"])
+                if tag != "kill":
+                    self.assertEqual([t["tag"] for t in read("verified")[1]["props"]["P0"]["edits"]],
+                                     ["kill","accept"])
+                ns = {}
+                exec(code, ns)
+                case = list(ns["build_cases"]())[1]
+                ns["check_case"](case)
+                ns["target"] = lambda n: "no"
+                ns["check_case"](case)
+                ns["target"] = lambda n: "maybe"
+                self.assertRaises(AssertionError, ns["check_case"], case)
 
-if __name__=="__main__":unittest.main()
+    def test_activation(self):
+        props = [dict(PROP, id="P0", grounded=True, licensed=True)]
+        s = Toy(None, "", "")
+        rows = agents.execute(s, MODULE.replace("return 'yes'", "return 'wrong'"),props)
+        self.assertFalse(rows[0]["props"]["P0"]["activated"])
+        self.assertTrue(rows[1]["props"]["P0"]["activated"])
+        rows = agents.execute(s, MODULE, [dict(props[0], field="unknown")])
+        self.assertEqual(agents.gaps(props, rows), {"P0":"observed"})
+
+    def test_no_unsupported_permission(self):
+        props = agents.requirement(lambda *a:dict(properties=[PROP]), {"spec":"If allowed, "+SPEC})["props"]
+        self.assertFalse(props[0]["licensed"])
+        import replay
+        import witness
+        replay._satisfies = witness._satisfies
+        self.assertEqual(replay._licensed(props[0],"yes",["yes","no"]),[])
+        self.assertFalse(replay._admissible("rival", {"a":1},{"a":2}))
+        self.assertFalse(replay._admissible("rival", [1,2],[2,3]))
+
+    def test_preserve_other_laws(self):
+        props = [dict(PROP,id="P0",grounded=True,licensed=True),
+                 dict(PROP,id="P1",grounded=True,licensed=False,op="equal",expect="'yes'")]
+        checks = agents.checks(props, {k:dict(test="bool(y)", guard="True") for k in ["P0","P1"]}, set(), True)
+        rows = agents.execute(Toy(None,"",""), MODULE, props, checks)
+        self.assertEqual(rows[1]["props"]["P0"]["edits"], [])
+
+    def test_schema_reference(self):
+        q = 'On error,\nreturn "negative".'
+        def ask(role, prompt, data, schema):
+            self.assertEqual(schema["properties"]["P0"]["properties"]["quote"]["enum"], ["P0"])
+            return {"P0":dict(quote="P0",supported=True,test="y==e",guard="True")}
+        d = agents.assertions(ask,dict(spec=q),[dict(PROP,id="P0",quote=q)])
+        self.assertEqual(d["P0"]["quote"], q)
+        self.assertNotIn("excluded", d["P0"])
+
+    def test_coverage_obligations(self):
+        self.assertEqual(len(list(agents.obligations("color : str or None, optional"))),1)
+        self.assertTrue(list(agents.obligations("If both __compare__ methods return NotImplemented.")))
+        self.assertFalse(list(agents.obligations("Score is the maximum.")))
+
+    def test_contrast(self):
+        p = dict(PROP, id="P0", rival="'yes'")
+        rows = agents.execute(Toy(None,"",""), MODULE, [p])
+        self.assertEqual(agents.gaps([p], rows), {"P0":"focus"})
+
+    def test_monitor(self):
+        import witness
+        class Arg:
+            def compare(self): return NotImplemented
+        case = dict(args=[Arg()], kwargs={})
+        p = dict(PROP,id="P0",channel="protocol",method="compare",count=2)
+        prev = Arg.compare
+        with witness._monitor(case,[p]) as events:
+            case["args"][0].compare()
+            self.assertFalse(witness._active(p, dict(events=events)))
+            case["args"][0].compare()
+            self.assertTrue(witness._active(p, dict(events=events)))
+        self.assertIs(prev, Arg.compare)

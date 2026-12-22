@@ -1,151 +1,175 @@
-"""Finite relational obligations. This module is also executed inside the testbed."""
+"""Shared runtime for the generation probe and the frozen certificate. Python 3.9+."""
+import contextlib
+import copy
 import inspect
-import json
-import traceback
+import io
+import re
+import warnings
+import sys
 
-RULES = {
-    "dedup": "x=input keys sequence; y=None. Need duplicate keys.",
-    "override": "x=supplied value, y=default. Need a non-null unequal value and an omitted/default control.",
-    "left_join": "x=left keys, y=right keys. Need unmatched and matched left keys.",
-    "equality": "x,y=two corresponding vectors of comparable keys. Need all equal and one mismatch per position.",
-    "boundary": "x=numeric input, y=threshold. Need below, at and above; use a separate property for each typed boundary.",
-    "membership": "x=elements, y=required element. Need presence and absence.",
-    "ordering": "x=input sequence of comparable sort keys, y=None. Need inversion and sorted distinct control.",
-    "branch": "x=Boolean input selector, y=None. Need both true and false cases.",
-    "contrast": "x=input-derived required discriminant, y=same-type competing discriminant of a plausible omission. Need unequal values.",
-    "activation": "x=collection of concrete triggering elements from input, y=None. Need a nonempty collection.",
-    "unconditional": "only for zero-input behavior. x=number of mandatory stimuli (0), y=None. Reach the callable."
-}
+_milestones = {}
 
-def obligations(p):
-    rule=p["rule"]
-    if rule=="equality":
-        return ["same"]+["only-"+str(i) for i in range(p["width"])]
-    return {
-        "dedup":["duplicate"],"override":["override","default"],
-        "left_join":["unmatched","matched"],"boundary":["below","at","above"],
-        "membership":["included","excluded"],"ordering":["inverted","ordered"],
-        "branch":["true","false"],"contrast":["different"],
-        "activation":["present"],"unconditional":["called"]
-    }[rule]
 
-def holds(p,fact):
-    active,x,y=fact
-    if not active:return []
-    rule=p["rule"]
-    hits=[]
-    if rule=="dedup":
-        if len(x)>len(set(x)):hits.append("duplicate")
-    elif rule=="override":
-        hits.append("default" if x is None or x==y else "override")
-    elif rule=="left_join":
-        if set(x)-set(y):hits.append("unmatched")
-        if set(x)&set(y):hits.append("matched")
-    elif rule=="equality":
-        if len(x)==len(y)==p["width"]:
-            diff=[i for i,(a,b) in enumerate(zip(x,y)) if a!=b]
-            if not diff:hits.append("same")
-            if len(diff)==1:hits.append("only-"+str(diff[0]))
-    elif rule=="boundary":
-        if x<y:hits.append("below")
-        if x==y:hits.append("at")
-        if x>y:hits.append("above")
-    elif rule=="membership":
-        hits.append("included" if y in x else "excluded")
-    elif rule=="ordering":
-        if len(set(x))>1:hits.append("ordered" if list(x)==sorted(x) else "inverted")
-    elif rule=="branch":
-        if isinstance(x,bool):hits.append(str(x).lower())
-    elif rule=="contrast":
-        if type(x) is type(y) and x!=y:hits.append("different")
-    elif rule=="activation":
-        if x is not None and len(x)>0:hits.append("present")
-    elif rule=="unconditional" and x==0:hits.append("called")
-    return hits
+@contextlib.contextmanager
+def _arrange(case):
+    """Optional resource setup and scoped patching by the input adapter."""
+    yield
 
-def goals(props):
-    return [p["id"]+"/"+h for p in props for h in obligations(p)]
 
-def measure(props,fn,factory,project):
-    rows=[]
-    solutions={}
-    for i,case in enumerate(factory()):
-        if i>=40:break
-        row={"i":i,"hits":[]}
-        rows.append(row)
-        try:
-            assert set(case)=={"args","kwargs"}
-            args,kw=case["args"],case["kwargs"]
-            assert type(args) in (tuple,list) and isinstance(kw,dict)
-            try:sig=inspect.signature(fn)
-            except (ValueError,TypeError):sig=None
-            if sig:sig.bind(*args,**kw)
-            facts=project(case)
-            row["facts"]=repr(facts)[:750]
-            hits=[]
-            for p in props:
-                key=p["id"]
-                if key in facts:
-                    hits.extend(key+"/"+s for s in holds(p,facts[key]))
-            for prop in props:
-                if prop["id"] in facts:
-                    for g,side,k,u in solve(prop,facts[prop["id"]],case,project,goals(props)):
-                        solutions.setdefault(g,[i,side,k,u])
-            try:
-                value=fn(*args,**kw)
-                row["returned"]=type(value).__name__
-            except Exception as exc:
-                row["raised"]=type(exc).__name__+": "+str(exc)[:240]
-                if sig is None and isinstance(exc,TypeError):continue
-            row["hits"]=hits
-        except Exception:
-            row["error"]=traceback.format_exc()[-600:]
-    missing=sorted(set(goals(props)).difference(h for r in rows for h in r["hits"]))
-    return dict(rows=rows,missing=missing,edits=[solutions[g] for g in missing if g in solutions])
+def _extra(case, value, error):
+    return {}
 
-def solve(p,fact,case,project,missing):
-    """Enumerate the adjacent cells of a threshold/Boolean partition. Re-read every proposal."""
-    import math
-    active,x,y=fact
-    if not active:return []
-    if p["rule"]=="boundary" and type(x) in (int,float) and type(y) in (int,float):
-        if type(x) is int:
-            domain=[math.ceil(y)-1,int(y),math.floor(y)+1]
-        else:
-            domain=[float(y)-0.25,float(y),float(y)+0.25]
-    elif p["rule"]=="branch" and type(x) is bool:
-        domain=[not x]
-    else:return []
-    out=[]
-    for side,values in (("kwargs",case["kwargs"].items()),("args",enumerate(case["args"]))):
-        for k,v in values:
-            if type(v) is not type(x) or v!=x:continue
-            for u in domain:
-                if u==x:continue
-                c={"args":list(case["args"]),"kwargs":dict(case["kwargs"])}
-                c[side][k]=u
+
+@contextlib.contextmanager
+def _monitor(case, props):
+    """Count protocol method dispatches in the target call window only."""
+    events = {}
+    installed = []
+    args = tuple(case["args"]) + tuple(case["kwargs"].values())
+    try:
+        for method in {p["method"] for p in props if p["channel"] == "protocol"}:
+            if not method.isidentifier() or method in {"__getattribute__", "__setattr__", "__new__"}:
+                continue
+            for cls in {type(a) for a in args}:
+                if cls.__module__ == "builtins":
+                    continue
+                original = getattr(cls, method, None)
+                if not inspect.isfunction(original):
+                    continue
+                def dispatch(self, *a, _orig=original, _key=method, **kw):
+                    result = _orig(self, *a, **kw)
+                    events.setdefault(_key, []).append(
+                        "NotImplemented" if result is NotImplemented else "returned")
+                    return result
                 try:
-                    updated=project(c)[p["id"]]
-                    if updated[1]!=u:continue
-                    for h in holds(p,updated):
-                        goal=p["id"]+"/"+h
-                        if goal in missing:out.append((goal,side,k,u))
-                except Exception:continue
-    return out
+                    previous = vars(cls).get(method)
+                    setattr(cls, method, dispatch)
+                    installed.append((cls, method, previous))
+                except (AttributeError, TypeError):
+                    continue
+        # Optional procedure evidence comes from the call window, never from its result.
+        names = set(_milestones.values())
+        previous_profile = sys.getprofile()
+        def record(frame, event, arg):
+            if event == "call" and frame.f_code.co_name in names:
+                key = "call:" + frame.f_code.co_name
+                events[key] = events.get(key, 0) + 1
+        if names:
+            sys.setprofile(record)
+        try:
+            yield events
+        finally:
+            if names:
+                sys.setprofile(previous_profile)
+    finally:
+        for cls, method, previous in reversed(installed):
+            if previous is None:
+                delattr(cls, method)
+            else:
+                setattr(cls, method, previous)
 
-def expand(factory,edits):
-    # Re-enter the original generator for each edit. Objects mutated during the
-    # previous execution and already closed resources must not be reused.
-    return factory+"""
 
-_st_original = build_cases
-def build_cases():
-    yield from _st_original()
-    for index, side, key, value in """+repr(edits)+""":
-        for j, c in enumerate(_st_original()):
-            if j == index:
-                fresh = {'args': list(c['args']), 'kwargs': dict(c['kwargs'])}
-                fresh[side][key] = value
-                yield fresh
-                break
-"""
+def _capture(case, props):
+    """x is fixed before invocation. y is the observable result. events contain no expected values."""
+    args, kwargs = case["args"], case["kwargs"]
+    if set(case) != {"args", "kwargs"} or not isinstance(args, (list, tuple)) or not isinstance(kwargs, dict):
+        raise ValueError("invalid case")
+    try:
+        sig = inspect.signature(target)
+    except (TypeError, ValueError):
+        sig = None
+    if sig is not None:
+        sig.bind(*args, **kwargs)
+    with _arrange(case):
+        x = copy.deepcopy(_inputs(case))
+        if not isinstance(x, dict):
+            raise TypeError("_inputs must return a dictionary")
+        stream = io.StringIO()
+        with warnings.catch_warnings(record=True) as caught, _monitor(case, props) as events:
+            warnings.simplefilter("always")
+            with contextlib.redirect_stdout(stream), contextlib.redirect_stderr(stream):
+                try:
+                    value = target(*case["args"], **case["kwargs"])
+                except (Exception, SystemExit) as exc:
+                    value, error = None, exc
+                else:
+                    error = None
+        more = _extra(case, value, error)
+        y = dict(more)
+        y.update(error=type(error).__name__ if error is not None else None,
+                 message=str(error) if error is not None else None,
+                 warning_count=len(caught), warnings=[str(w.message) for w in caught],
+                 stream=stream.getvalue())
+        if error is None:
+            y["value"] = value
+        else:
+            y.pop("value", None)
+        if sig is not None:
+            y["annotations"] = {k: str(v.annotation) for k, v in sig.parameters.items()}
+            for name, v in sig.parameters.items():
+                if v.annotation is not inspect.Parameter.empty:
+                    text = str(v.annotation).replace("NoneType", "None")
+                    y["ann_"+name] = re.sub(r"Optional\[(.*?)\]", r"\1 | None", text)
+        trace = dict(finished=True, returned=error is None, monitored=True,
+                     signature=sig is not None, events=events)
+        return x, y, trace
+
+
+def _active(p, trace):
+    channel = p["channel"]
+    milestone = _milestones.get(p["id"])
+    if milestone and not trace["events"].get("call:" + milestone):
+        return False
+    if channel == "protocol":
+        events = trace["events"].get(p["method"], ())
+        if p.get("declines"):
+            return events.count("NotImplemented") >= p["count"]
+        return len(events) >= max(1, p["count"])
+    if channel == "signature":
+        return trace["signature"]
+    if channel in ("warnings", "stream"):
+        return trace["monitored"] and trace["returned"]
+    if channel == "outcome":
+        # On exception requirements, a normal return is itself an observable outcome.
+        return trace["finished"]
+    return trace["returned"]
+
+
+def _satisfies(op, y, e):
+    if op == "equal":
+        if isinstance(e, bool) or e is None:
+            return y is e
+        return bool(y == e)
+    if op == "contains":
+        return y is not None and e in y
+    if op == "excludes":
+        return y is not None and e not in y
+    if op == "one_of":
+        return y in e
+    if op == "range":
+        return type(y) in (int, float) and e[0] <= y <= e[1]
+    if op == "unordered":
+        return sorted(y, key=repr) == sorted(e, key=repr)
+    if op == "matches":
+        return isinstance(y, str) and re.fullmatch(e, y) is not None
+    raise ValueError(op)
+
+
+def check_case(case):
+    x, y, trace = _capture(case, _PROPS)
+    for p in _PROPS:
+        k = p["id"]
+        if not _pre[k](x):
+            continue
+        # Activation is a search criterion, never an oracle guard. A missing
+        # protocol dispatch on a broken implementation must not silence checks.
+        field = p["field"]
+        if field not in y:
+            if p["channel"]=="signature" and field.startswith("ann_"):
+                continue
+            if not trace["returned"]:
+                raise AssertionError("required observation unavailable after exception")
+            raise KeyError(field)
+        expected = _expect[k](x)
+        if _checks[k](x, y[field], expected) is not True:
+            raise AssertionError("applicable assertion did not execute")

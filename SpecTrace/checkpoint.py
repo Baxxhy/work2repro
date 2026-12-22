@@ -1,8 +1,8 @@
-"""Resume a development draft without giving the generators any hidden evaluations."""
+"""Legacy 7c2aa64 archive only. Resume a development draft without giving the generators any hidden evaluations."""
 from pathlib import Path
 import json
 import shutil
-import witness
+
 
 def load(p):
     return json.loads(p.read_text())
@@ -36,9 +36,26 @@ def restore(s,prior):
         data=load(prior/("witness%d.json"%i))
         factory=draft["factory"]
         if cfg["expanded"]:
-            factory=witness.expand(factory,data["edits"])
+            factory=expand(factory,data["edits"])
             data=load(prior/("expanded%d.json"%i))
         rank=(len(cfg["missing"]),sum("error" in r for r in data["rows"]))
         best=(rank,dict(factory=factory,projection=draft["projection"],api=data["api"]),i,cfg["missing"])
         history.append(dict(draft=draft,feedback=dict(missing=cfg["missing"],rows=data["rows"][:6])))
     s.checkpoint=history,best
+
+def expand(factory,edits):
+    # Re-enter the original generator for each edit. Objects mutated during the
+    # previous execution and already closed resources must not be reused.
+    return factory+"""
+
+_st_original = build_cases
+def build_cases():
+    yield from _st_original()
+    for index, side, key, value in """+repr(edits)+""":
+        for j, c in enumerate(_st_original()):
+            if j == index:
+                fresh = {'args': list(c['args']), 'kwargs': dict(c['kwargs'])}
+                fresh[side][key] = value
+                yield fresh
+                break
+"""
