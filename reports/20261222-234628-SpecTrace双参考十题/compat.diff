@@ -1,0 +1,8 @@
+--- a/agents.py
++++ b/agents.py
+@@ -159 +159,4 @@
+-        guard,test,expected=(ast.unparse(ast.parse(rule[name].strip(),mode="eval")) for name in ("guard","test","expected"))
++        # Preserve the quotes chosen for older Python versions in testbed images.
++        guard,test,expected=(rule[name].strip() for name in ("guard","test","expected"))
++        for expr in (guard,test,expected):
++            ast.parse(expr,mode="eval")

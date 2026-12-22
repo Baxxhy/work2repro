@@ -28,7 +28,7 @@
 ```bash
 cd SpecTrace
 python -m unittest -v
-sha256sum agents.py channel.py official.py replay.py test_spectrace.py transport_rpc.py witness.py launch.sh lite10.tsv > ../freeze.sha256
+sha256sum agents.py channel.py checkpoint.py official.py replay.py test_spectrace.py transport_rpc.py witness.py launch.sh lite10.tsv > ../freeze.sha256
 for method in ordinary trace; do
     for ref in gold mutant; do
         bash launch.sh "$method" "$ref" 1 2
@@ -38,3 +38,11 @@ done
 ```
 
 单元测试仅需要 LangGraph 和 Python 标准库。固定 [题单](lite10.tsv) 来自官方 Lite 100 题，按实例名首个句点前的项目名分组，Random(20261222) 从排序项目中 sample 10 个，按抽中项目排序逐一 choice 原文件顺序下的一题。每组独立生成，未从其他组取用草稿或隐藏评分。日志的 raw 子目录按实例与规格编号组织，含模型请求与使用量、容器执行记录、见证迭代、断言回放、冻结代码或失败栈。模型生成的代码只应在隔离容器内执行。
+
+### 本轮初稿恢复与验证
+
+本轮先使用 [调试版 5b58d76](https://github.com/Baxxhy/work2repro/tree/5b58d76047aa627d44d17d7edf516dc9e344b6fa/SpecTrace) 生成普通组终稿和 SpecTrace 初稿。初稿前三个完成的断言判据都返回空字典。修订版由框架在调用前注入位置参数和关键字参数，并对每个性质单独编译适用条件、字段、判定和期望值表达式。没有激活的性质不记为检验成功。只给生成角色的独立文本请求补充职责说明，普通组不变。
+
+[checkpoint.py](checkpoint.py) 从调试版的同题同模式恢复计划、调用记录、用量与已选场景。无需重新抽取需求。若场景未构造成功或仍有缺项，追加最多三次场景决策。重新生成断言和判据，按同一规则执行。初稿判据、断言和模型输出不作修订版的预期依据。原始轨迹独立保存，未按隐藏得分挑选版本。完整方法的主表用量包含调试初稿，另列初稿用量。未经初稿直接运行当前源码属于新实验。
+
+复现这次流程时，先在独立的初稿目录执行调试版阶段 1、2，仅普通组继续阶段 3 至 5。设 PRIOR 为含初稿 trace-gold、trace-mutant 的绝对父目录。在另一目录 release 下部署当前版本，先运行单元测试并生成该目录的 freeze.sha256，再带上 PRIOR 执行两次 trace 生成与一次 trace 评分。请将 checkpoint.py 也加入本版的哈希清单。具体目录和复核脚本见 [十题归档](../reports/20261222-234628-SpecTrace双参考十题/)。

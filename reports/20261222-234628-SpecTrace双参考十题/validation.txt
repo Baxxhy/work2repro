@@ -1,0 +1,72 @@
+SpecTrace 双参考十题
+源代码调试版 5b58d76047aa627d44d17d7edf516dc9e344b6fa
+实验机在 release/SpecTrace 运行 6 项 unittest，本机另有断点恢复回归测试。
+模型通信走已配置的 codex-cli 0.179.0 空工具通道。请求的 system 指令与输入分离，模型工具由 Python 侧在断网测试容器调度。
+原环境复用 runtime_env、SpecGuardBench SC-align 和模型配置。启动前 DockerRootDir 已确认为 /root/lby-docker。
+实验统计以服务器上的实际请求记录和最终官方文件为准。
+PASS: 1271 exported files verified; 165 TSB + 160 Req2Test IDs; 159 Req scored; official metric arithmetic agrees.
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.023s
+
+OK
+Verified 1175 research files, 833 pairs, 35 new Req2Test cases and 6 TSB cases.
+PASS: 2051 unique IDs, 8 projects, all official exclusions and macro metrics agree; 59558 mutation records accounted for.
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.141s
+
+OK
+test_recover_expanded (test_checkpoint.Recovery.test_recover_expanded) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.005s
+
+OK
+test_bad_ref_and_exception (test_spectrace.TestMechanisms.test_bad_ref_and_exception) ... ok
+test_bidirectional (test_spectrace.TestMechanisms.test_bidirectional) ... ok
+test_expansion (test_spectrace.TestMechanisms.test_expansion) ... ok
+test_graph (test_spectrace.TestMechanisms.test_graph) ... ok
+test_range (test_spectrace.TestMechanisms.test_range) ... ok
+test_witness (test_spectrace.TestMechanisms.test_witness) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.255s
+
+OK
+Tue Dec 22 16:43:22 UTC 2026
+Preserved 9 cached. Requested 1 setup retries.
+Preserved 9 cached. Requested 1 setup retries.
+ordinary-mutant Retrying only ['mlflow__mlflow.93dab383.test_databricks.cbc54e8c.lv1_S33_mutant.json']
+Preserved 48 submissions and successful or semantic outcomes.
+ordinary-mutant verified
+release/trace-gold Retrying only ['mlflow__mlflow.93dab383.test_databricks.cbc54e8c.lv1_S33_mutant.json']
+Preserved 48 submissions and successful or semantic outcomes.
+release/trace-gold verified
+release/trace-mutant verified
+AST equal. No new model calls. Records 6
+Verified unchanged 9 cached submissions and restored scikit-learn__scikit-learn.5741bac9.test_predict_error_display.11cc0c3a.lv1_S4
+10 submission hashes checked
+10 submission hashes checked
+10 submission hashes checked
+10 submission hashes checked
+test_bad_ref_and_exception (test_spectrace.TestMechanisms.test_bad_ref_and_exception) ... ok
+test_bidirectional (test_spectrace.TestMechanisms.test_bidirectional) ... ok
+test_expansion (test_spectrace.TestMechanisms.test_expansion) ... ok
+test_graph (test_spectrace.TestMechanisms.test_graph) ... ok
+test_range (test_spectrace.TestMechanisms.test_range) ... ok
+test_witness (test_spectrace.TestMechanisms.test_witness) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.171s
+
+OK
+校验清单 draft.sha256 对应 5b58d76 的 SpecTrace 目录，release.sha256 对应实验机 release/SpecTrace。compat.sha256 为最终修复的 agents.py，与最终发布版一致。release 与最终版之间只改为保留表达式引号。
+{'group': 'ordinary-gold', 'faithful': 1, 'detected': 6, 'false_alarm': 5, 'edge_n': 9, 'edge_mean': 34.92063, 'arms': 39, 'calls': 40, 'unconfirmed': 0, 'unknown_usage': 0, 'input': 169438, 'cached': 15930, 'output': 6142, 'tokens': 175580, 'draft_tokens': 0}
+{'group': 'trace-gold', 'faithful': 2, 'detected': 5, 'false_alarm': 3, 'edge_n': 9, 'edge_mean': 77.97619, 'arms': 39, 'calls': 152, 'unconfirmed': 0, 'unknown_usage': 0, 'input': 495637, 'cached': 27373, 'output': 42089, 'tokens': 537726, 'draft_tokens': 378192}
+{'group': 'ordinary-mutant', 'faithful': 1, 'detected': 5, 'false_alarm': 4, 'edge_n': 8, 'edge_mean': 47.76786, 'arms': 39, 'calls': 30, 'unconfirmed': 0, 'unknown_usage': 0, 'input': 127290, 'cached': 11222, 'output': 6849, 'tokens': 134139, 'draft_tokens': 0}
+{'group': 'trace-mutant', 'faithful': 1, 'detected': 4, 'false_alarm': 4, 'edge_n': 9, 'edge_mean': 65.60847, 'arms': 39, 'calls': 142, 'unconfirmed': 0, 'unknown_usage': 0, 'input': 495003, 'cached': 8064, 'output': 39857, 'tokens': 534860, 'draft_tokens': 377894}
+witness Counter({('trace-gold', True): 7, ('trace-mutant', True): 5, ('trace-mutant', False): 5, ('trace-gold', False): 3})
+replay Counter({('trace-gold', 'kill', 'kill'): 20, ('trace-mutant', 'kill', 'kill'): 18, ('trace-mutant', 'unknown', 'unknown'): 2, ('trace-gold', 'weak', 'weak'): 1, ('trace-gold', 'unknown', 'unknown'): 1})
+gold 9 paired edge 43.05555555555556
+mutant 8 paired edge 13.541625

@@ -20,6 +20,8 @@ class Session:
 
     def ask(self,role,instructions,data,schema):
         payload=json.dumps(data,ensure_ascii=False)
+        if role!="ordinary":
+            payload=instructions+"\nTask data: "+payload
         for retry in range(3):
             self.calls+=1
             p=self.dest/("%02d-"%self.calls+role)

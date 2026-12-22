@@ -80,7 +80,7 @@ class TestMechanisms(unittest.TestCase):
                     "requirement":dict(properties=[dict(rule="branch",quote=text,claim=text)]),
                     "scenario":dict(factory="def target(b):return 'red' # SECRET\ndef build_cases():yield dict(args=(True,),kwargs={})",projection="def _facts(case):return {'P0':(True,case['args'][0],None)}",probe=""),
                     "oracle":dict(support="from contextlib import contextmanager\n@contextmanager\ndef _setup(case):yield {}\ndef _observe(ctx,value,error):return {'color':value}",judge="def _judge(ctx,obs):assert obs['color']=='red'"),
-                    "oracle-law":dict(code="def _laws(ctx,obs):return {'P0':(obs['color'] in ('red','blue'),'color',None)}"),
+                    "oracle-law":dict(P0=dict(guard="isinstance(ctx['args'][0], bool)",test="obs['color'] in ('red','blue')",field="color",expected="None")),
                     "oracle-revise":dict(judge="def _judge(ctx,obs):assert obs['color'] in ('red','blue')")}[role]
         with tempfile.TemporaryDirectory() as td:
             s=Stub()
