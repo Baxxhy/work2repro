@@ -57,9 +57,17 @@ class Agent(CodexAdapter):
         dest.mkdir(parents=True,exist_ok=False)
         guide=(project/"SC-align/factory_oracle_harness_guide.md").read_text()
         session=Session(container,dest)
-        (dest/"prompt.txt").write_text(prompt_text)
+        base=os.getenv("SPECTRACE_BASE") if method=="trace" else None
+        if not base:
+            (dest/"prompt.txt").write_text(prompt_text)
         try:
-            if method=="ordinary":
+            if base:
+                from refine import resume
+                cache=os.getenv("SPECTRACE_DIAGNOSIS")
+                code=resume(session,Path(base)/out.name/"raw"/dest.name,
+                            task.instance_id.split('.')[0],spec.spec["text"],spec.case_contract,guide,
+                            Path(cache)/out.name/"raw"/dest.name if cache else None)
+            elif method=="ordinary":
                 code=ordinary(session,prompt_text,guide)
             else:
                 from agents import generate

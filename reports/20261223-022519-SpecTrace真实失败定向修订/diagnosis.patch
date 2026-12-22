@@ -1,0 +1,121 @@
+--- a/official.py
++++ b/official.py
+@@ -66 +65,0 @@
+-                cache=os.getenv("SPECTRACE_DIAGNOSIS")
+@@ -68,2 +67 @@
+-                            task.instance_id.split('.')[0],spec.spec["text"],spec.case_contract,guide,
+-                            Path(cache)/out.name/"raw"/dest.name if cache else None)
++                            task.instance_id.split('.')[0],spec.spec["text"],spec.case_contract,guide)
+--- a/refine.py
++++ b/refine.py
+@@ -6 +5,0 @@
+-import shutil
+@@ -37,4 +36 @@
+-def _judge(x,y): with Python 3.9 asserts using the same contract and only local stdlib imports.
+-Audit the failing expression for unsupported assumptions about representation, exact formatting,
+-identity and applicability. Distinguish what the requirement necessarily implies from one possible
+-encoding. When overconstrained, positively check the full specified semantics instead."""
++def _judge(x,y): with Python 3.9 asserts using the same contract and only local stdlib imports."""
+@@ -126 +122 @@
+-def challenge(s, public, state, cached=None):
++def challenge(s, public, state):
+@@ -129 +125 @@
+-    search = cached or s.ask("oracle-search", ATTACK+"\nFocus on violations that evade the existing assertions on passing cases.",
++    search = s.ask("oracle-search", ATTACK+"\nFocus on violations that evade the existing assertions on passing cases.",
+@@ -185,38 +181 @@
+-def finish_scene(s, public, state, diagnosis):
+-    """Turn the investigation into editable code, without another tool round."""
+-    scene = state["scene"]
+-    evidence = dict(public, contract=state["contract"], judge=state["judge"],
+-                    failures=[r for r in state["rows"] if r["status"]!="pass"],
+-                    investigation=[item["note"] for item in diagnosis["history"]])
+-    for i in range(2):
+-        prompt = """Apply the evidence from your earlier investigation to the certificate printed below.
+-This text IS the editable certificate. It is not a file in the repository. Make the concrete repair
+-now where the evidence shows a faulty stimulus, wrong entry point, or unreliable measurement.
+-Preserve the cases, intended distinctions, and support unseen calls. Keep target bound directly to
+-the actual public callable. No assertions, expected values, or modifications of the target or judge.
+-Never neutralize a real failure. Leave both strings empty if no defensible scenario fix exists.
+-Return the complete corrected module as Python source and only supply a new witness if needed.
+-Describe what each failing case establishes and any remaining uncertainty.
+-
+-EDITABLE MODULE
+-""" + scene["module"] + "\nEDITABLE WITNESS\n" + scene["witness"]
+-        d = s.ask("scenario-finish",prompt,evidence,obj(note=STR,module=STR,witness=STR))
+-        if not d["module"]:
+-            break
+-        trial = dict(module=d["module"],witness=d["witness"] or scene["witness"])
+-        try:
+-            function(trial["witness"],"_witness")
+-            if any(isinstance(n,ast.Assert) or isinstance(n,ast.FunctionDef) and
+-                   n.name in ("check_case","_judge","target") for n in ast.walk(ast.parse(trial["module"]))):
+-                raise ValueError("Only supply setup and observation")
+-            rows = run(s,trial,state["judge"])
+-            save(s.dest/f"finish{i}.json",dict(scene=trial,rows=rows))
+-            if rows and not any(r["status"]=="error" or "witness_error" in r for r in rows):
+-                return dict(scene=trial,rows=rows)
+-            evidence["retry"] = dict(trial=trial,errors=[r for r in rows if r["status"]=="error" or "witness_error" in r][:3])
+-        except (ValueError,SyntaxError) as exc:
+-            evidence["retry"] = dict(trial=trial,error=str(exc)[-1000:])
+-    return {}
+-
+-
+-def resume(s, base, project, text, case_contract, guide, cache=None):
++def resume(s, base, project, text, case_contract, guide):
+@@ -225,10 +183,0 @@
+-    if cache:
+-        # This checkpoint is for investigations that left the exact V3 certificate intact.
+-        if (cache/"final.py").read_bytes() != (base/"final.py").read_bytes():
+-            raise ValueError("edited certificate, not a diagnosis-only checkpoint")
+-        for folder in cache.glob("[0-9]*-*"):
+-            shutil.copytree(folder,s.dest/folder.name)
+-        s.calls = len(list(s.dest.glob("[0-9]*-*")))
+-        s.cost = json.loads((cache/"cost.json").read_text())
+-        save(s.dest/"cost.json",s.cost)
+-        save(s.dest/"checkpoint.json",dict(calls=s.calls))
+@@ -244,5 +192,0 @@
+-            if cache:
+-                if state["initial_failures"]:
+-                    investigation=json.loads((cache/"scenario-diagnose.json").read_text())
+-                    return finish_scene(s,dict(public,case_contract=case_contract),state,investigation)
+-                return {}
+@@ -255,4 +198,0 @@
+-        if cache and not state["initial_failures"]:
+-            if (cache/"attack.json").exists():
+-                shutil.copyfile(cache/"attack.json",s.dest/"attack.json")
+-            return dict(reviewed=True)
+@@ -262,4 +202 @@
+-            cached = None
+-            if cache and (cache/"attack.json").exists() and not updates:
+-                cached=json.loads((cache/"attack.json").read_text())["search"]
+-            attack = challenge(s,public,current,cached)
++            attack = challenge(s,public,current)
+--- a/test_refine.py
++++ b/test_refine.py
+@@ -29 +29 @@
+-    def check(self,judge=GOOD,module=MODULE,revision=GOOD,checkpoint=False):
++    def check(self,judge=GOOD,module=MODULE,revision=GOOD):
+@@ -42,16 +42 @@
+-            cache=None
+-            if checkpoint:
+-                cache=Path(td)/"previous"
+-                cache.mkdir()
+-                (cache/"final.py").write_text(code)
+-                save(cache/"cost.json",{})
+-                save(cache/"scenario-diagnose.json",dict(history=[dict(note="bad input key")]))
+-                ask=s.ask
+-                def finish(role,prompt,data,schema):
+-                    if role=="scenario-finish":
+-                        s.calls=[]  # Toy tracks role names, Session uses a numeric counter.
+-                        self.assertIn(module,prompt)
+-                        return dict(module=MODULE,witness="")
+-                    return ask(role,prompt,data,schema)
+-                s.ask=finish
+-            final = resume(s,base,"Toy",SPEC,"PRIVATE","PRIVATE",cache)
++            final = resume(s,base,"Toy",SPEC,"PRIVATE","PRIVATE")
+@@ -76,5 +60,0 @@
+-        self.assertIn(MODULE,code)
+-        self.assertEqual(status,["reject","pass"])
+-
+-    def test_finish_investigation(self):
+-        code,_,status=self.check(module=MODULE.replace("x = {'n':case['args']","x = {'n':case['invalid']"),checkpoint=True)
