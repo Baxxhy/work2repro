@@ -1,9 +1,11 @@
-"""Three LangGraph nodes. Only the scenario node receives a repository tool."""
+"""Three LangGraph agents. Only Scenario sees a repository, concrete inputs or outputs."""
 import ast
 import json
 import re
+from collections import Counter
 from pathlib import Path
 from typing import TypedDict
+
 from langgraph.graph import StateGraph, START, END
 from channel import STR, TOOLS, array, obj, save
 import witness
@@ -11,326 +13,316 @@ import replay
 
 
 class State(TypedDict, total=False):
-    props: list
-    module: str
+    contract: str
+    goals: dict
+    judge: str
+    scene: dict
+    search: dict
     code: str
 
 
-def enum(*values):
-    return dict(type="string", enum=list(values))
+PLAN = """Reason backwards from the entire public requirement. Decompose into meaningful behaviors,
+including interactions and boundaries. For each, identify a discriminating stimulus, the runtime evidence
+that execution reached it (independent of correctness), and the necessary raw measurement. Do not write tests.
+Work from the meaning of the requirement, not any particular testing framework."""
 
+WRITE = """Design the measurement interface AND a spec oracle from the public requirement. Imagine a capable
+experimenter who can arrange a real repository scenario and instrument any relevant behavior for you.
+Ask for the semantic facts you need. Define a concise dictionary contract naming concrete fields and types:
+x is pre-call input facts, y is raw observable effects of interest. These are your own projections,
+not a generic call log. The experimenter will implement your interface. Only deep-copyable data;
+do not put expected answers, verdicts or logic into the observations.
+The proposed decomposition can be wrong. Rederive expected behavior from the original text and repair it
+rather than dropping requirements. Use executable behavioral assertions, not checks on the logging format.
+Return a single def _judge(x, y): with real Python asserts on raw measurements, arbitrary pure Python
+computations and local standard library imports as needed. No access to project code, files or target.
+When revising keep the supplied measurement interface unchanged. Derive applicability from inputs. Assert only what the spec supports,
+including edge cases. Do not turn a failure into a skipped check. Use Python 3.9 syntax. No fences."""
 
-PROPERTY = obj(
-    quote=STR, claim=STR, inputs=STR, pre=STR, focus=STR, stimulus=STR,
-    channel=enum("return", "outcome", "warnings", "stream", "signature", "protocol", "derived"),
-    method=STR, count=dict(type="integer"), field=STR, observation=STR,
-    op=enum("equal", "contains", "excludes", "one_of", "range", "unordered", "matches"),
-    expect=STR, rival=STR)
-PLAN = """Infer 1-6 testable behavioral properties solely from the public specification.
-First inventory conditional clauses, defaults, protocol fallback, public type alternatives and boundary cases. Prioritize the most specific conditions, including the last sentence. For each use an EXACT continuous quote. Model one atomic relation on one observation.
-Define in 'inputs' a small FLAT dictionary x of named primitive pre-call facts to extract from actual arguments/resources. Use consistent keys across properties. No outputs or expected values in x.
-'pre' is a Python expression over x for applicability on any valid case. 'focus' is a separate Python expression over x selecting particularly discriminating stimuli (e.g. user value differs from fallback, duplicates actually present, or exactly one key differs). True only where no stronger witness needed. Explain what to construct in stimulus. Make separate properties for independent branches including exceptional boundaries and defaults. Include a rival: Python expression over x producing a plausible wrong behavior (such as returning a fallback, misrouting a field, dropping a protocol step, a forbidden token). Use None if none known. A rival must be an actual competing value of the SAME observation type; focus is only credited if this rival fails the law.
-'channel' specifies activation evidence. return for a scalar return (field value); outcome for exception behavior (field error = class name or None, message = text or None; split class and message). warnings for warnings or validation side effects including absence (field warning_count or warnings). stream captures printed text. signature for public typed metadata. protocol when behavior depends on dispatch of a named instance method on arguments, with method and minimum count (else method='' count=0). derived for fields or observable state. For signature/derived/protocol name a scalar field to extract (protocol may use value). Describe required measurement in observation. Do not turn a raw observation into a pass/fail flag.
-'op' relates that scalar y to 'expect', a Python expression computed ONLY from x, literals, builtins and re. equal means exact, contains/excludes check e in y, one_of a finite set, range a closed interval [low,high], matches full regex, unordered multiset equality. For string constants include Python quotes. Avoid overclaiming unspecified outputs, distinguish absence of a side effect from a return value. For explicitly permitted output alternatives include the entire licensing clause. Separate an explicit value and an omitted/default value. Parameter documentation is not a return value. Use derived to project observable downstream behavior. For public parameter type contracts use signature and field ann_NAME (NAME is the parameter name) which gives normalized text of the annotation, if present; check documented alternatives with contains. For skipped validation measure relevant warnings as well as exceptions, including a stress input that would cause validation when enabled. Protocol fallbacks need a property targeting the precise triggering sequence, not only generic returns. For transformation of a set of tokens use a generic input-indexed relation for all tokens, not just one fixed example. No markdown, test cases or code from any repository."""
+SCENE = """Explore the repository, verify the actual public entry point, and implement the input and
+measurement side of the attached judge. Distinguish similar APIs by reading source and running examples.
+Use probe for a Python exploration step. To test a submission, supply:
+module: complete imports and helpers, global target bound directly to real callable, build_cases(), and
+def _observe(case): snapshot x before invoking target(*case["args"], **case["kwargs"]) once and return
+(x,y) per contract. Capture observable behavior yourself using suitable Python tools. y may include extra
+trace evidence. Extract actual facts, never expected values, pass/fail flags, or assertions. No source
+inspection in the certificate. Support unseen calls. Never define _judge or check_case.
+witness: a standalone def _witness(x,y): returning a dict mapping each goal id to a tuple of three booleans
+computed from evidence: distinguishing input present, behavior reached, measurement collected. Design your
+own executable predicates. Exclude unrelated earlier failures. Do not test correctness in these predicates.
+The harness runs the combined check_case and reports errors, gaps and observations. Use them to correct
+entry points, stimuli, instrumentation or integration. Keep and extend distinguishing cases. A failed
+assertion may expose a real violation. NEVER remove a failing input, bias a measurement or weaken a check
+to please this implementation. Judge is immutable. Put reasoning in note. After reviewing an executed
+submission you may finish with empty code to keep it. By your last turn provide a complete runnable version."""
 
+ATTACK = """Independently derive semantic counterexamples from the ORIGINAL requirement. Treat the submitted
+assertions as an adversarial target, never as a reference. Find a specific behavior they would let through
+despite a violation, or a requirement-supported behavior they would reject. Look for omitted clauses, faulty
+expectations and guard escapes. No repository or real outputs are available. Focus on the central behavior.
+For each contrast supply a unique short string id, a verbatim supporting quote, and a precise argument
+why each side has its label for the SAME input, with other obligations preserved. kind='violation' pairs
+a compliant value with a violation. kind='freedom' pairs TWO permitted alternatives and requires positive
+textual permission for the variation. Silence never grants permission. Do not assume real outputs are valid.
+Write one Python 3.9 generator def _pairs(x,y): using only these dictionaries and local standard library imports. Even one defensible weakness is useful.
+Yield (id, path, good, other). path is a list of keys/indices into y, e.g. ['items',0,'name']. Compute two
+distinct scalar values independently of the judge, one equal to the current leaf. You may also insert/delete
+one scalar list item. No whole object exchange. Only yield for relevant inputs when the rest of y permits
+the claimed contrast. Prefer a meaningful alternative to merely changing syntax or type. Preserve unrelated behavior. No calls to the judge or project. No fences."""
 
-def expression(text, names):
-    """No evaluation on the host. Restrict expressions to their declared input vocabulary."""
-    code = text.strip()
-    tree = ast.parse(code, mode="eval")
-    local = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
-    available = set(names.split()) | local | set(
-        "re any all bool str int float isinstance type tuple list set dict len max min abs sum "
-        "sorted round range enumerate zip repr chr ord reversed map filter frozenset".split())
-    for n in ast.walk(tree):
-        if isinstance(n, ast.Name) and n.id not in available:
-            raise ValueError("unknown variable "+n.id)
-        if isinstance(n, (ast.NamedExpr, ast.Lambda)) or isinstance(n, ast.Attribute) and (
-                n.attr.startswith("__") or n.attr in {"pop","append","extend","clear","remove","update",
-                                                      "discard","insert","add","sort","reverse","setdefault"}):
-            raise ValueError("invalid expression")
-    return code
+CONSTRUCT = """Derive contrasting behaviors directly from the requirement, without seeing any test or implementation.
+Construct an executable Python generator def _pairs(x, y): over the given measurements. Produce meaningful
+pairs for common inputs even when y already satisfies the requirement. Do not wait to observe a bug!
+Yield (id, path, good, other) where id is a short string naming a contrast, path is a list of keys or
+indices into y, good is the required scalar at that path derived from x, and other is a plausible violation.
+Match one side to the actual leaf. Always try to cover the central requirement. Use independently justified
+local changes, not other calls' outputs. One scalar list insertion or deletion is also possible.
+For each id supply a verbatim quote and an argument for the labels under the same input, keeping all
+other obligations satisfied. Use kind violation for required vs violating. Where the spec expressly permits
+alternative outputs ALSO use kind freedom for two justified values. Silence is not permission. Use Python 3.9
+and local standard library imports only. No fences."""
 
-
-def grounded(text, quote):
-    collapse = lambda s: " ".join(s.split())
-    return bool(collapse(quote)) and collapse(quote) in collapse(text)
-
-
-def obligations(spec):
-    """Clause-level coverage constraints. They request review, never supply an oracle."""
-    for method in sorted(set(re.findall(r"__[a-zA-Z]\w*__", spec))):
-        if "NotImplemented" in spec and re.search(r"(?i)both|either|fallback", spec):
-            yield ("Exercise the fallback in "+method+" with two actual dispatches and declined results. "
-                   "Quote the full condition.", lambda p, m=method:
-                   p["channel"]=="protocol" and p["method"]==m and p["count"]>=2
-                   and "NotImplemented" in p["quote"])
-    if re.search(r"(?i)defaults? to|default value is", spec):
-        yield ("Cover an omitted argument and derive the default from its source.",
-               lambda p:"default" in p["quote"].lower())
-        yield ("Cover an explicit override with a value different from the default.",
-               lambda p: bool(re.search(r"explicit|override|provided|supplied", p["claim"], re.I)))
-    if re.search(r"(?i)no [^.]*validation|skip[^.]*validation", spec):
-        yield ("Check the absence of validation-related warnings using the warnings channel.",
-               lambda p:p["channel"]=="warnings")
-    for param in re.findall(r"\b(\w+)\s*:\s*(?:str|float|int|bool)\s*(?:or|[|])\s*None\s*,", spec):
-        yield ("Represent the documented nullable type via signature field ann_"+param+
-               " when an annotation exists, independent of successful argument binding.",
-               lambda p, f="ann_"+param:p["channel"]=="signature" and p["field"]==f)
-
-
-def requirement(ask, public):
-    notes = []
-    best = []
-    best_score = None
-    conditions = list(obligations(public["spec"]))
-    for i in range(3):
-        proposed = ask("requirement", PLAN, dict(public, errors=notes), obj(properties=array(PROPERTY)))
-        props, notes = [], []
-        for p in proposed["properties"][:6]:
-            try:
-                p = dict(p)
-                q = p["quote"].strip()
-                if not grounded(public["spec"], q) and q.endswith(".") and grounded(public["spec"], q[:-1]):
-                    p["quote"] = q[:-1]
-                if not grounded(public["spec"], p["quote"]):
-                    raise ValueError("quote does not occur in specification")
-                for key in ("pre", "focus", "expect", "rival"):
-                    p[key] = expression(p[key], "x")
-                if not p["field"].isidentifier():
-                    raise ValueError("use a simple field name")
-                spec = " ".join(public["spec"].split())
-                q = " ".join(p["quote"].split())
-                before, _, after = spec.partition(q)
-                full = (not before.strip() or before.rstrip()[-1] in ".!?") and (
-                    not after.strip() or q[-1] in ".!?" or after.strip() in (".", "!"))
-                p.update(id="P"+str(len(props)), grounded=True, licensed=full)
-                p["declines"] = (p["channel"]=="protocol" and "NotImplemented" in q and
-                                 bool(re.search(r"(?i)both", q)) and p["count"]>=2)
-                props.append(p)
-            except (ValueError, SyntaxError) as e:
-                notes.append(str(e)[:140])
-        uncovered = [note for note, satisfies in conditions if not any(map(satisfies, props))]
-        notes.extend(uncovered)
-        score = (len(conditions)-len(uncovered), len(props))
-        if props and (best_score is None or score > best_score):
-            best_score = score
-            best = props
-        if props and not notes:
-            break
-    if not best:
-        raise ValueError("No grounded property")
-    return {"props":best}
+CHECK = """
+def check_case(case):
+    x, y = _observe(case)
+    _judge(x, y)
+"""
 
 
 def source(m):
     return Path(m.__file__).read_text()
 
 
-def definitions(props, audit=False):
-    pieces = ["_PROPS="+repr(props)]
-    for name in ("pre", "focus", "expect", "rival"):
-        if not audit and name in ("focus", "rival"):
-            continue
-        pieces.append("_"+name+"={"+",".join(
-            repr(p["id"])+":lambda x: ("+p[name]+")" for p in props)+"}")
-    return "\n".join(pieces)
+def function(code, name):
+    node, = ast.parse(code.strip()).body
+    if not isinstance(node, ast.FunctionDef) or node.name != name or node.decorator_list:
+        raise ValueError("return just def "+name+"(x,y)")
+    if [a.arg for a in node.args.args] != ["x","y"]:
+        raise ValueError("parameters must be x,y")
+    return [(n.lineno,n.col_offset) for n in ast.walk(node) if isinstance(n, ast.Assert)]
 
 
-def execute(s, module, props, checks=""):
-    program = "\n\n".join((source(witness), module, definitions(props, True), checks,
-                            source(replay), "print('SPEC_RESULT='+json.dumps(_collect("+str(bool(checks))+"),default=str))"))
-    out = s.run(program)
-    if "SPEC_RESULT=" not in out:
-        raise ValueError(out[-1500:] or "no execution record")
-    return json.loads(out.rsplit("SPEC_RESULT=", 1)[1].splitlines()[0])
+def counted(judge,name):
+    """Record reaches at statement boundaries, even for inline conditional asserts."""
+    lines=judge.strip().encode().splitlines(keepends=True)
+    for line,col in sorted(function(judge,"_judge"),reverse=True):
+        row=lines[line-1]
+        lines[line-1]=row[:col]+b"_hits.append(1); "+row[col:]
+    return re.sub(r"^def\s+_judge\b","def "+name,b"".join(lines).decode(),count=1)
 
 
-SCENE = """Construct inputs and RAW observation adapters. First use probe to locate the right repository entry point. Check actual imports and APIs. Use the repository's clues and exact public terminology to disambiguate similar functions. Inspect alternate entrypoints. Do not change production. Avoid editing or reading anything outside the repository or installed public packages.
-Submit in module (probe empty) all imports, global target bound DIRECTLY to actual callable, build_cases() yielding fresh cases (ideally 4-15), def _inputs(case) returning the pre-call x dict per contract and def _extra(case,value,error) returning a dict of any extra observed scalar fields. Always use the exact keys required by the contract. No asserts, expectations, copied implementation, or oracle. Never invoke target yourself in module. The caller invokes once per case after input snapshot. No top-level probes. Use only standard Python supported in testbed.
-Input facts must be extracted from actual parameters or resource state. Use deepcopy-safe scalar/list/dict values. No fabricated facts or case IDs. Preserve absent/default/explicit distinctions. If a branch requires reaching a specific Python helper inside target, set module constant _milestones = {'P0':'helper_name', ...}. Use only a real entry event independent of correctness, never require an effect whose absence could be correct. Python calls get counted at runtime. Activation is independent of whether the result is right. Trigger protocol and special branches with real objects. Cover positive, negative, edge, and contrasting cases. Include unambiguous stimuli on which a plausible shortcut fails.
-Every non-None rival must disagree with expect on focused examples. The framework automatically captures value (if returned), error (class name or None), message, warnings (list of texts), warning_count, stream (stdout+stderr), annotations (dict), ann_NAME (annotation text if present, e.g. ann_color for parameter color), and monitors requested method dispatch. Do NOT use a computed property to smuggle a verdict into input facts. Prefer extracting an observable scalar from an object over checking the entire object. For inputs causing a protocol fallback, supply real objects or subclasses that deliberately decline the protocol, independent of the target result. For API documentation, use the callable whose signature matches all parameters. Do not redefine these fields. _extra can read actual returned object state, metadata via inspect.signature(target), or exercise a returned object. It runs even on error; handle this explicitly. Optional @contextlib.contextmanager def _arrange(case) yielding once for scoped patches and cleanup. Never read source/bytecode inside a certificate. On feedback fix missing activation, measurements or invalid setup, preserving already useful cases. Actual bad behavior is allowed. Last turn MUST submit a complete module."""
+def requirement(s, public):
+    plan = s.ask("requirement", PLAN, public, obj(goals=array(
+        obj(behavior=STR, stimulus=STR, activation=STR, measurement=STR))))
+    state = dict(goals={"G"+str(i):p for i,p in enumerate(plan["goals"])})
+    save(s.dest/"plan.json",state)
+    return state
 
 
-def gaps(props, rows):
+def assertion(s, data, role="oracle"):
+    for attempt in range(3):
+        schema=obj(reason=STR,judge=STR,**({"contract":STR} if role=="oracle" else {}))
+        d = s.ask(role, WRITE, data, schema)
+        try:
+            if not function(d["judge"], "_judge"):
+                raise ValueError("write executable assertions")
+            d["judge"]=d["judge"].strip()
+            return d
+        except (SyntaxError,ValueError) as err:
+            data = dict(data, syntax=str(err))
+    raise ValueError("no assertion")
+
+
+def certificate(scene, judge):
+    return "\n\n".join((scene["module"], judge, CHECK))
+
+
+def run(s, scene, judge, search=None, revision=None):
+    pieces = [certificate(scene,judge), scene["witness"], source(witness)]
+    if search:
+        pieces.extend([search["generator"], source(replay), counted(judge,"_draft")])
+        if revision:
+            pieces.append(counted(revision,"_candidate"))
+    pieces.extend(["_search="+str(bool(search)), "_revising="+str(bool(revision)),
+                   "_directions="+repr((search or {}).get("directions",{})),
+                   "print('SPEC_RESULT='+json.dumps(_exercise(),default=str))"])
+    text = s.run("\n\n".join(pieces))
+    if "SPEC_RESULT=" not in text:
+        raise ValueError(text[-1400:] or "no execution record")
+    return json.loads(text.rsplit("SPEC_RESULT=",1)[1].splitlines()[0])
+
+
+def gaps(goals, rows):
     missing = {}
-    for p in props:
-        pid = p["id"]
-        pool = [r.get("props", {}).get(pid, {}) for r in rows]
-        for step in ("pre", "focus", "activated", "observed"):
-            pool = [r for r in pool if r.get(step)]
+    for k in goals:
+        pool = [r["witness"][k] for r in rows if k in r.get("witness",{})]
+        for i,stage in enumerate(("input","activation","measurement")):
+            pool = [v for v in pool if v[i]]
             if not pool:
-                missing[pid] = step
+                missing[k] = stage
                 break
     return missing
 
 
-def scenario(s, public, props, guide):
-    history, missing, best = [], {}, None
-    for i in range(9):
-        d = s.ask("scenario", TOOLS+SCENE, dict(public, properties=props, guide=guide,
-                  history=history[-4:], missing=missing, turns_left=9-i), obj(probe=STR, module=STR))
-        module = d["module"]
-        if not module:
-            output = s.run(d["probe"])
-            history.append(dict(probe=d["probe"], output=output[:4500]+output[4500:][-1500:]))
-            continue
-        try:
-            tree = ast.parse(module)
-            if any(isinstance(n, ast.Assert) for n in ast.walk(tree)):
-                raise ValueError("remove all assertions")
-            funcs = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
-            if not {"build_cases", "_inputs", "_extra"} <= funcs:
-                raise ValueError("supply build_cases, _inputs, _extra")
-            if any(name in funcs for name in ("check_case", "_capture", "_active", "_satisfies", "target")):
-                raise ValueError("do not replace framework functions")
-            protected = {"_pre","_expect","_checks","_active","_capture","_monitor","_satisfies","_PROPS","check_case"}
-            if any(isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) and n.id in protected
-                   for n in ast.walk(tree)) or funcs & protected:
-                raise ValueError("framework name collision")
-            rows = execute(s, module, props)
-            miss = gaps(props, rows)
-            save(s.dest/("witness%d.json"%i), dict(rows=rows, missing=miss))
-            errors = sum("error" in r or any("error" in z for z in r.get("props", {}).values()) for r in rows)
-            if not rows or all("error" in r for r in rows):
-                raise ValueError(str(rows[:2])[-1250:] or "empty factory")
-            rank = (bool(errors), len(miss), errors,
-                    sum(["observed","activated","focus","pre"].index(a) for a in miss.values()))
-            if best is None or rank < best[0]:
-                best = (rank, module, i, rows)
-                missing = miss
-            if not miss and not errors:
+def scenario(s, public, guide, state):
+    final = "scene" in state
+    budget,phase = (4,"debug") if final else (10,"scenario")
+    history,best = [],None
+    judge = state["judge"]
+    def test(scene, step):
+        nonlocal best
+        tree = ast.parse(scene["module"])
+        if any(isinstance(n,ast.Assert) or isinstance(n,ast.FunctionDef) and
+               n.name in ("check_case","_judge","target") for n in ast.walk(tree)):
+            raise ValueError("only supply the observation side")
+        function(scene["witness"],"_witness")
+        rows = run(s,scene,judge)
+        missing = gaps(state["goals"],rows)
+        errors = sum(r["status"]=="error" or "witness_error" in r for r in rows)
+        detail = dict(rows=rows,missing=missing,errors=errors)
+        save(s.dest/f"{phase}{step}.json",detail)
+        if not rows:
+            raise ValueError("no cases")
+        # An assertion rejection is never a cost. Choice among equally usable scenes is the agent's.
+        rank = (int(errors>0),errors,len(missing))
+        if best is None or rank<=best[0]:
+            best = (rank,scene,step,detail)
+        ordered = sorted(rows,key=lambda r:r["status"]=="pass" and "witness_error" not in r)
+        return dict(missing=missing,errors=errors,count=len(rows),evidence=ordered[:7])
+    if final:
+        first=state["scene"]
+        history.append(dict(scene=first,execution=test(first,0)))
+    for i in range(1,budget+1):
+        data=dict(public,guide=guide,goals=state["goals"],contract=state["contract"],judge=judge,
+                  history=history[-4:],turns_left=budget+1-i)
+        focus = ("Review the completed test. Use the shown run to debug any integration issues. "
+                 "If sound, return finish true and leave module, witness, probe empty." if final else
+                 "Submit with finish true when ready; execution gaps will still be returned.")
+        d=s.ask(phase,TOOLS+SCENE+focus, data, obj(note=STR,probe=STR,module=STR,witness=STR,finish={"type":"boolean"}))
+        if d["module"]:
+            scene=dict(module=d["module"],witness=d["witness"])
+            try:
+                feedback=test(scene,i)
+            except (ValueError,SyntaxError) as ex:
+                feedback=str(ex)[-1400:]
+            history.append(dict(scene=scene,execution=feedback))
+            if isinstance(feedback,dict) and not feedback["errors"] and not feedback["missing"] and d["finish"]:
                 break
-            msg = dict(missing=miss, records=rows[:6])
-        except (ValueError, SyntaxError) as exc:
-            msg = str(exc)[-1400:]
-        history.append(dict(module=module, feedback=msg))
+        elif d["probe"]:
+            text=s.run(d["probe"])
+            history.append(dict(probe=d["probe"],output=text[:5000]+text[5000:][-1600:]))
+        elif best and d["finish"]:
+            break
+        else:
+            history.append(dict(feedback="Submit complete module and witness"))
     if best is None:
-        raise RuntimeError("No executable scenario")
-    save(s.dest/"chosen.json", dict(step=best[2], missing=missing))
-    return {"module":best[1]}
+        raise ValueError("no scenario could be executed")
+    _,scene,step,_ = best
+    save(s.dest/(phase+"-chosen.json"),dict(step=step,scene=scene))
+    if final:
+        code=certificate(scene,judge)
+        audit=run(s,scene,judge,state.get("search"))
+        save(s.dest/"final-audit.json",audit)
+        return dict(code=code)
+    return dict(scene=scene)
 
 
-ORACLE = """You are a blind reviewer and assertion writer. For each property assess whether the public requirement actually entails its relation for all cases satisfying pre. Mark supported=false for invented constraints, arbitrary internal representations, or claims inconsistent with the specification. Explain your assessment in reason and copy the exact evidence quote from the property. Treat signature metadata as evidence of a documented type if present, not a demand for annotations. A derived field is a measurement, not necessarily a returned attribute. Write only the condition expression (omit the assert keyword) in test over x (input facts), y (the single measured field, NOT the entire record), e (already evaluated expect). Use the measured y directly. guard is a Python expression for when to check, normally True because pre is already enforced. Use Python builtins and re only. Do not assume every result is correct. No code blocks."""
+def evaluate(rows, directions, index=0):
+    """Feedback contains contrast identifiers and verdicts only, no inputs or outputs."""
+    scores,issues = {},Counter()
+    for row in rows:
+        audit=row.get("audit",{})
+        if "problem" in audit:
+            issues[audit["problem"]]+=1
+        for j,pair in enumerate(audit.get("pairs",[])):
+            k=pair["id"]
+            a,b=pair["results"][index]
+            expected=["pass","reject" if directions[k]=="violation" else "pass"]
+            for side,actual in enumerate([a,b]):
+                if actual==expected[side]:
+                    tag="ok"
+                elif actual.startswith("error"):
+                    tag="error"
+                elif actual=="skip":
+                    tag="unexecuted"
+                else:
+                    tag="weak" if actual=="pass" else "strong"
+                scores[row["i"],j,k,side]=tag
+    summary=Counter((k,side,tag) for (_,_,k,side),tag in scores.items())
+    return scores,dict(outcomes=[[k,side,tag,n] for (k,side,tag),n in summary.items()],issues=dict(issues))
 
 
-def assertions(ask, public, props):
-    # The structured-output endpoint disallows quotes and newlines in enum literals.
-    # For those spans reference the immutable quote by its property id.
-    refs = {p["id"]:p["id"] if any(c in p["quote"] for c in ('"', '\n','\r')) else p["quote"] for p in props}
-    note = " For restricted enum strings use the provided property id as the quote reference." if any(
-        refs[k]==k for k in refs) else ""
-    data = ask("oracle", ORACLE+note, dict(public, properties=props),
-               obj(**{p["id"]:obj(quote=enum(refs[p["id"]]), reason=STR, supported={"type":"boolean"},
-                                    guard=STR, test=STR) for p in props}))
-    for p in props:
-        d = data[p["id"]]
-        if d["quote"] == p["id"] == refs[p["id"]]:
-            d["quote"] = p["quote"]
-        if not d["supported"] or not grounded(d["quote"], p["quote"]) or not grounded(public["spec"], d["quote"]):
-            d["excluded"] = "unsupported"
-            continue
+def oracle(s, public, state, attempts=range(3)):
+    if "judge" not in state:
+        draft=assertion(s,dict(public,goals=state["goals"]))
+        save(s.dest/"draft.json",draft)
+        return dict(judge=draft["judge"],contract=draft["contract"])
+    blind=dict(public,contract=state["contract"])
+    draft,scene=state["judge"],state["scene"]
+    data=dict(blind,judge=draft)
+    best=None
+    schema=obj(generator=STR, contrasts=array(obj(
+        id=STR,quote=STR,argument=STR,kind=dict(type="string",enum=["violation","freedom"]))))
+    for attempt in attempts:
+        if attempt==2:
+            if best and best[1]:
+                break
+            search=s.ask("oracle-contrast",CONSTRUCT,blind,schema)
+        else:
+            search=s.ask("oracle-search",ATTACK,data,schema)
         try:
-            d["guard"] = expression(d["guard"] or "True", "x y e")
-            test = d["test"].strip()
-            if re.match(r"^assert\b", test):
-                stmt, = ast.parse(test).body
-                if not isinstance(stmt, ast.Assert):
-                    raise ValueError("expected one assertion")
-                test = ast.get_source_segment(test, stmt.test)
-            d["test"] = expression(test, "x y e")
-            if not any(isinstance(n, ast.Name) and n.id == "y" for n in ast.walk(ast.parse(d["test"], mode="eval"))):
-                raise ValueError("no measured field")
-        except (ValueError, SyntaxError):
-            d.update(guard="True", test="_satisfies("+repr(p["op"])+",y,e)", invalid=True)
-    return data
+            function(search["generator"],"_pairs")
+            normalize=lambda t:" ".join(t.split()).rstrip(".")
+            directions={p["id"]:p["kind"] for p in search["contrasts"]
+                        if normalize(p["quote"]) and normalize(p["quote"]) in normalize(public["spec"])}
+            search["directions"]=directions
+            rows=run(s,scene,draft,search)
+            save(s.dest/f"search{attempt}.json",dict(search=search,rows=rows))
+            scores,feedback=evaluate(rows,directions)
+            if best is None or len(scores)>len(best[1]) or any(t!="ok" for t in scores.values()):
+                best=search,scores,feedback,attempt
+            if any(t!="ok" for t in scores.values()):
+                break
+            data=dict(blind,judge=draft,previous=search,feedback=feedback,
+                      retry="Try a different semantic blind spot. Return a complete generator. Use actual dictionary keys.")
+        except (SyntaxError,ValueError) as e:
+            data=dict(blind,judge=draft,retry="Generator did not run. Return just def _pairs(x,y): yielding contrasts.")
+    decision=dict(selected=False)
+    result=dict(judge=draft,search={})
+    if best:
+        search,scores,feedback,attempt=best
+        result["search"]=search
+        decision.update(attempt=attempt,feedback=feedback)
+        if any(t!="ok" for t in scores.values()):
+            revise=dict(blind,judge=draft,contrasts=search,feedback=feedback,
+                        request="Rows are [contrast id,side (0 good,1 other),finding,count]. Re-derive from the raw spec. "
+                        "Repair confirmed errors. Keep all justified checks. Decline unsound attacks by retaining the judge.")
+            try:
+                candidate=assertion(s,revise,"oracle-revise")["judge"]
+                rows=run(s,scene,draft,search,candidate)
+                save(s.dest/"revision.json",dict(candidate=candidate,rows=rows))
+                old,_=evaluate(rows,search["directions"])
+                new,_=evaluate(rows,search["directions"],1)
+                bad=lambda d:{k for k,t in d.items() if t!="ok"}
+                regression=any(not a.startswith("error") and b.startswith("error")
+                               for r in rows for a,b in [r.get("audit",{}).get("actual",["",""])])
+                if not regression and old==scores and bad(new)<bad(old):
+                    result["judge"]=candidate
+                    decision["selected"]=True
+            except (SyntaxError,ValueError):
+                decision["invalid_revision"]=True
+    save(s.dest/"decision.json",decision)
+    return result
 
 
-def checks(props, draft, selection, audit):
-    lines = []
-    for p in props:
-        k = p["id"]
-        d = draft[k]
-        test = "_satisfies("+repr(p["op"])+",y,e)"
-        if audit or k in selection:
-            lines.append(f"def _c{k}(x,y,e):\n    assert {test}\n    return True")
-        if k not in selection:
-            lines.append(f"def _a{k}(x,y,e):\n    if ({d['guard']}):\n        assert ({d['test']})\n        return True\n    return False")
-    def mapping(name, selected):
-        return name+"={"+",".join(repr(p["id"])+":"+("_c" if p["id"] in selected else "_a")+p["id"]
-                                  for p in props)+"}"
-    if audit:
-        lines.append(mapping("_canonical", {p["id"] for p in props}))
-    lines.append(mapping("_draft" if audit else "_checks", selection))
-    return "\n".join(lines)
-
-
-def failures(rows, k, candidate=False):
-    """Index evidence by original stimulus and edit, not by aggregate pass counts."""
-    out = {}
-    for r in rows:
-        a = r.get("props", {}).get(k, {})
-        if "truth" not in a:
-            continue
-        status = a["canonical" if candidate else "before"]
-        if status != ("pass" if a["truth"] else "reject"):
-            out[(r["i"], "actual")] = ("unexecuted" if status=="skip" else
-                                         "error" if status.startswith("error") else
-                                         "rejects-required" if a["truth"] else "misses-violation")
-        for edit in a.get("edits", []):
-            tag = edit["after" if candidate else "tag"]
-            if tag not in ("kill", "accept"):
-                out[(r["i"], edit["direction"])] = tag
-    return out
-
-
-def evidence(rows):
-    return [(r["i"], k, a.get("truth"), a.get("activated"), a.get("observed"),
-             [(t["field"], t["old"], t["new"], t["direction"]) for t in a.get("edits", [])])
-            for r in rows for k,a in r.get("props", {}).items()]
-
-
-def oracle(s, public, state):
-    props, module = state["props"], state["module"]
-    draft = assertions(s.ask, public, props)
-    save(s.dest/"draft.json", draft)
-    accepted = [p for p in props if "excluded" not in draft[p["id"]]]
-    if not accepted:
-        raise ValueError("no requirement-backed checks")
-    def run(selected):
-        return execute(s, module, accepted, checks(accepted, draft, selected, True))
-    rows = run(set())
-    save(s.dest/"audit.json", rows)
-    repairs = {}
-    for p in accepted:
-        k = p["id"]
-        bad = failures(rows, k)
-        if bad and failures(rows, k, True).keys() < bad.keys():
-            repairs[k] = [[*key, why] for key, why in bad.items()]
-    selected = set(repairs)
-    if selected:
-        second = run(selected)
-        save(s.dest/"verified.json", second)
-        if evidence(rows) != evidence(second) or any(
-                not failures(second, k).keys() < failures(rows, k).keys() for k in selected):
-            selected.clear()
-    save(s.dest/"decision.json", dict(proposals=repairs, selected=sorted(selected)))
-    return {"code":"\n\n".join((source(witness), module, definitions(accepted),
-                                 checks(accepted, draft, selected, False)))}
-
-
-def generate(s, project, text, case_contract, guide):
-    public = dict(project=project, spec=text, case_contract=case_contract)
-    def plan(state):
-        result = requirement(s.ask, public)
-        save(s.dest/"contract.json", result["props"])
-        return result
-    graph = StateGraph(State)
-    graph.add_node("Requirement", plan)
-    graph.add_node("Scenario", lambda state:scenario(s, public, state["props"], guide))
-    graph.add_node("Oracle", lambda state:oracle(s, public, state))
-    graph.add_edge(START, "Requirement")
-    graph.add_edge("Requirement", "Scenario")
-    graph.add_edge("Scenario", "Oracle")
-    graph.add_edge("Oracle", END)
-    return graph.compile().invoke({"props":[]})["code"]
+def generate(s,project,text,case_contract,guide):
+    public=dict(project=project,spec=text)
+    graph=StateGraph(State)
+    graph.add_node("Requirement",lambda state:requirement(s,public))
+    graph.add_node("Oracle",lambda state:oracle(s,public,state))
+    graph.add_node("Scenario",lambda state:scenario(s,dict(public,case_contract=case_contract),guide,state))
+    graph.add_edge(START,"Requirement")
+    graph.add_edge("Requirement","Oracle")
+    graph.add_edge("Oracle","Scenario")
+    graph.add_conditional_edges("Scenario",lambda state:END if "code" in state else "Oracle")
+    return graph.compile().invoke({"goals":{}})["code"]
