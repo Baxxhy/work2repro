@@ -1,0 +1,27 @@
+from probe import put
+def review_context(k,phase,p,e):
+    seed=Path('.runs','Seed_B1',k,'final.py').read_bytes()
+    (p/'draft.py').write_bytes(seed)
+    (p/'last.py').write_bytes(seed)
+    put(e,'test_delivery.py',seed)
+    text="""\nReview the existing /tmp/test_delivery.py draft against the requirement. Improve the tests where justified. Keep meaningful existing checks. Use the repository and shell freely. Leave the complete final suite at the same path."""
+    if phase=='Review':return text
+    evidence=read(Path('.probes','Seed_B1',k,'result.json'))
+    if phase in ('D1','Full'):
+        put(e,'relations.py',Path('relations.py').read_bytes())
+        put(e,'requirement.txt',read('.private/input.json')[k]['text'].encode())
+        law=Path('.reader',k,'law.py')
+        put(e,'law.py',law.read_bytes() if law.exists() else b'')
+        text+="""
+Consider inputs where a change should preserve or distinguish a required behavior, or a small input whose answer is derivable independently. Here is an independent suggestion, possibly incomplete or wrong. Check its premise against the requirement. You may inspect or adapt /tmp/law.py and run python /tmp/relations.py plan to execute the actual examples. The matrix asks if each candidate answer (column) is admissible for each input (row). null means unknown. Never import these temporary tools in your final suite.\n"""+json.dumps(evidence['plan'])
+    if phase in ('D2','Full'):
+        checks=evidence['checks']
+        rows=evidence['original'].get('calls',[])
+        text+="""
+An independent reader proposed answers for other inputs or allowed variations. We replayed substitutions in the actual draft when applicable. Check each suggestion against the requirement. A forbidden answer passing suggests a weak check, an allowed one rejected suggests an over-specific check. These are hypotheses, not truth. 'real' is not an oracle. No evidence means no conclusion.\n"""
+        text+=json.dumps([dict(c,call=rows[c['at']]) for c in checks if c['after'] in ('pass','reject')])
+    if phase=='Full':
+        put(e,'bridge.py',Path('bridge.py').read_bytes())
+        put(e,'audit_again.py',('FORMAT='+repr('factory' if e.sg else 'pytest')+'\n'+Path('audit_again.py').read_text()).encode())
+        text+="\nYou can replay these challenges on your revised tests via python /tmp/audit_again.py. Check the premise before acting."
+    return text
