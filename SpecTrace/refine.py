@@ -71,8 +71,10 @@ def failures(rows, scene, judge):
         if r["status"] == "pass":
             continue
         lines = re.findall(r'File "<string>", line (\d+), in _judge\b', r.get("detail",""))
+        positions = [r["judge_line"]] if "judge_line" in r else [
+            int(n)-offset for n in lines if 0 < int(n)-offset <= len(judge.splitlines())]
         evidence.append(dict(i=r["i"], status=r["status"], x=r.get("x"), witness=r.get("witness"),
-                             judge_lines=[int(n)-offset for n in lines if 0 < int(n)-offset <= len(judge.splitlines())]))
+                             judge_lines=positions))
     return evidence
 
 
@@ -199,7 +201,7 @@ Return the complete corrected module as Python source and only supply a new witn
 Describe what each failing case establishes and any remaining uncertainty.
 
 EDITABLE MODULE
-""" + scene["module"] + "\nEDITABLE WITNESS\n" + scene["witness"]
+""" + scene["module"] + "\nEDITABLE WITNESS\n" + scene["witness"] + "\nREAD ONLY JUDGE\n" + state["judge"]
         d = s.ask("scenario-finish",prompt,evidence,obj(note=STR,module=STR,witness=STR))
         if not d["module"]:
             break

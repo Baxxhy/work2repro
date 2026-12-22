@@ -1,0 +1,96 @@
+--- a/combined.py
++++ b/combined.py
+@@ -4 +4 @@
+-from agents import (State, PLAN, CHECK, assertion, scenario, evaluate, run, certificate, function,
++from agents import (State, PLAN, assertion, scenario, evaluate, run, certificate, function,
+@@ -7 +7 @@
+-from refine import failures, finish_scene, REVIEW
++from refine import failures, REVIEW
+@@ -87,27 +86,0 @@
+-
+-
+-def repair_runtime(s,code,spec,case_contract):
+-    """Repair only a broken measurement boundary. Keep the executed oracle byte for byte."""
+-    load=lambda name: json.loads((s.dest/name).read_text())
+-    rows=load("final-audit.json")
+-    if not any(r["status"]=="error" for r in rows):
+-        return code
+-    scene=load("debug-chosen.json")["scene"]
+-    judge=code[len(scene["module"])+2:-len(CHECK)-2]
+-    if certificate(scene,judge)!=code:
+-        raise ValueError("cannot isolate the frozen judge")
+-    s.inspect_checks=True
+-    save(s.dest/"before-repair.json",rows)
+-    context=dict(spec=spec,case_contract=case_contract,goals=load("plan.json")["goals"])
+-    state=dict(scene=scene,judge=judge,rows=rows,contract=load("draft.json")["contract"])
+-    task={"note":"Trace each executed subscript back to its producer. Match the exact names, "
+-          "nesting and types needed by the immutable judge, using real input facts and raw "
+-          "observations. Preserve the original factory and all stimuli unless setup itself "
+-          "crashes. Do not fill missing measurements with fabricated defaults or suppress errors."}
+-    result=finish_scene(s,context,state,{"history":[task]})
+-    if not result:
+-        return code
+-    repaired=certificate(result["scene"],judge)
+-    save(s.dest/"final-audit.json",result["rows"])
+-    save(s.dest/"repair.json",dict(scene=result["scene"],missing=gaps(context["goals"],result["rows"])))
+-    return repaired
+--- a/official.py
++++ b/official.py
+@@ -73 +73 @@
+-                from combined import generate, repair_runtime
++                from combined import generate
+@@ -75,2 +75 @@
+-                previous=os.environ.get("SPECTRACE_FINISH")
+-                if previous or pilot:
++                if pilot:
+@@ -78,2 +77 @@
+-                    generate=with_checkpoint(generate,Path(previous or pilot)/out.name/"raw"/dest.name,
+-                                             finish=bool(previous))
++                    generate=with_checkpoint(generate,Path(pilot)/out.name/"raw"/dest.name)
+@@ -81 +78,0 @@
+-                code=repair_runtime(session,code,spec.spec["text"],spec.case_contract)
+--- a/test_combined.py
++++ b/test_combined.py
+@@ -42,18 +41,0 @@
+-    def test_runtime_repair_preserves_failure(self):
+-        from channel import save
+-        class Repair(Toy):
+-            def ask(self,role,prompt,data,schema):
+-                assert role=="scenario-finish" and GOOD in prompt
+-                return dict(module=MODULE,witness=WITNESS)
+-        with tempfile.TemporaryDirectory() as td:
+-            s=Repair(td,GOOD)
+-            scene=dict(module=MODULE.replace("'tone'","'color'"),witness=WITNESS)
+-            save(s.dest/"debug-chosen.json",dict(scene=scene))
+-            save(s.dest/"draft.json",dict(contract="x.n and y.tone"))
+-            save(s.dest/"plan.json",dict(goals={"G0":{}}))
+-            save(s.dest/"final-audit.json",agents.run(s,scene,GOOD))
+-            code=combined.repair_runtime(s,agents.certificate(scene,GOOD),SPEC,"")
+-            self.assertEqual(code,agents.certificate(dict(module=MODULE),GOOD))
+-            self.assertEqual([r["status"] for r in json.loads((s.dest/"final-audit.json").read_text())],["reject","pass"])
+-            self.assertEqual(combined.repair_runtime(s,code,SPEC,""),code)
+-
+--- a/refine.py
++++ b/refine.py
+@@ -204 +204 @@
+-""" + scene["module"] + "\nEDITABLE WITNESS\n" + scene["witness"] + "\nREAD ONLY JUDGE\n" + state["judge"]
++""" + scene["module"] + "\nEDITABLE WITNESS\n" + scene["witness"]
+--- a/restart.py
++++ b/restart.py
+@@ -8 +8 @@
+-def with_checkpoint(generate, source, timeout=1800, finish=False):
++def with_checkpoint(generate, source, timeout=1800):
+@@ -15 +15 @@
+-            if not finish and (source/"draft.json").exists() and not (source/"entry.json").exists():
++            if (source/"draft.json").exists() and not (source/"entry.json").exists():
+@@ -17 +17 @@
+-            if (source/"final.py").is_file() and (finish or (source/"entry.json").is_file()):
++            if (source/"final.py").is_file() and (source/"entry.json").is_file():
+@@ -28,3 +28 @@
+-                session.calls=len(list(session.dest.glob("[0-9]*-*")))
+-                session.tools=max([int(p.stem[4:]) for p in session.dest.glob("exec*.py")]+[0])
+-                save(session.dest/("resume.json" if finish else "restart.json"),dict(reused=True,calls=session.calls))
++                save(session.dest/"restart.json",dict(reused=True))
+@@ -33 +31 @@
+-        save(session.dest/("resume.json" if finish else "restart.json"),dict(reused=False,calls=0))
++        save(session.dest/"restart.json",dict(reused=False))

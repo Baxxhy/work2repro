@@ -2,17 +2,27 @@
 
 用需求性质贯通输入构造和 Python 断言验证。三个角色由 LangGraph StateGraph 串联。设计参考 [ReProAgent](https://github.com/iSEngLab/ReProAgent) 的分阶段执行与仓库工具。模型通信复用了 [acfa1c6e 的空工具接口](../reports/20261222-201100-DeepAgents需求关系与对抗验证/deepagents_base/transport_rpc.py)。本目录独立实现生成方法。第一版从北京时间 2026-12-22 23:46:28 开始。
 
-本版对应[自主见证与独立反例复测](../reports/20261223-013923-SpecTrace自主见证与独立反例/自主见证与独立反例复测-12-23.md)。对照[第一版](../reports/20261222-234628-SpecTrace双参考十题/)和[第二版](../reports/20261223-005525-SpecTrace行为激活与双向反例/)，使用同一张题单。旧版 checkpoint.py 仅供历史归档的测试使用。
+第三版对应[自主见证与独立反例复测](../reports/20261223-013923-SpecTrace自主见证与独立反例/自主见证与独立反例复测-12-23.md)。对照[第一版](../reports/20261222-234628-SpecTrace双参考十题/)和[第二版](../reports/20261223-005525-SpecTrace行为激活与双向反例/)，使用同一张题单。旧版 checkpoint.py 仅供历史归档的测试使用。
+
+## 当前默认的需求生成流程
+
+[通用复测记录](../reports/20261223-024629-SpecTrace通用需求生成复测/通用需求生成开发与启动-12-23.md)对应[组合入口](combined.py)。三个 LangGraph 节点仍为 Requirement、Scenario、Oracle。从原始需求出发，不读取历史终稿。Requirement 提取带原文依据的行为、易混淆的竞争行为和区分条件。Scenario 在断网容器定位公开入口，实测函数名和参数结构。Oracle 仅根据公开需求、计划及接口元数据定义 x、y 和判据，接口元数据不含实现体和默认值。
+
+Scenario 自主构造和执行实验。见证函数可在 `peers` 中读取同批其他实际用例的输入事实，验证单一条件变化时确有对应对照。激活和观测仍从当前调用验证。开发时在快照上重放带执行计数的断言，标明通过但未触发检查的场景。真实拒绝从异常栈提取失败语句，Scenario 先修复入口、输入及测量。Oracle 同时复核真实失败与通过用例的独立语义反例，先盲构造，再按需检视断言。真实观测 y、源码和异常原文不进入 Oracle 请求。对修改前后断言使用同一观测做反例回放，并让 Oracle 以需求为依据决定是否保留修订。没有按题目、参考模式或评分选实现。
+
+本轮曾在入口导入失败时丢失同一响应中的探查请求。现将导入失败与探查结果分别反馈，并在必要时单独请求最终入口。仅在恢复这轮中断任务时使用 `SPECTRACE_PILOT`，指向同代码系列、同题单的首轮目录。[检查点适配器](restart.py)只复用同模式同任务且已成功导入入口的完整生成结果。未取得入口、未完成或报错的任务重新从需求开始。新实验请清空全部恢复变量。
+
+如果组合后出现运行异常，Scenario 先用失败记录修补模块。仍有异常时只提供可替换的观测函数，保留前一次函数和新暴露的异常，允许继续修补。此时框架固定工厂和判据。没有可执行修复时保留原始失败。仅在接续已有生成任务时用 `SPECTRACE_FINISH` 指向上一批同模式的生成目录。此路径优先于 `SPECTRACE_PILOT`。各轮代码版本、脚本和成本边界见本轮启动记录。
 
 ## 从 V3 终稿继续修订
 
-[本次定向复评](../reports/20261223-022519-SpecTrace真实失败定向修订/真实失败定向修订复评-12-23.md)使用[恢复入口](refine.py)。设置 `SPECTRACE_BASE` 指向 V3 终稿所在实验根目录，即可让 trace 适配器按同一参考条件、实例和需求编号恢复。默认不设置该变量时仍按下文 V3 原流程运行。
+[本次定向复评](../reports/20261223-022519-SpecTrace真实失败定向修订/真实失败定向修订复评-12-23.md)使用[恢复入口](refine.py)。设置 `SPECTRACE_BASE` 指向 V3 终稿所在实验根目录，即可让 trace 适配器按同一参考条件、实例和需求编号恢复。未设置该变量时使用上文的组合入口。
 
 Requirement 恢复拆解、观测契约、场景及已选断言，逐字核对终稿并重新执行。Scenario 先排查真实失败，可读当前仓库、探查并修改输入与观测端。Oracle 收到原文、契约、断言、失败序号、输入事实 x、见证三元组和失败行号，重新判断是否有依据更改预期。模型请求中不传入场景源码、项目源码、y、异常文本或 Scenario 的自由文本结论。x 由场景自行定义，隔离不保证所有字段的语义纯度。
 
 真实失败复核后，在同一份测试中对通过用例单独统计独立反例反馈。候选断言用实际输入重新执行，并与旧断言在已有反例上并排回放。修订取舍由 Agent 作出，不以全部通过或回放得分选稿。诊断阶段如只完成探查，可设置 `SPECTRACE_DIAGNOSIS` 载入未改变 V3 代码的检查点，交给 Scenario 完整可编辑模块收尾，复用已有调用及其成本。两阶段使用不同工作目录，详见[复核说明](../reports/20261223-022519-SpecTrace真实失败定向修订/复核说明-12-23.md)。
 
-## 三个 LangGraph 节点
+## V3 的三个 LangGraph 节点
 
 [生成入口](agents.py) 按 Requirement → Oracle → Scenario → Oracle → Scenario 运行。节点复用，只有三个 Agent。模型通过隔离的 gpt-6-luna medium 临时会话调用，每次显式构造请求。模型没有内置工具，只有 Scenario 可向已断网的仓库容器发送 Python 探查脚本。
 
@@ -41,7 +51,8 @@ Requirement 恢复拆解、观测契约、场景及已选断言，逐字核对�
 ```bash
 cd SpecTrace
 python -m unittest -v
-sha256sum agents.py channel.py official.py replay.py test_spectrace.py transport_rpc.py witness.py launch.sh score.sh lite10.tsv > ../freeze.sha256
+unset SPECTRACE_BASE SPECTRACE_DIAGNOSIS SPECTRACE_PILOT SPECTRACE_FINISH
+sha256sum *.py *.sh lite10.tsv > ../freeze.sha256
 for ref in gold mutant; do
     bash launch.sh trace "$ref" 1 2
 done

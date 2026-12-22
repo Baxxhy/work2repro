@@ -1,0 +1,93 @@
+--- a/combined.py
++++ b/combined.py
+@@ -2 +1,0 @@
+-import ast
+@@ -101 +99,0 @@
+-    attempted=(s.dest/"before-repair.json").exists()
+@@ -109,3 +107 @@
+-    result={} if attempted else finish_scene(s,context,state,{"history":[task]})
+-    if not result:
+-        result=repair_observer(s,context,state)
++    result=finish_scene(s,context,state,{"history":[task]})
+@@ -118,60 +113,0 @@
+-
+-
+-def repair_observer(s,context,state):
+-    """Iterate on one function. Partial fixes don't replace the factory or the judge."""
+-    scene=state["scene"]
+-    judge=state["judge"]
+-    def observer(module):
+-        return next((node for node in ast.parse(module).body
+-                     if isinstance(node,ast.FunctionDef) and node.name=="_observe"),None)
+-    node=observer(scene["module"])
+-    if node is None:
+-        return {}
+-    lines=scene["module"].splitlines(keepends=True)
+-    prefix="".join(lines[:node.lineno-1])
+-    suffix="".join(lines[node.end_lineno:])
+-    body="".join(lines[node.lineno-1:node.end_lineno])
+-    accesses=sorted({ast.unparse(n) for n in ast.walk(ast.parse(judge)) if isinstance(n,ast.Subscript)})
+-    def errors(rows):
+-        return [r for r in rows if r["status"]=="error" or "witness_error" in r][:3]
+-    evidence=dict(context,contract=state["contract"],accesses=accesses,
+-                  failures=errors(state["rows"]),fixed_code=prefix+suffix)
+-    # A prior full-module attempt may have fixed the first exception and exposed another.
+-    previous=sorted(s.dest.glob("finish?.json"))
+-    if previous:
+-        last=json.loads(previous[-1].read_text())
+-        m=last["scene"]["module"]
+-        prior=observer(m)
+-        if prior:
+-            evidence.update(previous_attempt=ast.get_source_segment(m,prior),next_errors=errors(last["rows"]))
+-    for step in range(3):
+-        prompt="""Repair the data interface in _observe(case) only. Work from the exact consumers
+-below. Follow every read including nested and conditional branches. Preserve fixes that already
+-worked. Use real inputs and measurements. Adapt representation losslessly for the operations
+-performed by the judge. No invented facts, default fillers or verdicts. Do not change stimuli,
+-call semantics or assertions. Never catch assertion failures. Call target exactly once on the
+-original case. Return just the complete function with any needed local imports. Leave it empty
+-if no honest measurement fix exists.
+-
+-FROZEN CONSUMER
+-""" + judge + "\nEDITABLE FUNCTION\n" + body
+-        d=s.ask("scenario-observe",prompt,evidence,obj(note=STR,observe=STR))
+-        if not d["observe"]:
+-            break
+-        proposal=d["observe"].strip()
+-        try:
+-            fn,=ast.parse(proposal).body
+-            if not isinstance(fn,ast.FunctionDef) or fn.name!="_observe" or fn.decorator_list or any(
+-                    isinstance(n,ast.Assert) for n in ast.walk(fn)):
+-                raise ValueError("Only return def _observe(case)")
+-            trial=dict(scene,module=prefix+proposal+"\n"+suffix)
+-            rows=run(s,trial,judge)
+-            save(s.dest/f"observe{step}.json",dict(scene=trial,rows=rows))
+-            body=proposal
+-            evidence=dict(context,contract=state["contract"],fixed_code=prefix+suffix,
+-                          accesses=accesses,failures=errors(rows))
+-            if rows and not errors(rows):
+-                return dict(scene=trial,rows=rows)
+-        except (SyntaxError,ValueError) as exc:
+-            evidence["error"]=str(exc)[-700:]
+-    return {}
+--- a/test_combined.py
++++ b/test_combined.py
+@@ -42,18 +41,0 @@
+-    def test_partial_repair_keeps_progress(self):
+-        class Repair(Toy):
+-            def ask(self,role,prompt,data,schema):
+-                assert role=="scenario-observe"
+-                self.calls.append(role)
+-                code="def _observe"+MODULE.split("def _observe")[-1]
+-                if len(self.calls)==1:
+-                    return dict(observe=code.replace("'tone'","'pending'"))
+-                assert "'pending'" in prompt and "KeyError" in str(data["failures"])
+-                return dict(observe=code)
+-        with tempfile.TemporaryDirectory() as td:
+-            s=Repair(td,GOOD)
+-            scene=dict(module=MODULE.replace("'tone'","'color'"),witness=WITNESS)
+-            state=dict(scene=scene,judge=GOOD,contract="",rows=agents.run(s,scene,GOOD))
+-            fixed=combined.repair_observer(s,{},state)
+-            self.assertEqual(fixed["scene"]["module"],MODULE)
+-            self.assertEqual([r["status"] for r in fixed["rows"]],["reject","pass"])
+-

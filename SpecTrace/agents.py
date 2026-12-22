@@ -138,6 +138,8 @@ def certificate(scene, judge):
 
 
 def run(s, scene, judge, search=None, revision=None):
+    if getattr(s,"inspect_checks",False) and not search:
+        search=dict(generator="def _pairs(x,y): return ()")
     pieces = [certificate(scene,judge), scene["witness"], source(witness)]
     if search:
         pieces.extend([search["generator"], source(replay), counted(judge,"_draft")])
@@ -166,6 +168,7 @@ def gaps(goals, rows):
 
 def scenario(s, public, guide, state):
     final = "scene" in state
+    fresh = getattr(s,"inspect_checks",False)
     budget,phase = (4,"debug") if final else (10,"scenario")
     history,best = [],None
     judge = state["judge"]
@@ -187,8 +190,11 @@ def scenario(s, public, guide, state):
         rank = (int(errors>0),errors,len(missing))
         if best is None or rank<=best[0]:
             best = (rank,scene,step,detail)
-        ordered = sorted(rows,key=lambda r:r["status"]=="pass" and "witness_error" not in r)
-        return dict(missing=missing,errors=errors,count=len(rows),evidence=ordered[:7])
+        def covered(r):
+            return r["status"]=="pass" and "witness_error" not in r and r.get("audit",{}).get("actual")!=["skip"]
+        ordered = sorted(rows,key=covered)
+        return dict(missing=missing,errors=errors,count=len(rows),evidence=ordered[:7],
+                    unexecuted=[r["i"] for r in rows if r.get("audit",{}).get("actual")==["skip"]])
     if final:
         first=state["scene"]
         history.append(dict(scene=first,execution=test(first,0)))
@@ -198,6 +204,22 @@ def scenario(s, public, guide, state):
         focus = ("Review the completed test. Use the shown run to debug any integration issues. "
                  "If sound, return finish true and leave module, witness, probe empty." if final else
                  "Submit with finish true when ready; execution gaps will still be returned.")
+        if fresh:
+            focus += """
+The supplied binding is an exploratory starting point. Verify it against the requirement.
+For discriminating input contrasts, _witness can refer to peers, a list of other cases' actual
+pre-call x snapshots. Use it to verify the matched control exists where appropriate. Never use peers
+inside the judge. Do not count invalid stimuli or an unrelated API as witnesses. 'unexecuted'
+lists successful calls with no assertion reached. Never let probe-specific information enter
+the public case arguments. Keep the original meaning of x and y even on exceptions."""
+            if final:
+                focus += """
+Diagnose each failure as stimulus, observation, mistaken assertion, or real violation.
+Only repair stimulus and measurement defects. Do not excuse the implementation. The supplied
+module and witness are editable in your response, not repository files. Complete a demonstrated
+repair now. Replace the entire module and witness together, or keep both if justified."""
+            if best:
+                data["editable"]=best[1]
         d=s.ask(phase,TOOLS+SCENE+focus, data, obj(note=STR,probe=STR,module=STR,witness=STR,finish={"type":"boolean"}))
         if d["module"]:
             scene=dict(module=d["module"],witness=d["witness"])
@@ -206,7 +228,8 @@ def scenario(s, public, guide, state):
             except (ValueError,SyntaxError) as ex:
                 feedback=str(ex)[-1400:]
             history.append(dict(scene=scene,execution=feedback))
-            if isinstance(feedback,dict) and not feedback["errors"] and not feedback["missing"] and d["finish"]:
+            if (isinstance(feedback,dict) and not feedback["errors"] and not feedback["missing"]
+                    and d["finish"] and not (fresh and feedback["unexecuted"] and i<budget)):
                 break
         elif d["probe"]:
             text=s.run(d["probe"])
@@ -223,7 +246,7 @@ def scenario(s, public, guide, state):
         code=certificate(scene,judge)
         audit=run(s,scene,judge,state.get("search"))
         save(s.dest/"final-audit.json",audit)
-        return dict(code=code)
+        return dict(code=code,scene=scene)
     return dict(scene=scene)
 
 

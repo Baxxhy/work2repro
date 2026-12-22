@@ -1,0 +1,79 @@
+--- a/combined.py
++++ b/combined.py
+@@ -43,9 +43,9 @@
+-    for turn in range(5):
+-        if turn==4:
+-            d=s.ask("scenario-bind","""Finish the public binding using the exploration results.
+-Return executable imports and target = ... only in binding. Fix any failed import from the
+-actual package layout. Do not repeat an import known to fail. Do not implement a wrapper.""",
+-                    dict(public,goals=goals,history=history),obj(note=STR,binding=STR))
+-        else:
+-            d=explore(s,public,goals,history,turn)
+-        text=""
++    for turn in range(4):
++        d=s.ask("scenario-locate",TOOLS+"""
++Identify the correct public operation before any oracle is written. Locate the wording and its
++owner in the current checkout. Compare similar entry points by their signature, documented
++purpose and an actual call where useful. No repository history. Use probe to explore. When
++ready, return just imports and target = ... in binding, no wrapper or test. Explain why this
++entry reaches the requested behavior. On the last turn submit your best binding.""",
++                dict(public,goals=goals,history=history,turns_left=4-turn),
++                obj(note=STR,probe=STR,binding=STR))
+@@ -62,5 +62,5 @@
+-        item=dict(request=d,binding_result=text[-1500:])
+-        if d.get("probe"):
+-            output=s.run(d["probe"])
+-            item["probe_result"]=output[:3600]+output[3600:][-900:]
+-        history.append(item)
++        elif d["probe"]:
++            text=s.run(d["probe"])
++        else:
++            text="Supply binding or probe"
++        history.append(dict(request=d,output=text[:3600]+text[3600:][-900:]))
+@@ -68,11 +67,0 @@
+-
+-
+-def explore(s,public,goals,history,turn):
+-    return s.ask("scenario-locate",TOOLS+"""
+-Identify the correct public operation before any oracle is written. Locate the wording and its
+-owner in the current checkout. Compare similar entry points by their signature, documented
+-purpose and an actual call where useful. No repository history. Use probe to explore. When
+-ready, return just imports and target = ... in binding, no wrapper or test. Explain why this
+-entry reaches the requested behavior. On the last turn submit your best binding.""",
+-                dict(public,goals=goals,history=history,turns_left=4-turn),
+-                obj(note=STR,probe=STR,binding=STR))
+--- a/official.py
++++ b/official.py
+@@ -74,4 +73,0 @@
+-                pilot=os.environ.get("SPECTRACE_PILOT")
+-                if pilot:
+-                    from restart import with_checkpoint
+-                    generate=with_checkpoint(generate,Path(pilot)/out.name/"raw"/dest.name)
+--- a/test_combined.py
++++ b/test_combined.py
+@@ -42,25 +41,0 @@
+-    def test_failed_binding_still_runs_probe(self):
+-        class Probe(Toy):
+-            def ask(self,role,prompt,data,schema):
+-                if not data["history"]:
+-                    return dict(binding="target = unknown",probe="print('found')",note="")
+-                last=data["history"][-1]
+-                assert "NameError" in last["binding_result"] and "found" in last["probe_result"]
+-                return dict(binding="target = len",probe="",note="")
+-        with tempfile.TemporaryDirectory() as td:
+-            api=combined.locate(Probe(td,GOOD),{}, {})["api"]
+-            self.assertEqual(api["name"],"len")
+-
+-    def test_checkpoint(self):
+-        from restart import with_checkpoint
+-        with tempfile.TemporaryDirectory() as td:
+-            p=Path(td)/"pilot"
+-            p.mkdir()
+-            (p/"draft.json").write_text("{}")
+-            (p/"cost.json").write_text("{}")
+-            (p/"final.py").write_text("unchanged")
+-            resume=with_checkpoint(lambda s:"fresh",p,timeout=1)
+-            self.assertEqual(resume(Toy(td,GOOD)),"fresh")
+-            (p/"entry.json").write_text("{}")
+-            self.assertEqual(resume(Toy(td,GOOD)),"unchanged")
+-

@@ -70,8 +70,15 @@ class Agent(CodexAdapter):
             elif method=="ordinary":
                 code=ordinary(session,prompt_text,guide)
             else:
-                from agents import generate
+                from combined import generate, repair_runtime
+                pilot=os.environ.get("SPECTRACE_PILOT")
+                previous=os.environ.get("SPECTRACE_FINISH")
+                if previous or pilot:
+                    from restart import with_checkpoint
+                    generate=with_checkpoint(generate,Path(previous or pilot)/out.name/"raw"/dest.name,
+                                             finish=bool(previous))
                 code=generate(session,task.instance_id.split('.')[0],spec.spec["text"],spec.case_contract,guide)
+                code=repair_runtime(session,code,spec.spec["text"],spec.case_contract)
             (dest/"final.py").write_text(code)
             cert=SpecCertificate(description=method+" frozen certificate",code=code)
             result=json.dumps({"certificates":{sid:cert.to_dict()}})
