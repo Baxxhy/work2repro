@@ -1,0 +1,138 @@
+{
+  "slot": "b8ebc6a50292",
+  "requirement": "The method resets: - Sub-module import tracking",
+  "scores": {
+    "A": {
+      "case": "G001",
+      "category": "DP",
+      "project": "Netflix__metaflow",
+      "spec": "S6",
+      "sha": "47503a38c2949329b0e2e64b4f465a52573b8e11d3b74ebcc6f9c8572f6e504c",
+      "net": 16933.0,
+      "faith": true,
+      "detect": true,
+      "cross": false,
+      "gold": false,
+      "missing": false,
+      "broken": false
+    },
+    "B": {
+      "detect": true,
+      "gold": false,
+      "cross": false,
+      "valid": true,
+      "faith": true,
+      "broken": false,
+      "missing": false,
+      "gold_kind": "passed",
+      "mutant_kind": "assertion",
+      "controls": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "costs": [
+        {
+          "input": 13042,
+          "output": 73,
+          "cached": 0,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 4.88
+        },
+        {
+          "input": 13107,
+          "output": 44,
+          "cached": 11264,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 3.65
+        },
+        {
+          "input": 13147,
+          "output": 32,
+          "cached": 0,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 3.52
+        }
+      ]
+    },
+    "C": {
+      "detect": true,
+      "gold": false,
+      "cross": false,
+      "valid": true,
+      "faith": true,
+      "broken": false,
+      "missing": false,
+      "gold_kind": "passed",
+      "mutant_kind": "assertion",
+      "controls": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "costs": [
+        {
+          "input": 13158,
+          "output": 209,
+          "cached": 0,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 6.88
+        },
+        {
+          "input": 13144,
+          "output": 116,
+          "cached": 0,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 5.06
+        },
+        {
+          "input": 13126,
+          "output": 251,
+          "cached": 0,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 8.15
+        }
+      ]
+    }
+  },
+  "trials": {
+    "violation1": {
+      "code": "def substitute(*args, **kwargs):\n    \"\"\"Leaves sub-module import tracking intact instead of resetting it.\"\"\"\n    self = args[0] if args else kwargs['self']\n    saved = getattr(self, '_sub_module_imports', set())\n    result = real(*args, **kwargs)\n    self._sub_module_imports = saved\n    return result",
+      "valid": false,
+      "fixed": false,
+      "before": [
+        "pass",
+        "reject",
+        "reject"
+      ],
+      "outcome": "reject",
+      "verification": "NO|No definite violation: the draft invokes `_reset` for empty and populated sub-module import sets and asserts they are empty afterward; execution reports all cases pass.",
+      "reviewed_valid": false
+    },
+    "legal1": {
+      "code": "def substitute(*args, **kwargs):\n    \"\"\"Accepts an optional initial tracking set and resets it to that set.\"\"\"\n    self = args[0] if args else kwargs['self']\n    seed = kwargs.pop('initial_sub_module_imports', set())\n    result = real(*args, **kwargs)\n    self._sub_module_imports = set(seed)\n    return result",
+      "valid": false,
+      "fixed": false,
+      "before": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "outcome": "pass",
+      "verification": "NO|No unjustified assertion established; checking that reset clears the tracked set directly matches the requirement.",
+      "reviewed_valid": false
+    }
+  }
+}

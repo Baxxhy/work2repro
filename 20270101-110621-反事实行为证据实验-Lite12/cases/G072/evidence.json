@@ -1,0 +1,196 @@
+{
+  "slot": "05cf360606e1",
+  "requirement": "Initialize a BuildTargetConfig instance for a specific build target. Signature: `def __init__(self, name: str, config: dict[str, Any], global_config: BuildConfig) -> None`. name : str — The name of the build target (e.g., 'wheel', 'sdist', or custom target names). config : dict[str, Any] — The target-specific configuration dictionary. global_config : BuildConfig — The global build configuration instance that provides default values and shared settings across all build targets.",
+  "scores": {
+    "A": {
+      "case": "G072",
+      "category": "MP",
+      "project": "pypa__hatch",
+      "spec": "S8",
+      "sha": "bded2e8beebd24663e405a04d2889199e787cdc01aeff21a3d50139569232cee",
+      "net": 13418.0,
+      "faith": false,
+      "detect": false,
+      "cross": false,
+      "gold": false,
+      "missing": false,
+      "broken": false
+    },
+    "B": {
+      "detect": false,
+      "gold": false,
+      "cross": false,
+      "valid": false,
+      "faith": false,
+      "broken": false,
+      "missing": false,
+      "gold_kind": "passed",
+      "mutant_kind": "passed",
+      "controls": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "costs": [
+        {
+          "input": 12740,
+          "output": 93,
+          "cached": 0,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 5.62
+        },
+        {
+          "input": 12825,
+          "output": 97,
+          "cached": 11264,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 4.83
+        },
+        {
+          "input": 12898,
+          "output": 450,
+          "cached": 0,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 11.22
+        }
+      ]
+    },
+    "C": {
+      "detect": false,
+      "gold": false,
+      "cross": false,
+      "valid": false,
+      "faith": false,
+      "broken": false,
+      "missing": false,
+      "gold_kind": "passed",
+      "mutant_kind": "passed",
+      "controls": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "costs": [
+        {
+          "input": 12856,
+          "output": 427,
+          "cached": 11392,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 10.54
+        },
+        {
+          "input": 13879,
+          "output": 201,
+          "cached": 0,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 7.58
+        },
+        {
+          "input": 13996,
+          "output": 297,
+          "cached": 4864,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 8.24
+        }
+      ]
+    }
+  },
+  "trials": {
+    "violation1": {
+      "code": "def substitute(self, name, config, global_config):\n    \"\"\"Keep the required fields, but corrupt the target name.\"\"\"\n    self._BuildTargetConfig__name = ''\n    self._BuildTargetConfig__config = config\n    self._BuildTargetConfig__global_config = global_config",
+      "valid": true,
+      "fixed": true,
+      "before": [
+        "pass",
+        "pass"
+      ],
+      "outcome": "pass",
+      "after": [
+        "reject",
+        "reject"
+      ],
+      "verification": "YES|Initialize a BuildTargetConfig instance for a specific build target.|With valid target names, the implementation stores an empty name instead of the supplied name, contrary to initializing it for that target.",
+      "reviewed_valid": true
+    },
+    "violation2": {
+      "code": "def substitute(self, name, config, global_config):\n    \"\"\"Keep the name and global settings, but discard target-specific configuration.\"\"\"\n    self._BuildTargetConfig__name = name\n    self._BuildTargetConfig__config = {}\n    self._BuildTargetConfig__global_config = global_config",
+      "valid": true,
+      "fixed": true,
+      "before": [
+        "pass",
+        "pass"
+      ],
+      "outcome": "pass",
+      "after": [
+        "reject",
+        "reject"
+      ],
+      "verification": "YES|config : dict[str, Any] — The target-specific configuration dictionary.|For a nonempty config {'x': 1}, the implementation stores {} and discards the supplied target configuration.",
+      "reviewed_valid": true
+    },
+    "violation3": {
+      "code": "def substitute(self, name, config, global_config):\n    \"\"\"Keep the name and target config, but lose the shared global configuration.\"\"\"\n    self._BuildTargetConfig__name = name\n    self._BuildTargetConfig__config = config\n    self._BuildTargetConfig__global_config = None",
+      "valid": true,
+      "fixed": true,
+      "before": [
+        "pass",
+        "pass"
+      ],
+      "outcome": "pass",
+      "after": [
+        "reject",
+        "reject"
+      ],
+      "verification": "YES|global_config : BuildConfig — The global build configuration instance that provides default values and shared settings across all build targets.|For a supplied BuildConfig, the implementation stores None rather than the global configuration instance.",
+      "reviewed_valid": true
+    },
+    "legal1": {
+      "code": "def substitute(self, name, config, global_config):\n    \"\"\"Also expose the initialized values through public aliases.\"\"\"\n    self.__name = name\n    self.__config = config\n    self.__global_config = global_config\n    self.name = name\n    self.config = config\n    self.global_config = global_config",
+      "valid": false,
+      "fixed": false,
+      "before": [
+        "pass",
+        "pass"
+      ],
+      "outcome": "pass",
+      "verification": "NO|No evidence of a compliant behavior being rejected by an unjustified assertion.",
+      "reviewed_valid": false
+    },
+    "legal2": {
+      "code": "def substitute(self, name, config, global_config):\n    \"\"\"Copy the mapping while preserving its entries and successful initialization.\"\"\"\n    self._BuildTargetConfig__name = name\n    self._BuildTargetConfig__config = dict(config)\n    self._BuildTargetConfig__global_config = global_config",
+      "valid": false,
+      "fixed": false,
+      "before": [
+        "pass",
+        "pass"
+      ],
+      "outcome": "pass",
+      "verification": "NO|No evidence of a compliant behavior being rejected by an unjustified assertion.",
+      "reviewed_valid": false
+    },
+    "legal3": {
+      "code": "def substitute(self, name, config, global_config):\n    \"\"\"Initialize equivalent fields with another private naming convention.\"\"\"\n    self._name = name\n    self._config = config\n    self._global_config = global_config",
+      "valid": false,
+      "fixed": false,
+      "before": [
+        "pass",
+        "pass"
+      ],
+      "outcome": "pass",
+      "verification": "NO|No evidence of a compliant behavior being rejected by an unjustified assertion.",
+      "reviewed_valid": false
+    }
+  }
+}

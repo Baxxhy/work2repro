@@ -1,0 +1,138 @@
+{
+  "slot": "bbbe8954ced2",
+  "requirement": "Returns: Plot - Returns a copy of the Plot object with updated sharing specifications. Use method chaining to continue building the plot.",
+  "scores": {
+    "A": {
+      "case": "M039",
+      "category": "DP",
+      "project": "mwaskom__seaborn",
+      "spec": "S65",
+      "sha": "370375703caeaa76705587ca3d982ed8706d38870f0a313ed2f9b95c53617048",
+      "net": 18714.0,
+      "faith": true,
+      "detect": true,
+      "cross": false,
+      "gold": false,
+      "missing": false,
+      "broken": false
+    },
+    "B": {
+      "detect": true,
+      "gold": false,
+      "cross": false,
+      "valid": true,
+      "faith": true,
+      "broken": false,
+      "missing": false,
+      "gold_kind": "passed",
+      "mutant_kind": "assertion",
+      "controls": [
+        "passed"
+      ],
+      "costs": [
+        {
+          "input": 13884,
+          "output": 128,
+          "cached": 0,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 5.56
+        },
+        {
+          "input": 14004,
+          "output": 98,
+          "cached": 14001,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 12.24
+        },
+        {
+          "input": 14043,
+          "output": 419,
+          "cached": 0,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 10.6
+        }
+      ]
+    },
+    "C": {
+      "detect": true,
+      "gold": false,
+      "cross": false,
+      "valid": true,
+      "faith": true,
+      "broken": false,
+      "missing": false,
+      "gold_kind": "passed",
+      "mutant_kind": "assertion",
+      "controls": [
+        "passed"
+      ],
+      "costs": [
+        {
+          "input": 14000,
+          "output": 540,
+          "cached": 4864,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 12.93
+        },
+        {
+          "input": 14713,
+          "output": 110,
+          "cached": 11392,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 5.47
+        },
+        {
+          "input": 13968,
+          "output": 654,
+          "cached": 0,
+          "text_only": true,
+          "model": "gpt-6-luna",
+          "effort": "medium",
+          "seconds": 14.71
+        }
+      ]
+    }
+  },
+  "trials": {
+    "violation1": {
+      "code": "def substitute(*args, **kwargs):\n    \"\"\"Silently drop a valid sharing spec for a variable named z.\"\"\"\n    out = real(*args, **kwargs)\n    if \"z\" in kwargs:\n        out._shares.pop(\"z\", None)\n    return out",
+      "valid": false,
+      "fixed": false,
+      "before": [
+        "reject",
+        "reject",
+        "reject",
+        "reject",
+        "reject"
+      ],
+      "outcome": "reject",
+      "verification": "NO|The source returns self and mutates _shares, but the supplied execution only shows assertion failures; it does not establish definite noncompliance accepted by all tests.",
+      "reviewed_valid": false
+    },
+    "legal1": {
+      "code": "def substitute(*args, **kwargs):\n    \"\"\"Return a fully independent copy while preserving updated share specs.\"\"\"\n    import copy\n    return copy.deepcopy(real(*args, **kwargs))",
+      "valid": false,
+      "fixed": false,
+      "before": [
+        "reject",
+        "reject",
+        "reject",
+        "reject",
+        "reject"
+      ],
+      "outcome": "reject",
+      "verification": "NO|The candidate deepcopy behavior is rejected, and no evidence shows that rejection is unjustified; it also conflicts with the observed identity-sharing expectation in the draft.",
+      "reviewed_valid": false
+    }
+  }
+}
